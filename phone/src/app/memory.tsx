@@ -9,7 +9,7 @@ import { forget } from '../mind/rules';
 import { now, useApp, useTr, type Decision } from '../store';
 import { C, F } from '../theme';
 import { Btn, Card, Page, Sky, TopBar } from '../ui';
-import { Hint, SparkFlow } from '../tour';
+import { Hint, SparkFlow, Mark, useTourScroll } from '../tour';
 
 const when = (t: number, zh: boolean) => {
   const d = new Date(t), n = new Date(now());
@@ -28,6 +28,7 @@ const ACT: Record<Decision['act'], [string, string]> = { nudge: ['提醒', 'Nudg
  */
 export default function MemoryScreen() {
   const tr = useTr();
+  const scroll = useTourScroll();
   const st = useApp();
   const zh = st.lang === 'zh';
   const L = zh ? 0 : 1;
@@ -47,11 +48,11 @@ export default function MemoryScreen() {
     <Sky>
       <Page tabs={false}>
         <TopBar back={tr('返回', 'Back')} title={tr('我记得的事', 'What I remember')} />
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 40, gap: 12 }}>
+        <ScrollView {...scroll} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 40, gap: 12 }}>
           <Hint id="memory" zh="这一页是我的「脑子」：我注意到什么、记住了什么、为什么决定这个时候来找你。不对的地方，点「忘掉」就好。" en="This is my mind: what I noticed, what I keep, and why I chose a moment to reach out. Anything wrong, tap Forget." />
           <Text style={F.small}>{tr('这些都只存在你的手机里。我只在你同意后才改变自己的做法，任何一条都可以让我忘掉。', 'All of this stays on your phone. I only change how I behave after you say yes, and you can make me forget anything.')}</Text>
 
-          <Card glow>
+          <Mark id="memory.next"><Card glow>
             <Text style={s.h}>{tr('下一次我会来找你', 'When I will come next')}</Text>
             {next ? (
               <>
@@ -62,7 +63,7 @@ export default function MemoryScreen() {
               </>
             ) : <Text style={[F.small, { marginTop: 4 }]}>{tr('接下来一天半都不会打扰你。', 'Nothing planned for the next day and a half.')}</Text>}
             {note ? <Text style={[F.small, { color: C.leaf, marginTop: 6 }]}>{note}</Text> : null}
-          </Card>
+          </Card></Mark>
 
           <Card>
             <Text style={s.h}>{tr('我注意到的', 'What I noticed')}</Text>
@@ -75,7 +76,7 @@ export default function MemoryScreen() {
             ))}
           </Card>
 
-          <Card>
+          <Mark id="memory.kept"><Card>
             <Text style={s.h}>{tr('我记住的', 'What I keep')}</Text>
             {kept.length === 0 && <Text style={[F.small, { marginTop: 4 }]}>{tr('还没有。聊天时说说你喜欢什么，或者让我改改提醒方式。', 'Nothing yet. Tell me what you like in chat, or let me adjust my nudges.')}</Text>}
             {kept.map((m) => (
@@ -88,9 +89,9 @@ export default function MemoryScreen() {
               </View>
             ))}
             {declined.length > 0 && <Text style={[F.small, { marginTop: 8 }]}>{tr('你说过保持原样：', 'You said keep as is: ')}{declined.map((m) => m.text[L]).join('、')}</Text>}
-          </Card>
+          </Card></Mark>
 
-          <Card>
+          <Mark id="memory.busy"><Card>
             <Text style={s.h}>{tr('忙碌模式', 'Busy mode')}</Text>
             <Text style={[F.small, { marginTop: 4 }]}>{st.busyUntil > now() ? tr(`开着，到 ${when(st.busyUntil, zh)}`, `On until ${when(st.busyUntil, zh)}`) : tr('关着。忙的时候打开，我就先不来。', 'Off. Turn it on when busy and I will stay away.')}</Text>
             <View style={s.row}>
@@ -98,7 +99,7 @@ export default function MemoryScreen() {
               <Btn small label={tr('今天都忙', 'All day')} tone="white" style={{ flex: 1 }} onPress={() => { setBusy(14); refresh(); }} />
               {st.busyUntil > now() && <Btn small label={tr('关掉', 'Off')} tone="green" style={{ flex: 1 }} onPress={() => { setBusy(0); refresh(); }} />}
             </View>
-          </Card>
+          </Card></Mark>
 
           <Card>
             <Text style={s.h}>{tr('最近的决定', 'Recent decisions')}</Text>

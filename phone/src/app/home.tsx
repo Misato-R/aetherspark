@@ -6,12 +6,13 @@ import { COMPANIONS } from '../lore';
 import { useApp, useTr } from '../store';
 import { C, F } from '../theme';
 import { Btn, Card, Page, Pill, Sky, Tag } from '../ui';
-import { Hint, SparkFlow } from '../tour';
+import { Hint, SparkFlow, Mark, useTourScroll } from '../tour';
 
 // Placeholder: the 3D island comes from the Unity module (Unity as a Library) in a later step.
 export default function HomeScreen() {
   useEffect(() => { record('home'); }, []);
   const tr = useTr();
+  const scroll = useTourScroll();
   const { sparks, lang, mats } = useApp();
   const [last, setLast] = useState('');
   const trade = (t: (typeof TRADES)[number]) => {
@@ -25,7 +26,7 @@ export default function HomeScreen() {
   return (
     <Sky>
       <Page tabs={false}>
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 18, gap: 14, paddingBottom: 30 }}>
+        <ScrollView {...scroll} contentContainerStyle={{ paddingHorizontal: 18, gap: 14, paddingBottom: 30 }}>
           <View style={s.head}>
             <Text style={F.h1}>{tr('家园', 'Home')}</Text>
             <Pill label={`✦ ${sparks} Spark`} />
@@ -37,7 +38,7 @@ export default function HomeScreen() {
               {tr('3D 小岛（Unity 模块接入中）\n现在只有营火边的 Lumi，等着迎接新邻居。', '3D island (Unity module coming)\nFor now only Lumi sits by the campfire, waiting for new neighbours.')}
             </Text>
           </View>
-          <Card glow>
+          <Mark id="island.trade"><Card glow>
             <Tag label={tr('营火兑换', 'Campfire trade')} color={C.tag} />
             <Text style={[F.small, { marginTop: 6 }]}>{tr('用运动攒的 Spark 换建小岛的材料。每次都写清楚花了多少、得到什么。', 'Trade the Spark you earned by moving for building materials. Every trade shows what it costs and what you get.')}</Text>
             {TRADES.map((t) => (
@@ -47,7 +48,7 @@ export default function HomeScreen() {
               </View>
             ))}
             {last ? <Text style={[F.small, { marginTop: 8, color: C.leaf, fontWeight: '700' }]}>{last}</Text> : null}
-          </Card>
+          </Card></Mark>
           <Card>
             <Text style={F.h3}>{tr('去朋友的小岛串门', "Visit a friend's island")}</Text>
             <Text style={[F.small, { marginTop: 4 }]}>{tr('带上伙伴去看看朋友的小岛，可以打气，也可以送一份材料。', 'Take your companion to a friend’s island. Cheer them on or leave a material.')}</Text>

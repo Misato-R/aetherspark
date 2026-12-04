@@ -5,7 +5,7 @@ import { COMPANIONS } from '../../lore';
 import { useApp, useTr } from '../../store';
 import { C, F } from '../../theme';
 import { Btn, Card, Page, Pill, Sky, Tag } from '../../ui';
-import { Hint, SparkFlow } from '../../tour';
+import { Hint, SparkFlow, Mark, useTourScroll } from '../../tour';
 
 const DAYS: { zh: string; en: string; state: 'done' | 'today' | 'move' | 'light' | 'rest' | 'free' }[] = [
   { zh: '一', en: 'Mo', state: 'done' }, { zh: '二', en: 'Tu', state: 'today' }, { zh: '三', en: 'We', state: 'free' },
@@ -16,12 +16,13 @@ const DOT: Record<string, string> = { done: C.yellow, today: C.green, move: C.gr
 
 export default function PlanScreen() {
   const tr = useTr();
+  const scroll = useTourScroll();
   const L = useApp((s) => (s.lang === 'zh' ? 0 : 1));
   const lumi = COMPANIONS.lumi;
   return (
     <Sky>
       <Page>
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 56, gap: 14 }} showsVerticalScrollIndicator={false}>
+        <ScrollView {...scroll} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 56, gap: 14 }} showsVerticalScrollIndicator={false}>
           <View style={s.head}>
             <Text style={F.h1}>{tr('计划', 'Plan')}</Text>
             <Pill label={tr('本周', 'This week')} />
@@ -36,7 +37,7 @@ export default function PlanScreen() {
               </View>
             </View>
           </Card>
-          <Card>
+          <Mark id="plan.week"><Card>
             <Text style={F.h3}>{tr('这一周', 'This week')}</Text>
             <View style={s.week}>
               {DAYS.map((d) => (
@@ -47,8 +48,8 @@ export default function PlanScreen() {
               ))}
             </View>
             <Text style={[F.small, { marginTop: 10 }]}>{tr('日历显示周四有截止日期，所以那天只留 10 分钟拉伸。', 'Your calendar shows a deadline on Thursday, so that day keeps only a 10-minute stretch.')}</Text>
-          </Card>
-          <Card>
+          </Card></Mark>
+          <Mark id="plan.next"><Card>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <IconBolt />
               <Text style={F.h3}>{tr('下一次活动', 'Next activity')}</Text>
@@ -60,7 +61,7 @@ export default function PlanScreen() {
               <Btn label={tr('推迟', 'Postpone')} tone="yellow" small style={{ flex: 1 }} />
               <Btn label={tr('今天休息', 'Rest today')} tone="purple" small style={{ flex: 1 }} />
             </View>
-          </Card>
+          </Card></Mark>
         </ScrollView>
       </Page>
     </Sky>

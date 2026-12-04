@@ -12,7 +12,7 @@ import { Stage } from '../Stage';
 import { useApp, useTr } from '../store';
 import { C, F, TONE } from '../theme';
 import { Page, Raised, Sky, TopBar } from '../ui';
-import { Hint } from '../tour';
+import { Hint, Mark } from '../tour';
 
 /** How much of the companion is hidden behind the table edge, and the colour of the paws resting on it. */
 const SINK: Partial<Record<string, number>> = { lumi: 0.07 };
@@ -139,13 +139,13 @@ export default function ChatScreen() {
               </Pressable>
             ) : busy ? <Text style={[F.small, { marginTop: 6 }]}>{tr(`${c.name[0]}在想……`, `${c.name[1]} is thinking…`)}</Text> : undefined}
           />
-          <View style={s.quick}>
+          <Mark id="chat.quick" style={s.quick}>
             {quick.map((q) => (
               <Raised key={q} onPress={() => send(q)} bg={C.white} edge={TONE.white.deep} radius={13} depth={4} face={s.chip}>
                 <Text style={[F.small, { color: C.ink, fontWeight: '700' }]}>{q}</Text>
               </Raised>
             ))}
-          </View>
+          </Mark>
           <View style={s.bar}>
             <TextInput value={text} onChangeText={setText} placeholder={tr(`跟${c.name[0]}说点什么…`, `Say something to ${c.name[1]}…`)} placeholderTextColor={C.inkMute}
               style={s.input} onSubmitEditing={() => send(text)} returnKeyType="send" />

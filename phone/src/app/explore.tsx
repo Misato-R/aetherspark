@@ -11,7 +11,7 @@ import { fire } from '../mind/sense';
 import { useApp, useTr, type Guardian } from '../store';
 import { C, F } from '../theme';
 import { Btn, Card, Page, Pill, Sky, Stat, TopBar } from '../ui';
-import { Hint } from '../tour';
+import { Hint, Mark, useTourScroll } from '../tour';
 
 function TreasureMap() {
   return (
@@ -30,6 +30,7 @@ function TreasureMap() {
 export default function QuestScreen() {
   useEffect(() => { record('explore'); }, []);
   const tr = useTr();
+  const scroll = useTourScroll();
   const lang = useApp((s) => s.lang);
   const traces = useApp((s) => s.traces);
   const [, bump] = useState(0);
@@ -42,7 +43,7 @@ export default function QuestScreen() {
     <Sky>
       <Page tabs={false}>
         <TopBar back={tr('返回', 'Back')} title={tr('今日发现', "Today's find")} right={<Pill label={tr('顺路就好', 'Only if on your way')} />} />
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 24, gap: 14 }} showsVerticalScrollIndicator={false}>
+        <ScrollView {...scroll} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 24, gap: 14 }} showsVerticalScrollIndicator={false}>
           <Hint id="explore" zh="走散的伙伴会在你平常经过的地方留下踪迹。一天最多一缕，不会过期，也不用专门出门：你平常走够时间，就会顺路捡到。每缕踪迹是一小段故事，集齐 3 缕，伙伴就回来了。" en="Lost companions leave traces where you already go. At most one a day, they never expire, and no detour is needed: walk your usual amount and you pick it up. Each trace is a short chapter; three bring a companion back." />
 
           {!pl ? (
@@ -61,7 +62,7 @@ export default function QuestScreen() {
                 </View>
               </Card>
 
-              <Card>
+              <Mark id="explore.trace"><Card>
                 <Text style={s.h}>{tr(`第 ${pl.ch + 1} 缕踪迹（共 ${TRACES} 缕）`, `Trace ${pl.ch + 1} of ${TRACES}`)}</Text>
                 <View style={{ marginTop: 10 }}><TreasureMap /></View>
                 <Text style={[s.h, { marginTop: 12 }]}>{tr('为什么放在这里', 'Why it is here')}</Text>
@@ -71,7 +72,7 @@ export default function QuestScreen() {
                   <Stat value={pl.slotShort[L]} label={tr('你常走的时候', 'Your usual time')} tone="blue" />
                   <Stat value={`${pl.ch}/${TRACES}`} label={tr('踪迹', 'Traces')} tone="purple" />
                 </Pressable>
-              </Card>
+              </Card></Mark>
 
               {pl.state === 'open' && (
                 <>

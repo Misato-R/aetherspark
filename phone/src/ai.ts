@@ -73,6 +73,37 @@ export async function askCompanion(id: CompanionId, turns: Turn[], zh: boolean):
   }
 }
 
+/**
+ * A question about the app itself, asked from the help button (guide.tsx). The companion answers in its own voice but
+ * only from the app's written guide, so it cannot invent features. null when the AI is unreachable.
+ */
+export async function askGuide(id: CompanionId, page: string, q: string, zh: boolean, manual: string): Promise<string | null> {
+  const c = COMPANIONS[id];
+  const sys = [
+    `You are ${c.name[1]} (${c.name[0]}), the user's companion in the Aetherspark app, explaining how the app works to a new user.`,
+    PERSONA[id],
+    'Answer ONLY from the guide below. If the guide does not cover the question, say you are not sure and point to the closest page. Never invent buttons, numbers or features.',
+    'Plain text only, no emoji, no markdown. Never give medical advice; never comment on body, weight or willpower.',
+    `Reply in ${zh ? 'Simplified Chinese, at most 90 Chinese characters' : 'English, at most 60 words'}, in your own voice, saying where to tap when that helps.`,
+    `The user is on the page: ${page}.`,
+    `--- App guide ---\n${manual}`,
+  ].join('\n');
+  try {
+    const r = await fetch(`${PROXY}/v1/messages`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ max_tokens: 1000, system: sys, messages: [{ role: 'user', content: q.slice(0, 300) }], output_config: { effort: 'low' } }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const text = (j.content ?? []).filter((b: any) => b.type === 'text').map((b: any) => b.text).join('').trim();
+    return text || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function aiOnline(): Promise<boolean> {
   try {
     const r = await fetch(`${PROXY}/health`, { signal: AbortSignal.timeout(2500) });

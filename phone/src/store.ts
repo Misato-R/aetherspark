@@ -98,6 +98,8 @@ type State = {
   /** Materials traded at the island campfire. */
   mats: { wood: number; stone: number };
   tips: Record<string, boolean>;
+  /** The help button in the corner (guide.tsx) can be switched off on the guide page. */
+  helpOff: boolean;
   /** Story quests (mind/quests.ts): traces found per guardian, the day of the last find, a day the user said not today, and a chapter waiting to be read. */
   traces: Partial<Record<Guardian, number>>;
   traceDay: string;
@@ -147,6 +149,7 @@ const initial = {
   tourDone: false,
   mats: { wood: 0, stone: 0 },
   tips: {} as Record<string, boolean>,
+  helpOff: false,
   traces: {} as Partial<Record<Guardian, number>>,
   traceDay: '',
   traceSkip: '',

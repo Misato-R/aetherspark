@@ -5,7 +5,7 @@ import { COMPANIONS, ORDER } from '../../lore';
 import { useApp, useTr } from '../../store';
 import { C, F, TONE } from '../../theme';
 import { Bar, Btn, Card, Page, Raised, Sky } from '../../ui';
-import { Hint, SparkFlow } from '../../tour';
+import { Hint, SparkFlow, Mark, useTourScroll } from '../../tour';
 import { level, levelProgress } from '../../bond';
 
 function Row({ title, sub, onPress }: { title: string; sub: string; onPress?: () => void }) {
@@ -22,6 +22,7 @@ function Row({ title, sub, onPress }: { title: string; sub: string; onPress?: ()
 
 export default function MeScreen() {
   const tr = useTr();
+  const scroll = useTourScroll();
   const { account, auth, companions, lang, features, sparks, active, evolved, awake, bond } = useApp();
   const setF = (k: 'explore' | 'home', v: boolean) => useApp.getState().set({ features: { ...useApp.getState().features, [k]: v } });
   const L = lang === 'zh' ? 0 : 1;
@@ -29,10 +30,10 @@ export default function MeScreen() {
   return (
     <Sky>
       <Page>
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 56, gap: 14 }} showsVerticalScrollIndicator={false}>
+        <ScrollView {...scroll} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 56, gap: 14 }} showsVerticalScrollIndicator={false}>
           <Text style={F.h1}>{tr('我的', 'Me')}</Text>
-          <Hint id="me" zh="家园在这里。下面可以一键关掉探索或家园，也能重新看引导。" en="Your island lives here. Below you can switch exploring or the island off, or replay the tour." />
-          <Pressable style={s.hero} onPress={() => router.push('/account')}>
+          <Hint id="me" zh="家园在这里。下面可以一键关掉探索或家园；所有引导都收在最下面的「引导与帮助」里。" en="Your island lives here. Below you can switch exploring or the island off; every guide is under Guides & help at the bottom." />
+          <Mark id="me.hero"><Pressable style={s.hero} onPress={() => router.push('/account')}>
             <Image source={COMPANIONS[active].avatar} style={s.heroAva} />
             <View style={{ flex: 1, gap: 6 }}>
               <Text style={s.heroName}>{name} & {COMPANIONS[active].name[L]}</Text>
@@ -41,22 +42,22 @@ export default function MeScreen() {
               <Text style={s.heroSub}>{active === 'lumi' && !evolved ? tr(`觉醒 ${awake}/7`, `Awakening ${awake}/7`) : tr(`羁绊 Lv${level(bond[active])}`, `Bond Lv${level(bond[active])}`)}</Text>
             </View>
             <Text style={{ color: C.white, fontWeight: '800', fontSize: 18 }}>›</Text>
-          </Pressable>
+          </Pressable></Mark>
           {features.home && (
-            <Raised onPress={() => router.push('/home')} bg={C.leafBtn} edge={TONE.yellow.deep} radius={20} depth={7} face={s.homeCard}>
+            <Mark id="me.island"><Raised onPress={() => router.push('/home')} bg={C.leafBtn} edge={TONE.yellow.deep} radius={20} depth={7} face={s.homeCard}>
               <View style={s.homeIcon}><IconIsland size={26} color={C.white} /></View>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={[F.h3, { color: C.white }]}>{tr('我的家园', 'My island')}</Text>
                 <Text style={[F.small, { color: '#E3F0EA' }]}>{tr(`营火边有 ${sparks} 点 Spark 等你去换`, `${sparks} Spark waiting at the campfire`)}</Text>
               </View>
               <Text style={{ color: C.white, fontWeight: '800', fontSize: 15 }}>{tr('进去 ›', 'Go ›')}</Text>
-            </Raised>
+            </Raised></Mark>
           )}
           <Card style={{ paddingVertical: 4 }}>
             <Row title={tr('好友', 'Friends')} sub={auth ? tr(`好友码 ${auth.code} · 打气、去小岛串门`, `Code ${auth.code} · cheer, visit islands`) : tr('注册后可以加好友、互相打气和串门', 'Sign up to add friends, cheer and visit')} onPress={() => router.push('/friends')} />
             <View style={{ marginBottom: -1 }}><Row title={tr('账号与云存档', 'Account & cloud save')} sub={auth ? tr('进度已保存到云端，重装后登录即可取回', 'Progress is saved; sign in again to restore it') : tr('现在是游客，数据只在这台手机', 'Guest for now; data stays on this phone')} onPress={() => router.push('/account')} /></View>
           </Card>
-          <Card>
+          <Mark id="me.book"><Card>
             <Text style={F.h3}>{tr('伙伴图鉴', 'Companion book')}</Text>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 }}>
               {ORDER.map((id) => {
@@ -69,14 +70,14 @@ export default function MeScreen() {
                 );
               })}
             </View>
-          </Card>
+          </Card></Mark>
           <Card style={{ paddingVertical: 4 }}>
             <Row title={tr('世界与伙伴', 'World & companions')} sub={tr('以太、走散的守护者、每个伙伴的故事', 'Aether, the lost guardians, each companion’s story')} onPress={() => router.push('/world')} />
             <Row title={tr('伙伴成长', 'Companion growth')} sub={tr('阶段、了解、默契，以及它对你的猜想', 'Stage, understanding, in tune, and its guesses about you')} onPress={() => router.push('/growth')} />
             <Row title={tr('我记得的事', 'What I remember')} sub={tr('记忆、提醒判断、忙碌模式', 'Memories, nudge decisions, busy mode')} onPress={() => router.push('/memory')} />
             <Row title={tr('提醒', 'Reminders')} sub={tr('自适应 · 23:00 到 7:00 安静', 'Adaptive · quiet 23:00-7:00')} onPress={() => router.push('/memory')} />
           </Card>
-          <Card style={{ paddingVertical: 4 }}>
+          <Mark id="me.switch"><Card style={{ paddingVertical: 4 }}>
             <View style={s.row}>
               <IconQuest size={22} color={C.leaf} />
               <View style={{ flex: 1, marginLeft: 10 }}>
@@ -93,11 +94,11 @@ export default function MeScreen() {
               </View>
               <Switch value={features.home} onValueChange={(v) => setF('home', v)} trackColor={{ true: C.leafBtn, false: C.cardLine }} thumbColor={C.white} />
             </View>
-          </Card>
+          </Card></Mark>
           <Card style={{ paddingVertical: 4 }}>
             <Row title={tr('语言', 'Language')} sub={lang === 'zh' ? '中文' : 'English'} onPress={() => useApp.getState().set({ lang: lang === 'zh' ? 'en' : 'zh' })} />
-            <Row title={tr('手表连接（开发）', 'Watch link (dev)')} sub="Hello Lumi" onPress={() => router.push('/dev/wear')} />
-            <Row title={tr('重新看引导', 'Replay the tour')} sub={tr('伙伴页的引导和各页提示', 'Companion tour and page tips')} onPress={() => { useApp.getState().set({ tourDone: false, tips: {} }); router.navigate('/'); }} />
+            <Mark id="me.guide"><Row title={tr('手表连接（开发）', 'Watch link (dev)')} sub="Hello Lumi" onPress={() => router.push('/dev/wear')} />
+            <Row title={tr('引导与帮助', 'Guides & help')} sub={tr('重看任何一页的引导、图解、帮助按钮开关', 'Replay any guide, pictures, help button switch')} onPress={() => router.push('/guide')} /></Mark>
             <Row title={tr('演示：重来一次进化', 'Demo: redo the evolution')} sub={tr('觉醒回到 6/7，长按觉醒点再 +1', 'Awakening back to 6/7; long-press the dots for +1')} onPress={() => {
               const st = useApp.getState();
               st.set({ evolved: false, awake: 6, awakeDay: '', active: 'lumi', companions: st.companions.filter((c) => c !== st.guardian), line: undefined });

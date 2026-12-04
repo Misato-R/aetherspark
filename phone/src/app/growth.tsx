@@ -7,7 +7,7 @@ import { seedDemo } from '../mind/act';
 import { celebrate, confirm, GROUPS, growth, GUESS_REPLY, STAGE_LINE, STAGES, todayGuess, unlearn, type DayGuess, type Facet } from '../mind/growth';
 import { useApp, useTr } from '../store';
 import { C, F } from '../theme';
-import { Hint } from '../tour';
+import { Hint, Mark, useTourScroll } from '../tour';
 import { Bar, Btn, Card, Dots, Page, Sky, Tag, TopBar } from '../ui';
 
 type W = [string, string];
@@ -33,6 +33,7 @@ const MARK: Record<DayGuess['result'], { ch: W; bg: string; ink: string }> = {
  */
 export default function GrowthScreen() {
   const tr = useTr();
+  const scroll = useTourScroll();
   const { id: pid } = useLocalSearchParams<{ id?: CompanionId }>();
   const st = useApp();
   const zh = st.lang === 'zh';
@@ -63,10 +64,10 @@ export default function GrowthScreen() {
     <Sky>
       <Page tabs={false}>
         <TopBar back={tr('返回', 'Back')} title={tr(`和${c.name[0]}的成长`, `Growing with ${c.name[1]}`)} />
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 40, gap: 12 }}>
+        <ScrollView {...scroll} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 40, gap: 12 }}>
           <Hint id="growth" zh="我不是靠被戳长大的。我看你的习惯，先猜，再问你对不对；你点头了才算数，之后我每天还会偷偷猜一次你的今天。猜得越准，我们越有默契。" en="I do not grow by being tapped. I watch your habits, guess, and ask you. Only your yes counts, and every day I quietly guess your day. The better I guess, the more in tune we are." />
 
-          <Card glow>
+          <Mark id="growth.stage"><Card glow>
             {up ? (
               <Animated.View entering={FadeInDown} style={s.up}>
                 <Text style={[F.small, { color: C.leafDeep, fontWeight: '800' }]}>{tr(`升到「${stage.name[0]}」了`, `Reached “${stage.name[1]}”`)}</Text>
@@ -92,9 +93,9 @@ export default function GrowthScreen() {
               ))}
             </View>
             <Text style={[F.body, { marginTop: 10 }]}>「{STAGE_LINE[id][g.stage][L]}」</Text>
-          </Card>
+          </Card></Mark>
 
-          <Card>
+          <Mark id="growth.lines"><Card>
             <Text style={s.h}>{tr('三条成长线', 'Three lines of growth')}</Text>
             <View style={s.line}>
               <View style={{ flex: 1 }}>
@@ -134,7 +135,7 @@ export default function GrowthScreen() {
               <Text style={[F.small, { color: C.leafDeep, fontWeight: '800' }]}>{tr('今天的猜想', 'Today’s guess')}{today.done && today.guess && today.guess !== 'rest' ? tr(' · 猜中了', ' · right') : ''}</Text>
               <Text style={[F.body, { marginTop: 2 }]}>{today.text[L]}</Text>
             </View>
-          </Card>
+          </Card></Mark>
 
           <Card>
             <Text style={s.h}>{next ? tr(`离「${next.name[0]}」还差`, `Still needed for “${next.name[1]}”`) : tr('已经是知己了', 'You are kindred now')}</Text>
@@ -148,6 +149,7 @@ export default function GrowthScreen() {
             <Text style={[F.small, { marginTop: 8 }]}>{next ? tr('光靠戳和聊升不上去，得真的一起生活过。什么都不会因为你休息而倒退。', 'Taps and chats alone are not enough; we have to actually live alongside. Nothing goes backwards because you rested.') : tr('谢谢你一路带着我。', 'Thank you for walking me all this way.')}</Text>
           </Card>
 
+          <Mark id="growth.facets" style={{ gap: 12 }}>
           {GROUPS.map((gr) => (
             <Card key={gr.id}>
               <Text style={s.h}>{gr.name[L]}</Text>
@@ -201,6 +203,7 @@ export default function GrowthScreen() {
               })}
             </Card>
           ))}
+          </Mark>
 
           <Text style={F.small}>{tr('这些都只存在你的手机里，不会上传。身体和生活上的事只来自你自己说的话，我不会从行为里推断。', 'All of this stays on your phone and is never uploaded. Body and life facts only come from what you say; I never infer them from behaviour.')}</Text>
 

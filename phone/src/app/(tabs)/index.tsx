@@ -14,10 +14,12 @@ import { Bar, Btn, Card, Dots, Page, Pill, Sky, Tag } from '../../ui';
 import { useWatchLinked } from '../../wear';
 import { MindCard } from '../../MindCard';
 import { LogSheet } from '../../LogSheet';
-import { useTarget, useTour, type Step } from '../../tour';
+import { useTarget, useTour, useTourScroll } from '../../tour';
+import { GUIDES } from '../../guide';
 
 export default function CompanionScreen() {
   const tr = useTr();
+  const scroll = useTourScroll();
   const { active, companions, lang, account, features, sessions, guardian, evolved, awake, awakeDay, bond, line, pendingStory, traceDay, sense, events, memories, know, clockShift } = useApp();
   const done = todayMinutes(sessions);
   const c = COMPANIONS[active];
@@ -49,23 +51,12 @@ export default function CompanionScreen() {
   const tour = useTour();
   const T = {
     stage: useTarget('stage'), card: useTarget('card'), watch: useTarget('watch'), roster: useTarget('roster'),
-    explore: useTarget('explore'), home: useTarget('home'), memory: useTarget('memory'),
+    explore: useTarget('explore'), home: useTarget('home'), memory: useTarget('memory'), grow: useTarget('grow'),
   };
   useFocusEffect(useCallback(() => {
     const st = useApp.getState();
     if (st.tourDone || tour.active) return;
-    const n = COMPANIONS[st.active].name;
-    const steps: Step[] = [
-      { target: 'stage', zh: `我是${n[0]}。戳戳我会有反应；你动起来，我也会跟着变亮、成长。`, en: `I am ${n[1]}. Tap me and I react; as you move, I grow brighter.` },
-      { target: 'card', zh: '这里是我想对你说的话和今天的小目标。目标很小，做到一点就算。', en: 'This is what I want to tell you, and today’s small goal. Small on purpose: a little counts.' },
-      { target: 'tab-start', zh: '想动的时候按中间这个。我只给你两三个现在合适的选择，也可以直接自由计时。', en: 'When you feel like moving, press the middle button. I offer just two or three options that fit right now.' },
-      ...(st.features.explore ? [{ target: 'explore', zh: '今日发现：顺路就能遇到走散伙伴的踪迹。不用专门跑，路过就算。', en: 'Today’s find: traces of lost companions along your usual way. No detours needed.' }] : []),
-      ...(st.features.home ? [{ target: 'home', zh: '运动会变成 Spark。到家园的营火用 Spark 换材料，把小岛一点点建起来。家园在「我的」里也能找到。', en: 'Moving turns into Spark. Trade it at the island campfire for materials and build the island. Home is also under Me.' }] : []),
-      { target: 'memory', zh: '我会学你的习惯：常在什么时候动、什么时候不方便，越熟越少打扰你。改做法前我都会先问你，记住的事都能让我忘掉。', en: 'I learn your rhythm: when you move, when it is a bad time, and I bother you less as I learn. I always ask before changing, and you can make me forget anything.' },
-      { target: 'watch', zh: '戴着手表的话，提醒、计时和我的回应都会同步到手表上。', en: 'With the watch on, nudges, the timer and my replies show up on your wrist too.' },
-      { target: 'tab-me', zh: '不想要探索或家园？在「我的」里一键关掉。也可以在那里重新看这段引导。', en: 'Do not want exploring or the island? Switch them off under Me. You can replay this tour there too.' },
-    ];
-    const t = setTimeout(() => tour.start(steps), 700);
+    const t = setTimeout(() => tour.start(GUIDES.home.steps()), 700);
     return () => clearTimeout(t);
   }, [tour]));
 
@@ -79,7 +70,7 @@ export default function CompanionScreen() {
   return (
     <Sky>
       <Page>
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 56 }} showsVerticalScrollIndicator={false}>
+        <ScrollView {...scroll} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 56 }} showsVerticalScrollIndicator={false}>
           <View style={s.head}>
             <Text style={F.h2}>Aetherspark</Text>
             <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -161,7 +152,7 @@ export default function CompanionScreen() {
           </Card></View>
 
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Pressable onPress={() => router.push('/growth')} style={{ paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Pressable {...T.grow} onPress={() => router.push('/growth')} style={{ paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Text style={[F.small, { color: C.leaf, fontWeight: '700' }]}>{tr(`成长 · ${grow.stage[0]} ›`, `Growth · ${grow.stage[1]} ›`)}</Text>
               {grow.guesses > 0 && <View style={s.badge}><Text style={s.badgeText}>{tr(`${grow.guesses} 条猜想`, `${grow.guesses} to answer`)}</Text></View>}
             </Pressable>

@@ -7,7 +7,7 @@ import { profile, type Profile } from '../../mind/profile';
 import { SLOT_NAME, slotOf } from '../../mind/log';
 import { C, F, TONE } from '../../theme';
 import { Card, Page, Raised, Sky, Tag } from '../../ui';
-import { Hint, SparkFlow } from '../../tour';
+import { Hint, SparkFlow, Mark, useTourScroll } from '../../tour';
 
 type Opt = { key: string; kind: 'walk' | 'stretch' | 'explore' | 'free'; minutes: number; zh: string; en: string; whyZh: string; whyEn: string };
 
@@ -48,6 +48,7 @@ function suggestions(hour: number, explore: boolean, p: Profile): Opt[] {
 
 export default function StartScreen() {
   const tr = useTr();
+  const scroll = useTourScroll();
   const { active, lang, features, sessions } = useApp();
   const L = lang === 'zh' ? 0 : 1;
   const c = COMPANIONS[active];
@@ -62,7 +63,7 @@ export default function StartScreen() {
   return (
     <Sky>
       <Page>
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 56, gap: 14 }} showsVerticalScrollIndicator={false}>
+        <ScrollView {...scroll} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 56, gap: 14 }} showsVerticalScrollIndicator={false}>
           <Text style={F.h1}>{tr('开始运动', 'Start moving')}</Text>
           <Hint id="start" zh="这里不是一长串课程。我按现在的时间、你的习惯和身体情况，只挑两三个合适的，第一个是最推荐的。点了就开始，我全程陪你。" en="Not a long list of workouts. I pick two or three that fit now, your habits and your body; the first is my top pick. Tap one and I come along." />
           <Card glow>
@@ -79,6 +80,7 @@ export default function StartScreen() {
             </View>
           </Card>
 
+          <Mark id="start.opts" style={{ gap: 14 }}>
           {opts.map((o, i) => (
             <Raised key={o.key} onPress={() => go(o)} bg={i === 0 ? C.leafBtn : C.white} edge={i === 0 ? TONE.yellow.deep : TONE.white.deep} radius={20} depth={i === 0 ? 7 : 5} face={s.opt}>
               <View style={[s.optIcon, i === 0 && { backgroundColor: C.white }]}>
@@ -91,10 +93,11 @@ export default function StartScreen() {
               <Text style={[s.go, i === 0 && { color: C.white }]}>{tr('开始', 'Go')}</Text>
             </Raised>
           ))}
+          </Mark>
 
-          <Pressable onPress={() => router.push({ pathname: '/session', params: { kind: 'free', minutes: '0' } })} style={s.free}>
+          <Mark id="start.free"><Pressable onPress={() => router.push({ pathname: '/session', params: { kind: 'free', minutes: '0' } })} style={s.free}>
             <Text style={[F.small, { color: C.leaf, fontWeight: '700' }]}>{tr('都不想？那就自由计时，想停就停', 'None of these? Free timer, stop whenever you like')}</Text>
-          </Pressable>
+          </Pressable></Mark>
         </ScrollView>
       </Page>
     </Sky>

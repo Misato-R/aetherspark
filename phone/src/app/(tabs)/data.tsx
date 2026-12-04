@@ -3,12 +3,13 @@ import { COMPANIONS } from '../../lore';
 import { useApp, useTr } from '../../store';
 import { C, F } from '../../theme';
 import { Card, Page, Pill, Sky, Stat, Tag } from '../../ui';
-import { Hint, SparkFlow } from '../../tour';
+import { Hint, SparkFlow, Mark, useTourScroll } from '../../tour';
 
 const STEPS = [2.3, 5.1, 9.2, 2.4, 4.6, 7.9, 2.1];
 
 export default function DataScreen() {
   const tr = useTr();
+  const scroll = useTourScroll();
   const L = useApp((s) => (s.lang === 'zh' ? 0 : 1));
   const lumi = COMPANIONS.lumi;
   const max = Math.max(...STEPS);
@@ -16,7 +17,7 @@ export default function DataScreen() {
   return (
     <Sky>
       <Page>
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 56, gap: 14 }} showsVerticalScrollIndicator={false}>
+        <ScrollView {...scroll} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 56, gap: 14 }} showsVerticalScrollIndicator={false}>
           <View style={s.head}>
             <Text style={F.h1}>{tr('数据', 'Data')}</Text>
             <Pill label={tr('本周', 'This week')} />
@@ -31,15 +32,15 @@ export default function DataScreen() {
               </View>
             </View>
           </Card>
-          <Card>
+          <Mark id="data.week"><Card>
             <Text style={F.h3}>{tr('这一周', 'This week')}</Text>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
               <Stat value="3" label={tr('运动次数', 'times moved')} tone="green" />
               <Stat value="95" label={tr('活跃分钟', 'active min')} tone="blue" />
               <Stat value="2" label={tr('好好休息', 'good rest days')} tone="purple" />
             </View>
-          </Card>
-          <Card>
+          </Card></Mark>
+          <Mark id="data.chart"><Card>
             <Text style={F.h3}>{tr('每日步数', 'Steps per day')}</Text>
             <View style={s.chart}>
               {STEPS.map((v, i) => (
@@ -50,7 +51,7 @@ export default function DataScreen() {
                 </View>
               ))}
             </View>
-          </Card>
+          </Card></Mark>
         </ScrollView>
       </Page>
     </Sky>

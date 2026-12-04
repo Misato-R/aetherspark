@@ -6,6 +6,7 @@ import { useApp } from '../store';
 import { useWearSync } from '../wear';
 import { useNudges } from '../mind/notify';
 import { TourProvider } from '../tour';
+import { HelpDot } from '../guide';
 import { useCloud } from '../cloud';
 
 function useHydrated() {
@@ -38,6 +39,7 @@ export default function Root() {
             <Stack.Screen name="session" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
             <Stack.Screen name="memory" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="growth" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="guide" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="story" options={{ animation: 'fade' }} />
             <Stack.Screen name="ar" options={{ animation: 'fade', gestureEnabled: false }} />
             <Stack.Screen name="world" options={{ animation: 'slide_from_right' }} />
@@ -52,6 +54,7 @@ export default function Root() {
             <Stack.Screen name="onboarding" />
           </Stack.Protected>
         </Stack>
+        <HelpDot />
         </TourProvider>
       </SafeAreaProvider>
   );
