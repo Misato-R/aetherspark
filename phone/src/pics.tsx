@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
 import { useTr } from './store';
 import { C } from './theme';
 
@@ -6,6 +6,17 @@ import { C } from './theme';
  * Small pictures for the guidance (tour steps, help sheet, guide page): how a thing works, drawn from plain views so
  * they follow the language and the theme. Test: "if you do not tell me I really do not know" → show it, not only say it.
  */
+/** Guidance text with its key words picked out: "tap **the middle button**" shows the marked part bold and coloured. */
+export function Rich({ text, style }: { text: string; style?: StyleProp<TextStyle> }) {
+  return (
+    <Text style={style}>
+      {text.split('**').map((t, k) => (k % 2 ? <Text key={k} style={s.key}>{t}</Text> : t))}
+    </Text>
+  );
+}
+/** The same text without the marks (for matching and for the AI). */
+export const plain = (t: string) => t.split('**').join('');
+
 export type PicKind = 'spark' | 'trace' | 'growth' | 'stages' | 'nudge' | 'watch' | 'ask' | 'help' | 'awake';
 
 function Flow({ items, hi }: { items: string[]; hi?: number }) {
@@ -87,6 +98,7 @@ export function Pic({ kind }: { kind: PicKind }) {
 }
 
 const s = StyleSheet.create({
+  key: { color: C.mark, fontWeight: '800' },
   flow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 3, rowGap: 6 },
   step: { paddingHorizontal: 6, paddingVertical: 5, borderRadius: 8, backgroundColor: C.white, borderWidth: 1.5, borderColor: C.cardLine },
   stepText: { fontWeight: '700', color: C.ink, fontSize: 11.5 },

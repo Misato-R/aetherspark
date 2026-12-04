@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Image, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { GUIDES, GUIDE_ORDER, type PageKey } from '../guide';
 import { COMPANIONS } from '../lore';
-import { Pic, type PicKind } from '../pics';
+import { Pic, Rich, type PicKind } from '../pics';
 import { useApp, useTr } from '../store';
 import { C, F } from '../theme';
 import { useTour } from '../tour';
@@ -62,7 +62,7 @@ export default function GuideScreen() {
             <Card key={x.pic} style={{ gap: 8 }}>
               <Text style={F.h3}>{x.t[L]}</Text>
               <View style={s.pic}><Pic kind={x.pic} /></View>
-              <Text style={F.small}>{x.d[L]}</Text>
+              <Rich style={F.small} text={x.d[L]} />
             </Card>
           ))}
 

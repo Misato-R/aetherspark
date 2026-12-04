@@ -5,7 +5,7 @@ import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View, type Nat
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { DESK } from './DeskStage';
 import { COMPANIONS } from './lore';
-import { Pic, type PicKind } from './pics';
+import { Pic, Rich, type PicKind } from './pics';
 import { useApp, useTr } from './store';
 import { C, F, TONE } from './theme';
 import { Raised } from './ui';
@@ -156,7 +156,7 @@ function Overlay({ step, n, of, rect, onNext, onBack, onSkip }: { step: Step; n:
           {peek ? null : <Image source={c.avatar} style={s.ava} />}
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={[F.small, { color: C.leaf, fontWeight: '800' }]}>{tr(c.name[0], c.name[1])}</Text>
-            <Text style={F.body}>{tr(step.zh, step.en)}</Text>
+            <Rich style={F.body} text={tr(step.zh, step.en)} />
           </View>
         </View>
         {step.pic ? <View style={s.pic}><Pic kind={step.pic} /></View> : null}

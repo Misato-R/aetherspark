@@ -31,6 +31,7 @@ export const C = {
   purpleDeep: '#3F273D',
   coral: '#F3C9B8',
   coralDeep: '#C46A50',
+  mark: '#B5553B', // key words inside guidance text (Rich in pics.tsx)
   tagLumi: '#F2C66D',
   tagKiri: '#F3C9B8',
   tagDina: '#CFE3D7',
