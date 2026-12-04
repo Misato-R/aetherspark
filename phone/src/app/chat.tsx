@@ -4,7 +4,7 @@ import { FlatList, Keyboard, KeyboardAvoidingView, Pressable, StyleSheet, Text, 
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { chatted, TRACE_ART } from '../bond';
 import { learnFrom } from '../mind/extract';
-import { EMOTE, moodOf, type Mood } from '../mind/mood';
+import { BRIGHT, EMOTE, moodOf, type Mood } from '../mind/mood';
 import { aiOnline, askCompanion, careLine, scripted, type Turn } from '../ai';
 import { COMPANIONS } from '../lore';
 import { Stage } from '../Stage';
@@ -12,6 +12,10 @@ import { useApp, useTr } from '../store';
 import { C, F, TONE } from '../theme';
 import { Page, Raised, Sky, TopBar } from '../ui';
 import { Hint } from '../tour';
+
+/** How much of the companion is hidden behind the table edge, and the colour of the paws resting on it. */
+const SINK: Partial<Record<string, number>> = { lumi: 0.07 };
+const PAW: Partial<Record<string, string>> = { kiri: '#FDEBD6', van: '#93A5B4', dina: '#C5D2CB' };
 
 /**
  * Chat with the active companion. The companion stays on screen and acts out a mood for each message (mind/mood.ts).
@@ -73,7 +77,11 @@ export default function ChatScreen() {
     if (learned.length) setMemo(learned.map((f) => (zh ? f.zh : f.en)).join(zh ? '、' : ', '));
   };
 
-  const size = typing ? 112 : 196;
+  const size = typing ? 120 : 210;
+  const paw = trace ? undefined : PAW[active];
+  const sink = trace ? 0.2 : SINK[active] ?? 0.25;
+  // Paws leave the table while the companion jumps or waves.
+  const up = BRIGHT.includes(mood.k);
   const emote = EMOTE[mood.k];
 
   return (
@@ -85,9 +93,9 @@ export default function ChatScreen() {
           </View>
         } />
         <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-          <View style={[s.stage, { height: size + 14 }]}>
-            <View style={[s.ground, { width: size * 0.56 }]} />
-            <View style={{ width: size }}>
+          {/* The companion stands behind the "table" the conversation lies on: its legs are hidden by the table edge. */}
+          <View style={[s.stage, { height: size * (1 - sink) }]}>
+            <View style={{ width: size, height: size, position: 'absolute', top: 0 }}>
               <Stage key={`${active}-${evolved}`} art={art} tap={tap} size={size} mood={mood} />
               {emote ? (
                 <Animated.View key={mood.n} entering={ZoomIn.springify().damping(9)} style={[s.emote, typing && s.emoteSmall]}>
@@ -96,12 +104,20 @@ export default function ChatScreen() {
               ) : null}
             </View>
           </View>
+          <View style={s.desk}>
+            <View style={s.lip} />
+            {paw && !up ? (
+              <>
+                <View style={[s.paw, { backgroundColor: paw, left: '50%', marginLeft: -size * 0.27 - 15 }]} />
+                <View style={[s.paw, { backgroundColor: paw, left: '50%', marginLeft: size * 0.27 - 15 }]} />
+              </>
+            ) : null}
           <FlatList
             ref={list}
             data={turns}
             keyExtractor={(_, i) => String(i)}
             style={{ flex: 1 }}
-            contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 4, paddingBottom: 12, gap: 10 }}
+            contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 12, paddingBottom: 12, gap: 10 }}
             onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
             ListHeaderComponent={<Hint id="chat" zh="可以和我随便聊，也可以直接问：这周动得怎么样、帮我排下周计划。你说过的喜好和身体情况，我会记下来（在「我记得的事」里能删）。右上角的 AI 表示我在用智能回复。" en="Chat about anything, or ask me directly: how was my week, plan next week. I remember your likes and body limits (deletable under What I remember). AI at the top right means smart replies are on." />}
             renderItem={({ item }) => (
@@ -129,6 +145,7 @@ export default function ChatScreen() {
               <Text style={s.sendText}>{tr('发送', 'Send')}</Text>
             </Raised>
           </View>
+          </View>
         </KeyboardAvoidingView>
       </Page>
     </Sky>
@@ -136,8 +153,13 @@ export default function ChatScreen() {
 }
 
 const s = StyleSheet.create({
-  stage: { alignItems: 'center', justifyContent: 'flex-end' },
-  ground: { position: 'absolute', bottom: 2, height: 14, borderRadius: 10, backgroundColor: 'rgba(41,37,44,0.09)' },
+  stage: { alignItems: 'center' },
+  desk: {
+    flex: 1, marginHorizontal: 10, backgroundColor: C.cream, borderTopLeftRadius: 26, borderTopRightRadius: 26,
+    borderBottomLeftRadius: 22, borderBottomRightRadius: 22, borderWidth: 2, borderBottomWidth: 5, borderColor: '#DDBE94', paddingBottom: 4,
+  },
+  lip: { height: 16, backgroundColor: '#EBD3B3', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderBottomWidth: 4, borderBottomColor: '#DDBE94' },
+  paw: { position: 'absolute', top: -13, width: 30, height: 24, borderRadius: 12, borderWidth: 3, borderColor: '#43283F' },
   emote: {
     position: 'absolute', right: -6, top: 4, minWidth: 44, height: 44, paddingHorizontal: 10, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
     backgroundColor: C.white, borderWidth: 2, borderColor: C.cardLine, borderBottomWidth: 5, borderBottomColor: TONE.white.deep,
@@ -149,9 +171,9 @@ const s = StyleSheet.create({
   bubble: { maxWidth: '84%', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 18, borderWidth: 2, borderBottomWidth: 5 },
   them: { alignSelf: 'flex-start', backgroundColor: C.white, borderColor: C.cardLine, borderBottomColor: TONE.white.deep, borderTopLeftRadius: 6 },
   me: { alignSelf: 'flex-end', backgroundColor: C.blue, borderColor: C.blueDeep, borderBottomColor: TONE.blue.deep, borderTopRightRadius: 6 },
-  quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 18, paddingBottom: 8 },
+  quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 12, paddingBottom: 8 },
   chip: { paddingHorizontal: 12, paddingVertical: 6 },
-  bar: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 18, paddingBottom: 6 },
+  bar: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingBottom: 6 },
   input: { flex: 1, height: 50, borderRadius: 16, borderWidth: 2, borderColor: C.cardLine, backgroundColor: C.white, paddingHorizontal: 14, fontSize: 15, color: C.ink },
   send: { height: 45, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
   sendText: { color: C.white, fontWeight: '900', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.2)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 0 },
