@@ -22,7 +22,7 @@ function Row({ title, sub, onPress }: { title: string; sub: string; onPress?: ()
 
 export default function MeScreen() {
   const tr = useTr();
-  const { account, companions, lang, features, sparks, active, evolved, awake, bond } = useApp();
+  const { account, auth, companions, lang, features, sparks, active, evolved, awake, bond } = useApp();
   const setF = (k: 'explore' | 'home', v: boolean) => useApp.getState().set({ features: { ...useApp.getState().features, [k]: v } });
   const L = lang === 'zh' ? 0 : 1;
   const name = account?.nickname || tr('旅人', 'Traveller');
@@ -32,15 +32,16 @@ export default function MeScreen() {
         <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 56, gap: 14 }} showsVerticalScrollIndicator={false}>
           <Text style={F.h1}>{tr('我的', 'Me')}</Text>
           <Hint id="me" zh="家园在这里。下面可以一键关掉探索或家园，也能重新看引导。" en="Your island lives here. Below you can switch exploring or the island off, or replay the tour." />
-          <View style={s.hero}>
+          <Pressable style={s.hero} onPress={() => router.push('/account')}>
             <Image source={COMPANIONS[active].avatar} style={s.heroAva} />
             <View style={{ flex: 1, gap: 6 }}>
               <Text style={s.heroName}>{name} & {COMPANIONS[active].name[L]}</Text>
-              <Text style={s.heroSub}>{account?.guest ? tr('游客模式 · 数据只存在这台手机', 'Guest · data stays on this phone') : account?.email}</Text>
+              <Text style={s.heroSub}>{auth ? tr(`${account?.email} · 已连云存档`, `${account?.email} · cloud save on`) : tr('游客模式 · 点这里注册，进度存到云端', 'Guest · tap to sign up and save to the cloud')}</Text>
               <Bar value={active === 'lumi' && !evolved ? Math.max(0.04, awake / 7) : Math.max(0.04, levelProgress(bond[active]))} color={C.tag} />
               <Text style={s.heroSub}>{active === 'lumi' && !evolved ? tr(`觉醒 ${awake}/7`, `Awakening ${awake}/7`) : tr(`羁绊 Lv${level(bond[active])}`, `Bond Lv${level(bond[active])}`)}</Text>
             </View>
-          </View>
+            <Text style={{ color: C.white, fontWeight: '800', fontSize: 18 }}>›</Text>
+          </Pressable>
           {features.home && (
             <Pressable onPress={() => router.push('/home')} style={s.homeCard}>
               <View style={s.homeIcon}><IconIsland size={26} color={C.white} /></View>
@@ -51,6 +52,10 @@ export default function MeScreen() {
               <Text style={{ color: C.white, fontWeight: '800', fontSize: 15 }}>{tr('进去 ›', 'Go ›')}</Text>
             </Pressable>
           )}
+          <Card style={{ paddingVertical: 4 }}>
+            <Row title={tr('好友', 'Friends')} sub={auth ? tr(`好友码 ${auth.code} · 打气、去小岛串门`, `Code ${auth.code} · cheer, visit islands`) : tr('注册后可以加好友、互相打气和串门', 'Sign up to add friends, cheer and visit')} onPress={() => router.push('/friends')} />
+            <View style={{ marginBottom: -1 }}><Row title={tr('账号与云存档', 'Account & cloud save')} sub={auth ? tr('进度已保存到云端，重装后登录即可取回', 'Progress is saved; sign in again to restore it') : tr('现在是游客，数据只在这台手机', 'Guest for now; data stays on this phone')} onPress={() => router.push('/account')} /></View>
+          </Card>
           <Card>
             <Text style={F.h3}>{tr('伙伴图鉴', 'Companion book')}</Text>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 }}>

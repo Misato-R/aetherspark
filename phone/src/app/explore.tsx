@@ -7,6 +7,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { IconIsland } from '../icons';
 import { COMPANIONS, ORDER, STORY } from '../lore';
 import { plan, skipToday, TRACES } from '../mind/quests';
+import { fire } from '../mind/sense';
 import { useApp, useTr, type Guardian } from '../store';
 import { C, F } from '../theme';
 import { Btn, Card, Page, Pill, Sky, Stat, TopBar } from '../ui';
@@ -91,6 +92,10 @@ export default function QuestScreen() {
               )}
             </>
           )}
+
+          <Pressable onPress={() => { fire(); router.push('/ar'); }} onLongPress={() => fire()} style={{ alignSelf: 'center', padding: 6 }}>
+            <Text style={[F.small, { color: C.leaf, fontWeight: '700' }]}>{tr('演示：手表感应到附近有东西 › 打开镜头', 'Demo: the watch senses something › open the lens')}</Text>
+          </Pressable>
 
           {found.length > 0 && (
             <Card>

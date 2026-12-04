@@ -8,7 +8,7 @@ import { insights, profile } from './mind/profile';
  * 10.0.2.2. The app holds no key. Any failure returns null and the caller uses a scripted line, so chat never breaks.
  * Emergencies never reach the AI (see careLine).
  */
-const PROXY = 'http://10.0.2.2:8787';
+import { SERVER as PROXY } from './net';
 
 export type Turn = { role: 'user' | 'assistant'; content: string };
 
@@ -74,7 +74,9 @@ export async function askCompanion(id: CompanionId, turns: Turn[], zh: boolean):
 export async function aiOnline(): Promise<boolean> {
   try {
     const r = await fetch(`${PROXY}/health`, { signal: AbortSignal.timeout(2500) });
-    return r.ok && (await r.json()).ok === true;
+    if (!r.ok) return false;
+    const j = await r.json();
+    return (j.ai ?? j.ok) === true;
   } catch {
     return false;
   }

@@ -33,3 +33,6 @@ _v5-src/
 UserSettings/
 keys/
 *api_key*
+
+# Local server database
+server/data/

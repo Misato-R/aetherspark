@@ -3,9 +3,9 @@
 #   .\dev.ps1 watch   build + install the Wear OS app on the watch emulator
 #   .\dev.ps1 phone   build + install + start the Expo phone app on the phone emulator
 #   .\dev.ps1 pair    link phone + watch emulators for the Data Layer (after both booted)
-#   .\dev.ps1 ai      start the local Claude proxy (tools\ai-proxy.mjs)
+#   .\dev.ps1 server  start the local server: Claude proxy + accounts, cloud save, friends (server\index.mjs); 'ai' still works
 #   .\dev.ps1 metro   start Metro for the phone app (+ adb reverse)
-#   .\dev.ps1 demo    everything for a demo: emulators, AI proxy, Metro, open the app
+#   .\dev.ps1 demo    everything for a demo: emulators, server, Metro, open the app
 param([string]$cmd = "emu")
 
 $env:JAVA_HOME = "D:\AndroidStudio\AS\jbr"
@@ -48,9 +48,9 @@ switch ($cmd) {
     & $adb -s $p shell am broadcast -a com.google.android.gms.wearable.EMULATOR --es operation get-pairing-status
     "Peer:[<id>,true,true] above means linked. Then: .\dev.ps1 phone (needs Metro) / open both apps."
   }
-  "ai" {
-    # Local Claude proxy (key stays on this PC; the emulator calls http://10.0.2.2:8787).
-    Start-Process powershell -ArgumentList "-NoExit", "-Command", "node '$root\tools\ai-proxy.mjs'"
+  { $_ -in "server", "ai" } {
+    # Local server (key and data stay on this PC; the emulator calls http://10.0.2.2:8787).
+    Start-Process powershell -ArgumentList "-NoExit", "-Command", "node --disable-warning=ExperimentalWarning '$root\server\index.mjs'"
   }
   "metro" {
     $p = Get-Serial "phone"
@@ -58,9 +58,9 @@ switch ($cmd) {
     Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$root\phone'; npx expo start --dev-client --port 8081"
   }
   "demo" {
-    # One-click demo: emulators, AI proxy, Metro. Run '.\dev.ps1 pair' once both emulators are up if the watch link is lost.
+    # One-click demo: emulators, server, Metro. Run '.\dev.ps1 pair' once both emulators are up if the watch link is lost.
     if (-not (Get-Serial "phone")) { & $PSCommandPath emu; "Waiting for the phone emulator..."; & $adb wait-for-device; Start-Sleep 25 }
-    & $PSCommandPath ai
+    & $PSCommandPath server
     & $PSCommandPath metro
     $p = Get-Serial "phone"
     if ($p) { & $adb -s $p shell am start -n com.aetherspark.app/.MainActivity }

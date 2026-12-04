@@ -28,7 +28,19 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      ["expo-notifications", { "color": "#437568" }]
+      [
+        "expo-notifications",
+        {
+          "color": "#437568"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Aetherspark uses the camera to look around for things your companion senses nearby.",
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "scheme": "aetherspark"
   }

@@ -6,6 +6,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { addBond, AWAKE_MAX, creditAwake, level, say, TRACE_ART } from '../bond';
 import { COMPANIONS, STORY } from '../lore';
 import { onActivity } from '../mind/quests';
+import { maybeSense } from '../mind/sense';
 import { Stage } from '../Stage';
 import { nowDate, useApp, useTr, type Session } from '../store';
 import { C, F } from '../theme';
@@ -112,6 +113,8 @@ export default function SessionScreen() {
     after.set({ live: { kind, goal, sec, running: false, stage: 3, from, done: { minutes, sparks: got, awake: after.awake, awakeUp, lvl } } });
   };
   useEffect(() => { finishRef.current = finish; });
+  const sense = useApp((st) => st.sense);
+  useEffect(() => { if (running && (kind === 'walk' || kind === 'free')) maybeSense(sec / 60); }, [sec, running, kind]);
 
   if (done) {
     return (
@@ -180,6 +183,14 @@ export default function SessionScreen() {
         } />
         <View style={{ flex: 1, paddingHorizontal: 18, gap: 16, justifyContent: 'center' }}>
           <Stage art={art} tap={active === 'lumi' && !evolved ? art : c.tap} size={190} />
+          {sense && !done && (
+            <Animated.View entering={FadeInDown}>
+              <Pressable onPress={() => router.push('/ar')} style={s.trace}>
+                <Text style={[F.small, { color: '#FFE3A3', fontWeight: '800' }]}>{tr('⌚ 手表感应到附近有东西在发光', '⌚ Your watch senses a glow nearby')}</Text>
+                <Text style={[F.h3, { color: C.white, marginTop: 2 }]}>{tr('举起手机，用镜头找找  ›', 'Lift the phone and look  ›')}</Text>
+              </Pressable>
+            </Animated.View>
+          )}
           {from === 'watch' ? <Text style={[F.small, { textAlign: 'center', color: C.leaf }]}>{tr('⌚ 从手表开始的', '⌚ Started on the watch')}</Text> : null}
           <Animated.View key={stage} entering={FadeInDown.duration(350)}>
             <Card glow>

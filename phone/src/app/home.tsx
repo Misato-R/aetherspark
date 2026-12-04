@@ -48,6 +48,11 @@ export default function HomeScreen() {
             ))}
             {last ? <Text style={[F.small, { marginTop: 8, color: C.leaf, fontWeight: '700' }]}>{last}</Text> : null}
           </Card>
+          <Card>
+            <Text style={F.h3}>{tr('去朋友的小岛串门', "Visit a friend's island")}</Text>
+            <Text style={[F.small, { marginTop: 4 }]}>{tr('带上伙伴去看看朋友的小岛，可以打气，也可以送一份材料。', 'Take your companion to a friend’s island. Cheer them on or leave a material.')}</Text>
+            <Btn small label={tr('好友', 'Friends')} tone="white" style={{ marginTop: 10 }} onPress={() => router.push('/friends')} />
+          </Card>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Btn label={tr('小铺', 'Shop')} tone="yellow" small style={{ flex: 1 }} />
             <Btn label={tr('房间', 'Rooms')} tone="blue" small style={{ flex: 1 }} />

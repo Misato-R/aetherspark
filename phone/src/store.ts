@@ -5,6 +5,10 @@ import type { CompanionId } from './lore';
 
 export type Lang = 'zh' | 'en';
 export type Account = { nickname: string; email?: string; guest: boolean; createdAt: string };
+/** Signed in to the server (cloud.ts). The password is never kept on the phone. */
+export type Auth = { token: string; id: number; code: string };
+/** Something a friend did (cloud.ts inbox). */
+export type Social = { id: number; kind: 'cheer' | 'visit' | 'gift' | 'friend'; from: string; fromId: number; at: number; item?: 'wood' | 'stone'; back?: boolean };
 export type Answers = {
   moveTime?: 'morning' | 'noon' | 'evening' | 'any';
   nudge?: 'more' | 'normal' | 'less';
@@ -12,6 +16,9 @@ export type Answers = {
 };
 
 export type Guardian = 'kiri' | 'van' | 'dina';
+export type ArKind = 'wood' | 'stone' | 'spark' | 'seal';
+export type ArItem = { id: string; kind: ArKind; yaw: number; y: number; got?: boolean };
+export type Sense = { at: number; items: ArItem[]; seal?: { g: Guardian; ch: number }; opened?: boolean; done?: boolean };
 /** The session running right now (phone is the source of truth; the watch mirrors and controls it). */
 export type Live = { kind: Session['kind']; goal: number; sec: number; running: boolean; stage: number; from: 'phone' | 'watch'; done?: { minutes: number; sparks: number; awake: number; awakeUp: boolean; lvl: number } };
 export type Session = { kind: 'walk' | 'stretch' | 'explore' | 'free'; minutes: number; at: string; companion: CompanionId; sparks: number };
@@ -19,7 +26,7 @@ export type Session = { kind: 'walk' | 'stretch' | 'explore' | 'free'; minutes: 
 /** One thing the user did, kept on the device (mind/log.ts). t = ms on the app clock (see now()). */
 export type Ev = {
   t: number;
-  k: 'open' | 'nudge' | 'answer' | 'start' | 'finish' | 'abandon' | 'poke' | 'chat' | 'explore' | 'home' | 'busy';
+  k: 'open' | 'nudge' | 'answer' | 'start' | 'finish' | 'abandon' | 'poke' | 'chat' | 'explore' | 'home' | 'busy' | 'sense' | 'ar';
   v?: string; n?: number; src?: 'phone' | 'watch' | 'notif' | 'demo';
 };
 /** Something the companion remembers. Rules change its behaviour and are only kept after the user said yes. */
@@ -47,6 +54,10 @@ type State = {
   lang: Lang;
   prologueSeen: boolean;
   account?: Account;
+  auth?: Auth;
+  /** Last cloud save (ms), and what friends did lately (newest first, capped). */
+  syncedAt: number;
+  feed: Social[];
   answers: Answers;
   awakened: boolean; // Lumi awakened = onboarding finished
   firstQuest: 'none' | 'accepted' | 'later' | 'done';
@@ -90,6 +101,9 @@ type State = {
   traceDay: string;
   traceSkip: string;
   pendingStory?: { g: Guardian; ch: number };
+  /** AR find (mind/sense.ts): the watch sensed something nearby; items placed around the user, one per day. */
+  sense?: Sense;
+  senseDay: string;
   pendingNudge?: { text: [string, string]; why: [string, string][]; kind: 'walk' | 'stretch'; minutes: number; at: number };
   set: (p: Partial<State>) => void;
   reset: () => void;
@@ -99,6 +113,9 @@ const initial = {
   lang: 'zh' as Lang,
   prologueSeen: false,
   account: undefined,
+  auth: undefined,
+  syncedAt: 0,
+  feed: [] as Social[],
   answers: {},
   awakened: false,
   firstQuest: 'none' as const,
@@ -129,6 +146,8 @@ const initial = {
   traceDay: '',
   traceSkip: '',
   pendingStory: undefined,
+  sense: undefined,
+  senseDay: '',
 };
 
 export const useApp = create<State>()(
