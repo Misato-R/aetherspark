@@ -27,10 +27,17 @@ function TabBtn({ item, label, isFocused, ref, ...rest }: BtnProps) {
   if (center) {
     return (
       <Pressable ref={r} {...rest} onPressIn={() => Haptics.selectionAsync().catch(() => {})} style={s.centerWrap}>
-        <View {...t} style={{ alignItems: 'center', gap: 3 }}>
-          <View style={[s.center, isFocused && s.centerOn]}>{item.icon(isFocused ? C.white : C.leaf)}</View>
-          <Text style={[s.label, { color: C.leaf, fontWeight: '800' }]}>{label}</Text>
-        </View>
+        {({ pressed }) => (
+          <View {...t} style={{ alignItems: 'center', gap: 3 }}>
+            <View style={[s.centerEdge, { backgroundColor: isFocused ? '#3B6A5E' : '#A9C4B7' }, pressed ? { marginTop: 4, paddingBottom: 2 } : { paddingBottom: 6 }]}>
+              <View style={[s.center, isFocused && s.centerOn]}>
+                <View pointerEvents="none" style={s.centerShine} />
+                {item.icon(isFocused ? C.white : C.leaf)}
+              </View>
+            </View>
+            <Text style={[s.label, { color: C.leaf, fontWeight: '800' }]}>{label}</Text>
+          </View>
+        )}
       </Pressable>
     );
   }
@@ -70,14 +77,19 @@ const s = StyleSheet.create({
     shadowColor: '#437568', shadowOpacity: 0.14, shadowRadius: 14, shadowOffset: { width: 0, height: -3 }, elevation: 12,
   },
   item: { flex: 1, alignItems: 'center', gap: 3 },
-  iconPill: { width: 48, height: 34, borderRadius: 12, overflow: 'hidden', backgroundColor: 'rgba(94,154,136,0)', alignItems: 'center', justifyContent: 'center' },
-  iconPillOn: { backgroundColor: C.leafBtn },
+  iconPill: {
+    width: 48, height: 38, borderRadius: 13, backgroundColor: 'rgba(94,154,136,0)', alignItems: 'center', justifyContent: 'center',
+    borderWidth: 2, borderBottomWidth: 5, borderColor: 'rgba(0,0,0,0)',
+  },
+  iconPillOn: { backgroundColor: C.leafBtn, borderColor: '#3B6A5E' },
   label: { fontSize: 12, fontWeight: '700', color: C.inkSoft },
   labelOn: { color: C.leaf, fontWeight: '900' },
-  centerWrap: { flex: 1, alignItems: 'center', gap: 3, marginTop: -30 },
+  centerWrap: { flex: 1, alignItems: 'center', gap: 3, marginTop: -32 },
+  centerEdge: { borderRadius: 35 },
   center: {
-    width: 66, height: 66, borderRadius: 33, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: C.leafPale, borderWidth: 2, borderColor: C.leafLine, borderBottomWidth: 2,
+    width: 66, height: 66, borderRadius: 33, alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
+    backgroundColor: C.leafPale, borderWidth: 2, borderColor: '#A9C4B7',
   },
-  centerOn: { backgroundColor: C.leafBtn, borderColor: C.leaf, borderBottomWidth: 5 },
+  centerOn: { backgroundColor: C.leafBtn, borderColor: '#3B6A5E' },
+  centerShine: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: 33, borderWidth: 1.5, borderTopWidth: 3, borderColor: 'rgba(255,255,255,0.3)' },
 });

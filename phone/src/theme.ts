@@ -41,16 +41,17 @@ export const C = {
 
 export type Tone = 'yellow' | 'blue' | 'green' | 'purple' | 'coral' | 'white';
 
-export const TONE: Record<Tone, { bg: string; edge: string; text: string }> = {
-  yellow: { bg: C.leafBtn, edge: C.leaf, text: C.white },
-  blue: { bg: C.blue, edge: C.blueDeep, text: C.white },
-  green: { bg: C.leafPale, edge: C.leafLine, text: C.leafDeep },
-  purple: { bg: C.purple, edge: C.purpleDeep, text: C.white },
-  coral: { bg: C.peach, edge: '#EBD3B3', text: C.ink },
-  white: { bg: C.white, edge: C.cardLine, text: C.ink },
+/** bg = face, edge = thin outline / flat tiles, deep = the darker side a raised button stands on. */
+export const TONE: Record<Tone, { bg: string; edge: string; deep: string; text: string }> = {
+  yellow: { bg: C.leafBtn, edge: C.leaf, deep: '#3B6A5E', text: C.white },
+  blue: { bg: C.blue, edge: C.blueDeep, deep: '#4B6C83', text: C.white },
+  green: { bg: C.leafPale, edge: C.leafLine, deep: '#A9C4B7', text: C.leafDeep },
+  purple: { bg: C.purple, edge: C.purpleDeep, deep: '#37213A', text: C.white },
+  coral: { bg: C.peach, edge: '#EBD3B3', deep: '#DDBE94', text: C.ink },
+  white: { bg: C.white, edge: C.cardLine, deep: '#CFC8BC', text: C.ink },
 };
 
-export const R = { card: 20, btn: 16, tag: 8, pill: 12 };
+export const R = { card: 20, btn: 18, tag: 8, pill: 12 };
 
 export const F = {
   h1: { fontSize: 28, fontWeight: '800' as const, color: C.ink, letterSpacing: 0.4 },

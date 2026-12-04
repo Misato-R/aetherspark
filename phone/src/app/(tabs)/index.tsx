@@ -198,8 +198,8 @@ const s = StyleSheet.create({
   avaImg: { width: 42, height: 42 },
   q: { position: 'absolute', fontSize: 18, fontWeight: '900', color: C.inkSoft },
   homeChip: {
-    marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.leafPale,
-    borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1.5, borderColor: C.leafLine,
+    marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 40, borderRadius: 13,
+    backgroundColor: C.leafPale, borderWidth: 2, borderColor: '#A9C4B7', borderBottomWidth: 5,
   },
   homeChipText: { fontWeight: '800', color: C.leaf, fontSize: 14 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

@@ -5,8 +5,8 @@ import { COMPANIONS } from '../../lore';
 import { nowDate, todayMinutes, useApp, useTr } from '../../store';
 import { profile, type Profile } from '../../mind/profile';
 import { SLOT_NAME, slotOf } from '../../mind/log';
-import { C, F } from '../../theme';
-import { Card, Page, Sky, Tag } from '../../ui';
+import { C, F, TONE } from '../../theme';
+import { Card, Page, Raised, Sky, Tag } from '../../ui';
 import { Hint, SparkFlow } from '../../tour';
 
 type Opt = { key: string; kind: 'walk' | 'stretch' | 'explore' | 'free'; minutes: number; zh: string; en: string; whyZh: string; whyEn: string };
@@ -80,7 +80,7 @@ export default function StartScreen() {
           </Card>
 
           {opts.map((o, i) => (
-            <Pressable key={o.key} onPress={() => go(o)} style={({ pressed }) => [s.opt, i === 0 && s.optMain, pressed && { opacity: 0.85 }]}>
+            <Raised key={o.key} onPress={() => go(o)} bg={i === 0 ? C.leafBtn : C.white} edge={i === 0 ? TONE.yellow.deep : TONE.white.deep} radius={20} depth={i === 0 ? 7 : 5} face={s.opt}>
               <View style={[s.optIcon, i === 0 && { backgroundColor: C.white }]}>
                 {o.kind === 'explore' ? <IconQuest color={C.leaf} /> : <IconRun size={24} color={C.leaf} />}
               </View>
@@ -89,7 +89,7 @@ export default function StartScreen() {
                 <Text style={[F.small, i === 0 && { color: '#E3F0EA' }]}>{tr(o.whyZh, o.whyEn)}</Text>
               </View>
               <Text style={[s.go, i === 0 && { color: C.white }]}>{tr('开始', 'Go')}</Text>
-            </Pressable>
+            </Raised>
           ))}
 
           <Pressable onPress={() => router.push({ pathname: '/session', params: { kind: 'free', minutes: '0' } })} style={s.free}>
@@ -103,11 +103,7 @@ export default function StartScreen() {
 
 const s = StyleSheet.create({
   ava: { width: 52, height: 52, borderRadius: 26, backgroundColor: C.cream, borderWidth: 1.5, borderColor: C.cardLine },
-  opt: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18, backgroundColor: C.white,
-    borderWidth: 1.5, borderColor: C.cardLine,
-  },
-  optMain: { backgroundColor: C.leafBtn, borderColor: C.leaf, borderBottomWidth: 4 },
+  opt: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 15 },
   optIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: C.leafPale, alignItems: 'center', justifyContent: 'center' },
   go: { fontSize: 15, fontWeight: '800', color: C.leaf },
   free: { alignItems: 'center', paddingVertical: 8 },

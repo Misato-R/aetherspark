@@ -1,29 +1,53 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { chatted } from '../bond';
+import { FlatList, Keyboard, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
+import { chatted, TRACE_ART } from '../bond';
 import { learnFrom } from '../mind/extract';
+import { EMOTE, moodOf, type Mood } from '../mind/mood';
 import { aiOnline, askCompanion, careLine, scripted, type Turn } from '../ai';
 import { COMPANIONS } from '../lore';
+import { Stage } from '../Stage';
 import { useApp, useTr } from '../store';
-import { C, F } from '../theme';
-import { Page, Sky, TopBar } from '../ui';
+import { C, F, TONE } from '../theme';
+import { Page, Raised, Sky, TopBar } from '../ui';
 import { Hint } from '../tour';
 
-/** Chat with the active companion. AI through the local proxy when it is up, scripted lines otherwise. */
+/**
+ * Chat with the active companion. The companion stays on screen and acts out a mood for each message (mind/mood.ts).
+ * AI through the local server when it is up, scripted lines otherwise.
+ */
 export default function ChatScreen() {
   const tr = useTr();
-  const { active, lang } = useApp();
+  const { active, lang, guardian, evolved } = useApp();
   const zh = lang === 'zh';
   const c = COMPANIONS[active];
+  const trace = active === 'lumi' && !evolved;
+  const art = trace ? TRACE_ART[guardian] : c.art;
+  const tap = trace ? TRACE_ART[guardian] : c.tap;
   const [turns, setTurns] = useState<Turn[]>([{ role: 'assistant', content: c.hello[zh ? 0 : 1] }]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [online, setOnline] = useState<boolean | null>(null);
   const [memo, setMemo] = useState<string | undefined>();
+  const [mood, setMood] = useState<{ k: Mood; n: number }>({ k: 'idle', n: 0 });
+  const [typing, setTyping] = useState(false);
   const list = useRef<FlatList<Turn>>(null);
+  const calm = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => { aiOnline().then(setOnline); }, []);
+  useEffect(() => {
+    const a = Keyboard.addListener('keyboardDidShow', () => setTyping(true));
+    const b = Keyboard.addListener('keyboardDidHide', () => setTyping(false));
+    return () => { a.remove(); b.remove(); clearTimeout(calm.current); };
+  }, []);
+
+  /** Act a mood out, then settle (thinking lasts until the answer comes). */
+  const act = (k: Mood) => {
+    clearTimeout(calm.current);
+    setMood((m) => ({ k, n: m.n + 1 }));
+    if (k !== 'think') calm.current = setTimeout(() => setMood((m) => ({ k: 'idle', n: m.n + 1 })), 2600);
+  };
 
   const quick = [tr('分析一下我这周', 'How was my week?'), tr('帮我排下周计划', 'Plan next week'), tr('我有点累', 'I am a bit tired')];
 
@@ -36,17 +60,21 @@ export default function ChatScreen() {
     setTurns(next);
     chatted(zh);
     const care = careLine(msg, zh);
-    if (care) { setTurns([...next, { role: 'assistant', content: care }]); return; }
+    if (care) { setTurns([...next, { role: 'assistant', content: care }]); act('care'); return; }
     setBusy(true);
+    act('think');
     // The API wants the first message from the user: drop the companion's greeting when sending.
-    const reply = online ? await askCompanion(active, next.slice(1), zh) : null;
-    const after: Turn[] = [...next, { role: 'assistant', content: reply ?? scripted(active, msg, zh) }];
-    setTurns(after);
+    const reply = (online ? await askCompanion(active, next.slice(1), zh) : null) ?? scripted(active, msg, zh);
+    setTurns([...next, { role: 'assistant', content: reply }]);
     setBusy(false);
+    act(moodOf(msg, reply));
     // Lasting facts from what they said become memories (forgettable on the memory page).
     const learned = await learnFrom(msg);
     if (learned.length) setMemo(learned.map((f) => (zh ? f.zh : f.en)).join(zh ? '、' : ', '));
   };
+
+  const size = typing ? 112 : 196;
+  const emote = EMOTE[mood.k];
 
   return (
     <Sky>
@@ -57,11 +85,23 @@ export default function ChatScreen() {
           </View>
         } />
         <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+          <View style={[s.stage, { height: size + 14 }]}>
+            <View style={[s.ground, { width: size * 0.56 }]} />
+            <View style={{ width: size }}>
+              <Stage key={`${active}-${evolved}`} art={art} tap={tap} size={size} mood={mood} />
+              {emote ? (
+                <Animated.View key={mood.n} entering={ZoomIn.springify().damping(9)} style={[s.emote, typing && s.emoteSmall]}>
+                  <Text style={[s.emoteText, mood.k === 'care' && { color: C.coralDeep }]}>{emote}</Text>
+                </Animated.View>
+              ) : null}
+            </View>
+          </View>
           <FlatList
             ref={list}
             data={turns}
             keyExtractor={(_, i) => String(i)}
-            contentContainerStyle={{ padding: 18, gap: 10 }}
+            style={{ flex: 1 }}
+            contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 4, paddingBottom: 12, gap: 10 }}
             onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
             ListHeaderComponent={<Hint id="chat" zh="可以和我随便聊，也可以直接问：这周动得怎么样、帮我排下周计划。你说过的喜好和身体情况，我会记下来（在「我记得的事」里能删）。右上角的 AI 表示我在用智能回复。" en="Chat about anything, or ask me directly: how was my week, plan next week. I remember your likes and body limits (deletable under What I remember). AI at the top right means smart replies are on." />}
             renderItem={({ item }) => (
@@ -77,13 +117,17 @@ export default function ChatScreen() {
           />
           <View style={s.quick}>
             {quick.map((q) => (
-              <Pressable key={q} onPress={() => send(q)} style={s.chip}><Text style={[F.small, { color: C.ink }]}>{q}</Text></Pressable>
+              <Raised key={q} onPress={() => send(q)} bg={C.white} edge={TONE.white.deep} radius={13} depth={4} face={s.chip}>
+                <Text style={[F.small, { color: C.ink, fontWeight: '700' }]}>{q}</Text>
+              </Raised>
             ))}
           </View>
           <View style={s.bar}>
-            <TextInput value={text} onChangeText={setText} placeholder={tr('说点什么…', 'Say something…')} placeholderTextColor={C.inkMute}
+            <TextInput value={text} onChangeText={setText} placeholder={tr(`跟${c.name[0]}说点什么…`, `Say something to ${c.name[1]}…`)} placeholderTextColor={C.inkMute}
               style={s.input} onSubmitEditing={() => send(text)} returnKeyType="send" />
-            <Pressable onPress={() => send(text)} style={s.send}><Text style={{ color: C.white, fontWeight: '800' }}>{tr('发送', 'Send')}</Text></Pressable>
+            <Raised onPress={() => send(text)} bg={C.leafBtn} edge={TONE.yellow.deep} radius={16} depth={5} face={s.send}>
+              <Text style={s.sendText}>{tr('发送', 'Send')}</Text>
+            </Raised>
           </View>
         </KeyboardAvoidingView>
       </Page>
@@ -92,14 +136,23 @@ export default function ChatScreen() {
 }
 
 const s = StyleSheet.create({
+  stage: { alignItems: 'center', justifyContent: 'flex-end' },
+  ground: { position: 'absolute', bottom: 2, height: 14, borderRadius: 10, backgroundColor: 'rgba(41,37,44,0.09)' },
+  emote: {
+    position: 'absolute', right: -6, top: 4, minWidth: 44, height: 44, paddingHorizontal: 10, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: C.white, borderWidth: 2, borderColor: C.cardLine, borderBottomWidth: 5, borderBottomColor: TONE.white.deep,
+  },
+  emoteSmall: { right: -30, top: -2, minWidth: 36, height: 36 },
+  emoteText: { fontSize: 19, fontWeight: '900', color: C.leaf },
   memo: { alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: C.leafPale },
   badge: { paddingHorizontal: 10, height: 30, borderRadius: 10, justifyContent: 'center' },
-  bubble: { maxWidth: '84%', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16 },
-  them: { alignSelf: 'flex-start', backgroundColor: C.white, borderWidth: 1.5, borderColor: C.cardLine },
-  me: { alignSelf: 'flex-end', backgroundColor: C.blue },
+  bubble: { maxWidth: '84%', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 18, borderWidth: 2, borderBottomWidth: 5 },
+  them: { alignSelf: 'flex-start', backgroundColor: C.white, borderColor: C.cardLine, borderBottomColor: TONE.white.deep, borderTopLeftRadius: 6 },
+  me: { alignSelf: 'flex-end', backgroundColor: C.blue, borderColor: C.blueDeep, borderBottomColor: TONE.blue.deep, borderTopRightRadius: 6 },
   quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 18, paddingBottom: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, backgroundColor: C.white, borderWidth: 1.5, borderColor: C.cardLine },
-  bar: { flexDirection: 'row', gap: 8, paddingHorizontal: 18, paddingBottom: 6 },
-  input: { flex: 1, borderRadius: 14, borderWidth: 1.5, borderColor: C.cardLine, backgroundColor: C.white, paddingHorizontal: 14, fontSize: 15, color: C.ink },
-  send: { paddingHorizontal: 16, borderRadius: 14, backgroundColor: C.leafBtn, justifyContent: 'center' },
+  chip: { paddingHorizontal: 12, paddingVertical: 6 },
+  bar: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 18, paddingBottom: 6 },
+  input: { flex: 1, height: 50, borderRadius: 16, borderWidth: 2, borderColor: C.cardLine, backgroundColor: C.white, paddingHorizontal: 14, fontSize: 15, color: C.ink },
+  send: { height: 45, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
+  sendText: { color: C.white, fontWeight: '900', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.2)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 0 },
 });

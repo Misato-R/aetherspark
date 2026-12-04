@@ -33,10 +33,17 @@ export function TopBar({ title, back, close, right, dark }: { title?: string; ba
   const go = () => (router.canGoBack() ? router.back() : router.replace('/'));
   return (
     <View style={s.top}>
-      <Pressable onPress={go} hitSlop={12} style={[s.topBtn, dark && { backgroundColor: 'rgba(255,255,255,0.12)', borderColor: 'rgba(255,255,255,0.2)' }]}>
-        {close ? <IconClose size={18} color={ink} /> : <IconBack size={18} color={ink} />}
-        {back ? <Text style={[s.topBtnText, { color: ink }]}>{back}</Text> : null}
-      </Pressable>
+      {dark ? (
+        <Pressable onPress={go} hitSlop={12} style={[s.topBtn, { backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.2)' }]}>
+          {close ? <IconClose size={18} color={ink} /> : <IconBack size={18} color={ink} />}
+          {back ? <Text style={[s.topBtnText, { color: ink }]}>{back}</Text> : null}
+        </Pressable>
+      ) : (
+        <Raised bg={C.white} edge={TONE.white.deep} radius={13} depth={4} onPress={go} hitSlop={12} face={s.topBtn}>
+          {close ? <IconClose size={18} color={ink} /> : <IconBack size={18} color={ink} />}
+          {back ? <Text style={[s.topBtnText, { color: ink }]}>{back}</Text> : null}
+        </Raised>
+      )}
       {title ? <Text style={[F.h2, { color: ink, flex: 1 }]} numberOfLines={1}>{title}</Text> : <View style={{ flex: 1 }} />}
       {right}
     </View>
@@ -55,6 +62,35 @@ export function Tag({ label, color = C.tagLumi }: { label: string; color?: strin
   );
 }
 
+/**
+ * The raised, game-style button body (V2 look, V4 colours): a face sitting on a darker edge. Pressing sinks the face
+ * into the edge. Use it for anything tappable that should feel like a real button; `Btn` is the labelled version.
+ */
+export function Raised({
+  children, bg, edge, radius = R.btn, depth = 6, onPress, disabled, style, face, shine = true, haptic = true, hitSlop,
+}: {
+  children: ReactNode; bg: string; edge: string; radius?: number; depth?: number; onPress?: () => void; disabled?: boolean;
+  style?: StyleProp<ViewStyle>; face?: StyleProp<ViewStyle>; shine?: boolean; haptic?: boolean; hitSlop?: number;
+}) {
+  return (
+    <Pressable
+      disabled={disabled || !onPress}
+      hitSlop={hitSlop}
+      onPress={() => { if (haptic) Haptics.selectionAsync().catch(() => {}); onPress?.(); }}
+      style={[disabled && { opacity: 0.45 }, style]}
+    >
+      {({ pressed }) => (
+        <View style={[{ borderRadius: radius, backgroundColor: edge }, pressed ? { marginTop: depth - 2, paddingBottom: 2 } : { paddingBottom: depth }]}>
+          <View style={[{ borderRadius: radius, backgroundColor: bg, borderWidth: 2, borderColor: edge, overflow: 'hidden' }, face]}>
+            {shine && <View pointerEvents="none" style={[s.shine, { borderRadius: Math.max(0, radius - 2) }]} />}
+            {children}
+          </View>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
 export function Btn({
   label, tone = 'yellow', onPress, icon, style, small, disabled,
 }: {
@@ -62,22 +98,13 @@ export function Btn({
   style?: StyleProp<ViewStyle>; small?: boolean; disabled?: boolean;
 }) {
   const t = TONE[tone];
+  const light = t.text === C.white;
   return (
-    <Pressable
-      disabled={disabled}
-      onPress={() => { Haptics.selectionAsync().catch(() => {}); onPress?.(); }}
-      style={({ pressed }) => [
-        s.btn,
-        small && s.btnSmall,
-        { backgroundColor: t.bg, borderBottomColor: t.edge, borderColor: tone === 'white' ? C.cardLine : t.edge },
-        pressed && { transform: [{ translateY: 3 }], borderBottomWidth: 2 },
-        disabled && { opacity: 0.45 },
-        style,
-      ]}
-    >
+    <Raised bg={t.bg} edge={t.deep} radius={small ? 14 : R.btn} depth={small ? 5 : 6} onPress={onPress} disabled={disabled} style={style}
+      face={[s.btn, small && s.btnSmall]}>
       {icon}
-      <Text style={[s.btnText, small && { fontSize: 14 }, { color: t.text }]}>{label}</Text>
-    </Pressable>
+      <Text style={[s.btnText, small && { fontSize: 14 }, { color: t.text }, light && s.btnTextLight]}>{label}</Text>
+    </Raised>
   );
 }
 
@@ -110,7 +137,7 @@ export function Pill({ label }: { label: string }) {
 export function Stat({ value, label, tone }: { value: string; label: string; tone: Tone }) {
   const t = TONE[tone];
   return (
-    <View style={[s.stat, { backgroundColor: t.bg, borderBottomColor: t.edge, borderColor: t.edge }]}>
+    <View style={[s.stat, { backgroundColor: t.bg, borderBottomColor: t.deep, borderColor: t.deep }]}>
       <Text style={[s.statValue, { color: t.text }]}>{value}</Text>
       <Text style={[s.statLabel, { color: t.text }]}>{label}</Text>
     </View>
@@ -119,31 +146,27 @@ export function Stat({ value, label, tone }: { value: string; label: string; ton
 
 const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingBottom: 10 },
-  topBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 2, height: 38, paddingHorizontal: 10, borderRadius: 12,
-    backgroundColor: C.white, borderWidth: 1.5, borderColor: C.cardLine,
-  },
+  topBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, height: 36, paddingHorizontal: 10, borderRadius: 12 },
   topBtnText: { fontSize: 14, fontWeight: '700' },
   card: {
     backgroundColor: C.card, borderRadius: R.card, padding: 16, borderWidth: 2, borderColor: C.cardLine,
     shadowColor: '#3D6FB0', shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3,
   },
   cardGlow: { borderColor: C.yellowLine, borderWidth: 3, backgroundColor: C.cream },
-  tag: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: R.tag },
+  tag: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: R.tag, borderBottomWidth: 3, borderBottomColor: 'rgba(0,0,0,0.13)' },
   tagText: { fontSize: 13, fontWeight: '900', color: C.ink },
-  btn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    paddingVertical: 14, paddingHorizontal: 16, borderRadius: R.btn, borderWidth: 1.5, borderBottomWidth: 4,
-  },
-  btnSmall: { paddingVertical: 9, paddingHorizontal: 12, borderBottomWidth: 3 },
-  btnText: { fontSize: 16, fontWeight: '900', textAlign: 'center' },
+  btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 13, paddingHorizontal: 16 },
+  btnSmall: { paddingVertical: 8, paddingHorizontal: 10 },
+  btnText: { fontSize: 16, fontWeight: '900', textAlign: 'center', letterSpacing: 0.3 },
+  btnTextLight: { textShadowColor: 'rgba(0,0,0,0.2)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 0 },
+  shine: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderWidth: 1.5, borderTopWidth: 3, borderColor: 'rgba(255,255,255,0.26)' },
   bar: { height: 10, borderRadius: 5, backgroundColor: '#FFEEDB', overflow: 'hidden' },
   barFill: { height: 10, borderRadius: 5 },
   pill: {
     backgroundColor: C.white, borderRadius: R.pill, paddingHorizontal: 12, paddingVertical: 6,
-    borderWidth: 2, borderColor: C.cardLine,
+    borderWidth: 2, borderColor: C.cardLine, borderBottomWidth: 4, borderBottomColor: '#CFC8BC',
   },
-  stat: { flex: 1, borderRadius: 16, paddingVertical: 12, alignItems: 'center', borderWidth: 1.5, borderBottomWidth: 4 },
+  stat: { flex: 1, borderRadius: 16, paddingVertical: 12, alignItems: 'center', borderWidth: 2, borderBottomWidth: 6 },
   statValue: { fontSize: 24, fontWeight: '900' },
   statLabel: { fontSize: 11.5, fontWeight: '800', marginTop: 2 },
 });

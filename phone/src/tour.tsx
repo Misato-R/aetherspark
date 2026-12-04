@@ -4,7 +4,8 @@ import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'r
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { COMPANIONS } from './lore';
 import { useApp, useTr } from './store';
-import { C, F } from './theme';
+import { C, F, TONE } from './theme';
+import { Raised } from './ui';
 
 /**
  * Guidance (test: H6 / H10 severity 3: 7 of 8 did not find home or explore, nobody understood Spark, "if you do not
@@ -101,7 +102,7 @@ function Overlay({ step, n, of, rect, onNext, onSkip }: { step: Step; n: number;
           </View>
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
             {n < of - 1 && <Pressable onPress={onSkip} hitSlop={10}><Text style={[F.small, { fontWeight: '700' }]}>{tr('跳过', 'Skip')}</Text></Pressable>}
-            <Pressable onPress={onNext} style={s.next}><Text style={s.nextText}>{n < of - 1 ? tr('下一步', 'Next') : tr('知道了', 'Got it')}</Text></Pressable>
+            <Raised onPress={onNext} bg={C.leafBtn} edge={TONE.yellow.deep} radius={13} depth={4} face={s.next}><Text style={s.nextText}>{n < of - 1 ? tr('下一步', 'Next') : tr('知道了', 'Got it')}</Text></Raised>
           </View>
         </View>
       </Animated.View>
@@ -124,9 +125,9 @@ export function Hint({ id, zh, en, children }: { id: string; zh: string; en: str
           {children}
         </View>
       </View>
-      <Pressable onPress={() => { const st = useApp.getState(); st.set({ tips: { ...st.tips, [id]: true } }); }} style={[s.next, { alignSelf: 'flex-end', marginTop: 8 }]}>
+      <Raised onPress={() => { const st = useApp.getState(); st.set({ tips: { ...st.tips, [id]: true } }); }} bg={C.leafBtn} edge={TONE.yellow.deep} radius={13} depth={4} style={{ alignSelf: 'flex-end', marginTop: 8 }} face={s.next}>
         <Text style={s.nextText}>{tr('知道了', 'Got it')}</Text>
-      </Pressable>
+      </Raised>
     </Animated.View>
   );
 }
@@ -157,7 +158,7 @@ const s = StyleSheet.create({
   ava: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.cream, borderWidth: 1.5, borderColor: C.cardLine },
   foot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.cardLine },
-  next: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12, backgroundColor: C.leafBtn },
+  next: { paddingHorizontal: 16, paddingVertical: 6 },
   nextText: { color: C.white, fontWeight: '800', fontSize: 14 },
   hint: { padding: 14, borderRadius: 18, backgroundColor: C.leafPale, borderWidth: 1.5, borderColor: C.leafLine },
   flow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4 },

@@ -3,8 +3,8 @@ import { Image, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 're
 import { IconIsland, IconQuest } from '../../icons';
 import { COMPANIONS, ORDER } from '../../lore';
 import { useApp, useTr } from '../../store';
-import { C, F } from '../../theme';
-import { Bar, Btn, Card, Page, Sky } from '../../ui';
+import { C, F, TONE } from '../../theme';
+import { Bar, Btn, Card, Page, Raised, Sky } from '../../ui';
 import { Hint, SparkFlow } from '../../tour';
 import { level, levelProgress } from '../../bond';
 
@@ -43,14 +43,14 @@ export default function MeScreen() {
             <Text style={{ color: C.white, fontWeight: '800', fontSize: 18 }}>›</Text>
           </Pressable>
           {features.home && (
-            <Pressable onPress={() => router.push('/home')} style={s.homeCard}>
+            <Raised onPress={() => router.push('/home')} bg={C.leafBtn} edge={TONE.yellow.deep} radius={20} depth={7} face={s.homeCard}>
               <View style={s.homeIcon}><IconIsland size={26} color={C.white} /></View>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={[F.h3, { color: C.white }]}>{tr('我的家园', 'My island')}</Text>
                 <Text style={[F.small, { color: '#E3F0EA' }]}>{tr(`营火边有 ${sparks} 点 Spark 等你去换`, `${sparks} Spark waiting at the campfire`)}</Text>
               </View>
               <Text style={{ color: C.white, fontWeight: '800', fontSize: 15 }}>{tr('进去 ›', 'Go ›')}</Text>
-            </Pressable>
+            </Raised>
           )}
           <Card style={{ paddingVertical: 4 }}>
             <Row title={tr('好友', 'Friends')} sub={auth ? tr(`好友码 ${auth.code} · 打气、去小岛串门`, `Code ${auth.code} · cheer, visit islands`) : tr('注册后可以加好友、互相打气和串门', 'Sign up to add friends, cheer and visit')} onPress={() => router.push('/friends')} />
@@ -116,7 +116,7 @@ const s = StyleSheet.create({
   heroAva: { width: 72, height: 72, borderRadius: 36, backgroundColor: C.peach, borderWidth: 3, borderColor: C.white },
   heroName: { fontSize: 20, fontWeight: '900', color: C.white },
   heroSub: { fontSize: 12.5, fontWeight: '600', color: '#E3F0EA' },
-  homeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: C.leafBtn, borderBottomWidth: 4, borderColor: C.leaf },
+  homeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 15 },
   homeIcon: { width: 46, height: 46, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
   ava: { width: 56, height: 56, borderRadius: 28, backgroundColor: C.cream, borderWidth: 1.5, borderColor: C.tag },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderColor: C.cardLine },

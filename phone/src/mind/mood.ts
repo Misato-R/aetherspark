@@ -1,0 +1,24 @@
+/**
+ * How the companion reacts on the chat screen. For now the mood is read from the words (what the user said and what
+ * the companion answered); later the AI can name the mood itself and richer reactions can hang off the same type.
+ */
+export type Mood = 'idle' | 'think' | 'nod' | 'happy' | 'cheer' | 'care' | 'curious' | 'shy';
+
+/** The little sign shown next to the companion's head. */
+export const EMOTE: Record<Mood, string> = { idle: '', think: '…', nod: '', happy: '♪', cheer: '!', care: '♥', curious: '?', shy: '///' };
+
+/** Moods that use the companion's "poked" art for a moment. */
+export const BRIGHT: Mood[] = ['happy', 'cheer', 'shy'];
+
+const has = (t: string, re: RegExp) => re.test(t);
+
+export function moodOf(user: string, reply: string): Mood {
+  const u = user.toLowerCase();
+  if (has(u, /累|困|难过|伤心|压力|焦虑|烦|疼|痛|不舒服|生病|失眠|tired|sad|stress|anxious|hurt|pain|sick|exhausted|down/)) return 'care';
+  if (has(u, /谢谢|喜欢你|爱你|可爱|真棒|厉害|想你|thank|love you|cute|miss you|you are great|good job/)) return 'shy';
+  if (has(u, /走了|跑了|动了|运动|散步|拉伸|完成|做到了|打卡|出发|去走|walk|ran|run|workout|stretch|done|did it|let'?s go/)) return 'cheer';
+  if (has(u, /哈哈|开心|高兴|太好了|好耶|耶|haha|lol|happy|great|awesome|yay/)) return 'happy';
+  if (has(reply.trim(), /[？?]$/)) return 'curious';
+  if (has(reply, /哈哈|太好了|真棒|好耶|great|awesome|nice/i)) return 'happy';
+  return 'nod';
+}

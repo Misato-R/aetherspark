@@ -5,8 +5,8 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { addBond, AWAKE_MAX, say } from './bond';
 import { logActivity } from './mind/act';
 import { useApp, useTr } from './store';
-import { C, F } from './theme';
-import { Btn } from './ui';
+import { C, F, TONE } from './theme';
+import { Btn, Raised } from './ui';
 
 const KINDS = [
   { v: 'walk' as const, zh: '散步', en: 'Walk' },
@@ -60,16 +60,16 @@ export function LogSheet({ open, onClose }: { open: boolean; onClose: () => void
             <Text style={F.small}>{tr('没用计时也没关系，做过的运动在这里补记，一样算数。', 'Moved without the timer? Log it here, it counts the same.')}</Text>
             <View style={s.row}>
               {KINDS.map((k) => (
-                <Pressable key={k.v} onPress={() => setKind(k.v)} style={[s.chip, kind === k.v && s.on]}>
+                <Raised key={k.v} onPress={() => setKind(k.v)} bg={kind === k.v ? C.leafBtn : C.white} edge={kind === k.v ? TONE.yellow.deep : TONE.white.deep} radius={13} depth={4} face={s.chip}>
                   <Text style={[s.chipText, kind === k.v && { color: C.white }]}>{tr(k.zh, k.en)}</Text>
-                </Pressable>
+                </Raised>
               ))}
             </View>
             <View style={s.row}>
               {MINS.map((m) => (
-                <Pressable key={m} onPress={() => setMin(m)} style={[s.chip, min === m && s.on]}>
+                <Raised key={m} onPress={() => setMin(m)} bg={min === m ? C.leafBtn : C.white} edge={min === m ? TONE.yellow.deep : TONE.white.deep} radius={13} depth={4} face={s.chip}>
                   <Text style={[s.chipText, min === m && { color: C.white }]}>{tr(`${m} 分钟`, `${m} min`)}</Text>
-                </Pressable>
+                </Raised>
               ))}
             </View>
             <Text style={F.small}>{tr(`会得到 ${Math.min(20, min)} 点 Spark，并计入今天的小目标。`, `You get ${Math.min(20, min)} Spark and it counts towards today's goal.`)}</Text>
@@ -88,7 +88,6 @@ const s = StyleSheet.create({
   back: { flex: 1, backgroundColor: 'rgba(28,32,48,0.4)' },
   sheet: { backgroundColor: C.cream, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 36, gap: 14 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 12, backgroundColor: C.white, borderWidth: 1.5, borderColor: C.cardLine },
-  on: { backgroundColor: C.leafBtn, borderColor: C.leaf },
+  chip: { paddingHorizontal: 14, paddingVertical: 7 },
   chipText: { fontWeight: '700', color: C.ink },
 });
