@@ -1,0 +1,304 @@
+package com.aetherspark.app
+
+import android.content.Context
+import android.os.Bundle
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.Text
+import com.google.android.gms.wearable.MessageClient
+import com.google.android.gms.wearable.Wearable
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+
+/*
+ * Aetherspark on the watch (V4.1). The phone owns the state and pushes it on /lumi/state; the watch shows it and sends
+ * commands on /lumi/cmd (sync, poke, start:walk, pause, resume, finish, end). So a poke on the wrist shows up on the
+ * phone, a walk started on the wrist opens the session on the phone, and the phone's companion lines buzz the wrist.
+ * The last state is cached so the watch still shows the companion when the phone is away.
+ */
+
+private val Leaf = Color(0xFF437568)
+private val Btn = Color(0xFF5E9A88)
+private val Mint = Color(0xFFE7EFEB)
+private val Cream = Color(0xFFFAF8F3)
+private val Ink = Color(0xFF29252C)
+private val Soft = Color(0xFF68616B)
+private val Tag = Color(0xFFF2C66D)
+private val Line = Color(0xFFC3D6CC)
+
+data class Live(val kind: String, val goal: Int, val sec: Int, val running: Boolean, val stage: Int, val from: String,
+                val doneMin: Int?, val doneSparks: Int, val doneAwake: Int, val awakeUp: Boolean, val doneLvl: Int)
+
+data class Nudge(val text: String, val why: String, val at: Long)
+
+data class St(
+    val id: String = "lumi", val name: String = "Lumi", val art: String = "lumi", val zh: Boolean = true,
+    val awake: Int = 0, val awakeMax: Int = 7, val evolved: Boolean = false, val ready: Boolean = false,
+    val lvl: Int = 1, val lvlP: Float = 0f, val line: String = "", val lineFrom: String = "phone", val lineAt: Long = 0,
+    val today: Int = 0, val goal: Int = 10, val sparks: Int = 0, val live: Live? = null, val nudge: Nudge? = null, val known: Boolean = false,
+) {
+    fun t(zh: String, en: String) = if (this.zh) zh else en
+
+    companion object {
+        fun parse(s: String): St = try {
+            val j = JSONObject(s)
+            val l = j.optJSONObject("live")
+            val d = l?.optJSONObject("done")
+            val n = j.optJSONObject("nudge")
+            St(
+                id = j.optString("id", "lumi"), name = j.optString("name", "Lumi"), art = j.optString("art", "lumi"),
+                zh = j.optBoolean("zh", true), awake = j.optInt("awake"), awakeMax = j.optInt("awakeMax", 7),
+                evolved = j.optBoolean("evolved"), ready = j.optBoolean("ready"), lvl = j.optInt("lvl", 1),
+                lvlP = j.optDouble("lvlP", 0.0).toFloat(), line = j.optString("line"), lineFrom = j.optString("lineFrom", "phone"),
+                lineAt = j.optLong("lineAt"), today = j.optInt("today"), goal = j.optInt("goal", 10), sparks = j.optInt("sparks"),
+                live = l?.let {
+                    Live(it.optString("kind", "walk"), it.optInt("goal"), it.optInt("sec"), it.optBoolean("running"), it.optInt("stage"),
+                        it.optString("from", "phone"), d?.optInt("minutes"), d?.optInt("sparks") ?: 0, d?.optInt("awake") ?: 0,
+                        d?.optBoolean("awakeUp") ?: false, d?.optInt("lvl") ?: 1)
+                },
+                nudge = n?.let { Nudge(it.optString("text"), it.optString("why"), it.optLong("at")) },
+                known = true,
+            )
+        } catch (e: Exception) { St() }
+    }
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) // demo: keep the watch face visible beside the phone
+        setContent { MaterialTheme { WatchApp() } }
+    }
+}
+
+fun send(ctx: Context, cmd: String, onNoPhone: () -> Unit = {}) {
+    Wearable.getNodeClient(ctx).connectedNodes.addOnSuccessListener { nodes ->
+        if (nodes.isEmpty()) onNoPhone()
+        nodes.forEach { Wearable.getMessageClient(ctx).sendMessage(it.id, "/lumi/cmd", cmd.toByteArray(Charsets.UTF_8)) }
+    }.addOnFailureListener { onNoPhone() }
+}
+
+fun buzz(ctx: Context, strong: Boolean = false) {
+    val v = ctx.getSystemService(Vibrator::class.java) ?: return
+    v.vibrate(if (strong) VibrationEffect.createWaveform(longArrayOf(0, 120, 80, 160), -1) else VibrationEffect.createOneShot(90, 200))
+}
+
+@Composable
+fun WatchApp() {
+    val ctx = LocalContext.current
+    val prefs = remember { ctx.getSharedPreferences("lumi", Context.MODE_PRIVATE) }
+    var st by remember { mutableStateOf(St.parse(prefs.getString("state", "") ?: "")) }
+    var linked by remember { mutableStateOf(true) }
+
+    DisposableEffect(Unit) {
+        val client = Wearable.getMessageClient(ctx)
+        val listener = MessageClient.OnMessageReceivedListener { e ->
+            if (e.path == "/lumi/state") {
+                val text = String(e.data, Charsets.UTF_8)
+                val next = St.parse(text)
+                val prev = st
+                // Buzz for a new line from the phone (session stages, level up), and harder when a session ends or evolution happens.
+                if (next.lineAt != prev.lineAt && next.lineFrom == "phone" && prev.known) buzz(ctx, next.live?.doneMin != null || next.evolved != prev.evolved)
+                if (next.nudge != null && next.nudge.at != prev.nudge?.at) buzz(ctx, true) // a nudge: the tap on the wrist
+                st = next; linked = true
+                prefs.edit().putString("state", text).apply()
+            }
+        }
+        client.addListener(listener)
+        send(ctx, "sync") { linked = false }
+        onDispose { client.removeListener(listener) }
+    }
+
+    LaunchedEffect(st.known) {
+        while (!st.known) { kotlinx.coroutines.delay(3000); send(ctx, "sync") { linked = false } }
+    }
+
+    val live = st.live
+    Box(
+        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFD3E1E6), Color(0xFFEEF1EC), Color(0xFFF8ECDC)))),
+        contentAlignment = Alignment.Center,
+    ) {
+        when {
+            live == null && st.nudge != null -> NudgeScreen(st, st.nudge!!) { a -> send(ctx, "answer:$a") }
+            live == null -> Face(st, linked) { cmd -> send(ctx, cmd) { linked = false } }
+            live.doneMin != null -> Done(st, live) { send(ctx, "end") }
+            else -> Move(st, live) { cmd -> send(ctx, cmd) }
+        }
+    }
+}
+
+@Composable
+fun Companion(st: St, size: Int, onTap: (() -> Unit)? = null) {
+    val ctx = LocalContext.current
+    val id = remember(st.art) { ctx.resources.getIdentifier(st.art, "drawable", ctx.packageName).takeIf { it != 0 } ?: R.drawable.lumi }
+    val squash = remember { Animatable(1f) }
+    val scope = rememberCoroutineScope()
+    Image(
+        painter = painterResource(id), contentDescription = st.name,
+        modifier = Modifier.size(size.dp).scale(squash.value)
+            .then(if (onTap != null) Modifier.clickable(remember { MutableInteractionSource() }, null) {
+                scope.launch { squash.snapTo(0.82f); squash.animateTo(1f, spring(dampingRatio = Spring.DampingRatioHighBouncy)) }
+                onTap()
+            } else Modifier),
+    )
+}
+
+@Composable
+fun Dots(n: Int, of: Int, color: Color) {
+    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        repeat(of) { i -> Box(Modifier.size(6.dp).clip(CircleShape).background(if (i < n) color else Line)) }
+    }
+}
+
+@Composable
+fun Face(st: St, linked: Boolean, cmd: (String) -> Unit) {
+    val ctx = LocalContext.current
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 26.dp, vertical = 18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            if (!st.known) st.t("等手机同步…", "Waiting for phone…") else if (st.evolved || st.id != "lumi") "${st.name} · ${st.t("羁绊", "Bond")} Lv${st.lvl}" else "${st.name} · ${st.t("觉醒", "Awake")} ${st.awake}/${st.awakeMax}",
+            color = Leaf, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+        )
+        Spacer(Modifier.height(3.dp))
+        if (st.evolved || st.id != "lumi") Dots(st.lvl, 5, Btn) else Dots(st.awake, st.awakeMax, Tag)
+        Companion(st, 70) { buzz(ctx); cmd("poke") }
+        Text(
+            if (st.ready) st.t("攒够光了！去手机看我进化", "Enough light! Evolve on the phone") else st.line.ifEmpty { st.t("戳戳我。", "Tap me.") },
+            color = Ink, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 14.sp,
+            modifier = Modifier.background(Color.White.copy(alpha = 0.85f), RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(st.t("今天 ${st.today}/${st.goal} 分钟", "Today ${st.today}/${st.goal} min") + if (!linked) st.t(" · 未连手机", " · no phone") else "",
+            color = Soft, fontSize = 10.sp)
+        Spacer(Modifier.height(4.dp))
+        Button(
+            onClick = { buzz(ctx); cmd("start:walk") },
+            colors = ButtonDefaults.buttonColors(containerColor = Btn, contentColor = Color.White),
+            modifier = Modifier.height(32.dp),
+        ) { Text(st.t("一起走 10 分钟", "Walk 10 min"), fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+    }
+}
+
+@Composable
+fun Move(st: St, live: Live, cmd: (String) -> Unit) {
+    val ctx = LocalContext.current
+    val frac = if (live.goal > 0) (live.sec.toFloat() / live.goal).coerceIn(0f, 1f) else 0f
+    val ring = remember { Animatable(frac) }
+    LaunchedEffect(frac) { ring.animateTo(frac, tween(600)) }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize().padding(5.dp)) {
+            val sw = 8.dp.toPx()
+            val inset = sw / 2
+            drawArc(Line, -90f, 360f, false, Offset(inset, inset), Size(size.width - sw, size.height - sw), style = Stroke(sw))
+            drawArc(Btn, -90f, 360f * ring.value, false, Offset(inset, inset), Size(size.width - sw, size.height - sw), style = Stroke(sw, cap = StrokeCap.Round))
+        }
+        Column(Modifier.padding(horizontal = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Companion(st, 62)
+            Text("%d:%02d".format(live.sec / 60, live.sec % 60), color = Leaf, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+            Text(st.line, color = Ink, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 14.sp)
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Button(
+                    onClick = { buzz(ctx); cmd(if (live.running) "pause" else "resume") },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Leaf),
+                    modifier = Modifier.height(34.dp),
+                ) { Text(if (live.running) st.t("暂停", "Pause") else st.t("继续", "Resume"), fontSize = 12.sp) }
+                Button(
+                    onClick = { buzz(ctx); cmd("finish") },
+                    colors = ButtonDefaults.buttonColors(containerColor = Btn, contentColor = Color.White),
+                    modifier = Modifier.height(34.dp),
+                ) { Text(st.t("完成", "Done"), fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+            }
+        }
+    }
+}
+
+@Composable
+fun Done(st: St, live: Live, ok: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Companion(st, 64)
+        Text(st.t("${live.doneMin} 分钟，辛苦啦", "${live.doneMin} min, nicely done"), color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(4.dp))
+        Text("✦ +${live.doneSparks} Spark", color = Leaf, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.background(Tag, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 2.dp))
+        Spacer(Modifier.height(4.dp))
+        Text(
+            if (!st.evolved && st.id == "lumi") (if (live.awakeUp) st.t("觉醒 +1 · ${live.doneAwake}/7", "Awake +1 · ${live.doneAwake}/7") else st.t("觉醒 ${live.doneAwake}/7 · 今天已算", "Awake ${live.doneAwake}/7 · counted"))
+            else st.t("羁绊 Lv${live.doneLvl}", "Bond Lv${live.doneLvl}"),
+            color = Soft, fontSize = 11.sp,
+        )
+        Spacer(Modifier.height(6.dp))
+        Button(onClick = ok, colors = ButtonDefaults.buttonColors(containerColor = Btn, contentColor = Color.White), modifier = Modifier.height(34.dp)) {
+            Text(st.t("好", "OK"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+fun NudgeScreen(st: St, n: Nudge, answer: (String) -> Unit) {
+    val ctx = LocalContext.current
+    Column(
+        Modifier.fillMaxSize().background(Mint).padding(horizontal = 28.dp, vertical = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Companion(st, 54)
+        Text(n.text, color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 3,
+            overflow = TextOverflow.Ellipsis, lineHeight = 15.sp)
+        if (n.why.isNotEmpty()) Text(st.t("因为", "Because ") + n.why, color = Leaf, fontSize = 10.sp, textAlign = TextAlign.Center, maxLines = 1,
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+        Spacer(Modifier.height(6.dp))
+        Button(
+            onClick = { buzz(ctx); answer("yes") },
+            colors = ButtonDefaults.buttonColors(containerColor = Btn, contentColor = Color.White),
+            modifier = Modifier.height(32.dp).fillMaxWidth(0.8f),
+        ) { Text(st.t("好，一起走", "Okay, let's go"), fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+        Spacer(Modifier.height(4.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Button(onClick = { answer("later") }, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Leaf),
+                modifier = Modifier.height(30.dp)) { Text(st.t("等一下", "Later"), fontSize = 11.sp) }
+            Button(onClick = { answer("no") }, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Soft),
+                modifier = Modifier.height(30.dp)) { Text(st.t("今天不了", "Not today"), fontSize = 11.sp) }
+        }
+    }
+}

@@ -1,0 +1,159 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import type { CompanionId } from './lore';
+
+export type Lang = 'zh' | 'en';
+export type Account = { nickname: string; email?: string; guest: boolean; createdAt: string };
+export type Answers = {
+  moveTime?: 'morning' | 'noon' | 'evening' | 'any';
+  nudge?: 'more' | 'normal' | 'less';
+  play?: 'both' | 'explore' | 'home' | 'later';
+};
+
+export type Guardian = 'kiri' | 'van' | 'dina';
+/** The session running right now (phone is the source of truth; the watch mirrors and controls it). */
+export type Live = { kind: Session['kind']; goal: number; sec: number; running: boolean; stage: number; from: 'phone' | 'watch'; done?: { minutes: number; sparks: number; awake: number; awakeUp: boolean; lvl: number } };
+export type Session = { kind: 'walk' | 'stretch' | 'explore' | 'free'; minutes: number; at: string; companion: CompanionId; sparks: number };
+
+/** One thing the user did, kept on the device (mind/log.ts). t = ms on the app clock (see now()). */
+export type Ev = {
+  t: number;
+  k: 'open' | 'nudge' | 'answer' | 'start' | 'finish' | 'abandon' | 'poke' | 'chat' | 'explore' | 'home' | 'busy';
+  v?: string; n?: number; src?: 'phone' | 'watch' | 'notif' | 'demo';
+};
+/** Something the companion remembers. Rules change its behaviour and are only kept after the user said yes. */
+export type Memory = {
+  id: string;
+  kind: 'rule' | 'fact' | 'like';
+  text: [string, string];
+  why: [string, string];
+  source: 'behaviour' | 'chat' | 'onboarding';
+  at: number;
+  status: 'kept' | 'declined' | 'forgotten';
+};
+/** A decision of the intervention engine, kept for the "recent decisions" list. */
+export type Decision = {
+  at: number;
+  act: 'nudge' | 'care' | 'praise' | 'hold';
+  kind?: 'walk' | 'stretch';
+  minutes?: number;
+  text: [string, string];
+  why: [string, string][];
+  channel: 'app' | 'notif' | 'watch' | 'plan';
+};
+
+type State = {
+  lang: Lang;
+  prologueSeen: boolean;
+  account?: Account;
+  answers: Answers;
+  awakened: boolean; // Lumi awakened = onboarding finished
+  firstQuest: 'none' | 'accepted' | 'later' | 'done';
+  companions: CompanionId[]; // met companions (Lumi always first)
+  active: CompanionId;
+  sparks: number;
+  /** Explore and home are on by default (test: 7 of 8 users); the switch lives on the Me page. */
+  features: { explore: boolean; home: boolean };
+  /** Finished activity sessions (newest last). */
+  sessions: Session[];
+  /** Chosen in onboarding: whose trace Lumi wears, and who Lumi becomes at awakening 7/7. */
+  guardian: Guardian;
+  /** Awakening 0..7: one point a day for moving or answering Lumi (V4 rule). */
+  awake: number;
+  awakeDay: string;
+  evolved: boolean;
+  /** Bond points per companion; daily caps on pokes and chats live in `daily`. */
+  bond: Partial<Record<CompanionId, number>>;
+  daily: { day: string; pokes: number; chats: number };
+  /** The companion's latest line and where it came from (shown on phone and watch). */
+  line?: { text: string; from: 'phone' | 'watch'; at: number };
+  live?: Live;
+  /** Behaviour log, newest last, capped (mind/log.ts). */
+  events: Ev[];
+  memories: Memory[];
+  decisions: Decision[];
+  /** Busy mode: no nudges until this time. */
+  busyUntil: number;
+  /** Demo time machine: added to Date.now() everywhere the companion looks at the clock. */
+  clockShift: number;
+  /** The notification currently scheduled (so it can be replaced). */
+  scheduled?: { id: string; at: number };
+  /** A nudge waiting for an answer on the watch (mirrors the phone's notification / in-app nudge). */
+  /** Guidance: the companion-page tour has been seen; one-time page hints seen (tour.tsx). */
+  tourDone: boolean;
+  /** Materials traded at the island campfire. */
+  mats: { wood: number; stone: number };
+  tips: Record<string, boolean>;
+  /** Story quests (mind/quests.ts): traces found per guardian, the day of the last find, a day the user said not today, and a chapter waiting to be read. */
+  traces: Partial<Record<Guardian, number>>;
+  traceDay: string;
+  traceSkip: string;
+  pendingStory?: { g: Guardian; ch: number };
+  pendingNudge?: { text: [string, string]; why: [string, string][]; kind: 'walk' | 'stretch'; minutes: number; at: number };
+  set: (p: Partial<State>) => void;
+  reset: () => void;
+};
+
+const initial = {
+  lang: 'zh' as Lang,
+  prologueSeen: false,
+  account: undefined,
+  answers: {},
+  awakened: false,
+  firstQuest: 'none' as const,
+  companions: ['lumi'] as CompanionId[],
+  active: 'lumi' as CompanionId,
+  sparks: 0,
+  features: { explore: true, home: true },
+  sessions: [] as Session[],
+  guardian: 'kiri' as Guardian,
+  awake: 0,
+  awakeDay: '',
+  evolved: false,
+  bond: {} as Partial<Record<CompanionId, number>>,
+  daily: { day: '', pokes: 0, chats: 0 },
+  line: undefined,
+  live: undefined,
+  events: [] as Ev[],
+  memories: [] as Memory[],
+  decisions: [] as Decision[],
+  busyUntil: 0,
+  clockShift: 0,
+  scheduled: undefined,
+  pendingNudge: undefined,
+  tourDone: false,
+  mats: { wood: 0, stone: 0 },
+  tips: {} as Record<string, boolean>,
+  traces: {} as Partial<Record<Guardian, number>>,
+  traceDay: '',
+  traceSkip: '',
+  pendingStory: undefined,
+};
+
+export const useApp = create<State>()(
+  persist(
+    (set) => ({
+      ...initial,
+      set: (p) => set(p),
+      reset: () => set({ ...initial }),
+    }),
+    { name: 'aetherspark-app', storage: createJSONStorage(() => AsyncStorage), partialize: ({ live, ...rest }) => rest },
+  ),
+);
+
+/** The app clock: real time plus the demo time machine. Use this instead of Date.now() for anything the companion judges. */
+export const now = () => Date.now() + useApp.getState().clockShift;
+export const nowDate = () => new Date(now());
+
+/** Minutes moved today, from the finished sessions. */
+export function todayMinutes(sessions: Session[]) {
+  const d = nowDate().toDateString();
+  return sessions.filter((x) => new Date(x.at).toDateString() === d).reduce((a, x) => a + x.minutes, 0);
+}
+
+/** Inline bilingual string: tr('伙伴', 'Companion'). */
+export function useTr() {
+  const lang = useApp((s) => s.lang);
+  return (zh: string, en: string) => (lang === 'zh' ? zh : en);
+}
