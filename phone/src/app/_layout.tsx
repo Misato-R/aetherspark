@@ -37,6 +37,7 @@ export default function Root() {
             <Stack.Screen name="chat" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="session" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
             <Stack.Screen name="memory" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="growth" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="story" options={{ animation: 'fade' }} />
             <Stack.Screen name="ar" options={{ animation: 'fade', gestureEnabled: false }} />
             <Stack.Screen name="world" options={{ animation: 'slide_from_right' }} />

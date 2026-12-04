@@ -72,6 +72,7 @@ export default function MeScreen() {
           </Card>
           <Card style={{ paddingVertical: 4 }}>
             <Row title={tr('世界与伙伴', 'World & companions')} sub={tr('以太、走散的守护者、每个伙伴的故事', 'Aether, the lost guardians, each companion’s story')} onPress={() => router.push('/world')} />
+            <Row title={tr('伙伴成长', 'Companion growth')} sub={tr('阶段、了解、默契，以及它对你的猜想', 'Stage, understanding, in tune, and its guesses about you')} onPress={() => router.push('/growth')} />
             <Row title={tr('我记得的事', 'What I remember')} sub={tr('记忆、提醒判断、忙碌模式', 'Memories, nudge decisions, busy mode')} onPress={() => router.push('/memory')} />
             <Row title={tr('提醒', 'Reminders')} sub={tr('自适应 · 23:00 到 7:00 安静', 'Adaptive · quiet 23:00-7:00')} onPress={() => router.push('/memory')} />
           </Card>

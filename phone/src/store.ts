@@ -39,6 +39,8 @@ export type Memory = {
   at: number;
   status: 'kept' | 'declined' | 'forgotten';
 };
+/** Growth (mind/growth.ts): what the user confirmed (ok) or corrected (not ok) about one thing the companion thought it knew. */
+export type Know = { v: string; at: number; ok: boolean };
 /** A decision of the intervention engine, kept for the "recent decisions" list. */
 export type Decision = {
   at: number;
@@ -104,6 +106,9 @@ type State = {
   /** AR find (mind/sense.ts): the watch sensed something nearby; items placed around the user, one per day. */
   sense?: Sense;
   senseDay: string;
+  /** Growth: confirmed or corrected understanding per facet, and the growth stage already shown per companion. Stays on the phone. */
+  know: Record<string, Know>;
+  stageSeen: Partial<Record<CompanionId, number>>;
   pendingNudge?: { text: [string, string]; why: [string, string][]; kind: 'walk' | 'stretch'; minutes: number; at: number };
   set: (p: Partial<State>) => void;
   reset: () => void;
@@ -148,6 +153,8 @@ const initial = {
   pendingStory: undefined,
   sense: undefined,
   senseDay: '',
+  know: {} as Record<string, Know>,
+  stageSeen: {} as Partial<Record<CompanionId, number>>,
 };
 
 export const useApp = create<State>()(

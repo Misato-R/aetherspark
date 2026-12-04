@@ -22,6 +22,7 @@ export function setBusy(hours: number) {
  * Demo: two weeks of a believable user, so the presentation can show what the system learns.
  * An evening walker (about 12 minutes), who keeps putting off morning nudges, is always busy on Wednesdays,
  * stretched twice late at night, and mentioned a sore knee and a love of cats in chat. Replaces the local log.
+ * For the growth page: they confirmed one of the companion's guesses early on and walked with it enough for bond Lv4.
  */
 export function seedDemo() {
   const s = useApp.getState();
@@ -32,6 +33,7 @@ export function seedDemo() {
   const sessions: Session[] = [];
   let r = 7;
   const rnd = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+  const odd = new Date(at(6, 12)).getDay() === 3 ? 5 : 6;
   for (let d = 14; d >= 1; d--) {
     const wd = new Date(at(d, 12)).getDay();
     ev.push({ t: at(d, 8, 40), k: 'open', src: 'demo' });
@@ -39,12 +41,13 @@ export function seedDemo() {
     ev.push({ t: at(d, 9, 32), k: 'answer', v: d <= 3 || rnd() < 0.6 ? 'later' : 'no', src: 'demo' });
     ev.push({ t: at(d, 19, 5), k: 'open', src: 'demo' });
     if (wd === 3) continue; // Wednesdays: opens the app, never moves
-    ev.push({ t: at(d, 19, 30), k: 'nudge', v: 'notif', src: 'demo' });
-    ev.push({ t: at(d, 19, 31), k: 'answer', v: 'yes', src: 'demo' });
+    const h = d === odd ? 15 : 19; // one day the walk happened in the afternoon: a day the companion guessed wrong
+    ev.push({ t: at(d, h, 30), k: 'nudge', v: 'notif', src: 'demo' });
+    ev.push({ t: at(d, h, 31), k: 'answer', v: 'yes', src: 'demo' });
     const min = 10 + Math.round(rnd() * 5);
-    ev.push({ t: at(d, 19, 32), k: 'start', v: 'walk', n: min, src: 'demo' });
-    ev.push({ t: at(d, 19, 32 + min), k: 'finish', v: 'walk', n: min, src: d % 3 === 0 ? 'watch' : 'demo' });
-    sessions.push({ kind: 'walk', minutes: min, at: new Date(at(d, 19, 32)).toISOString(), companion: s.active, sparks: min });
+    ev.push({ t: at(d, h, 32), k: 'start', v: 'walk', n: min, src: 'demo' });
+    ev.push({ t: at(d, h, 32 + min), k: 'finish', v: 'walk', n: min, src: d % 3 === 0 ? 'watch' : 'demo' });
+    sessions.push({ kind: 'walk', minutes: min, at: new Date(at(d, h, 32)).toISOString(), companion: s.active, sparks: min });
     if (rnd() < 0.5) ev.push({ t: at(d, 19, 50), k: 'poke', src: 'demo' });
     if (d === 9 || d === 5) {
       ev.push({ t: at(d, 22, 10), k: 'finish', v: 'stretch', n: 5, src: 'demo' });
@@ -69,6 +72,10 @@ export function seedDemo() {
     ],
     decisions: [],
     busyUntil: 0,
+    // Growth (mind/growth.ts): one guess was confirmed early on (and has come true since); the rest wait to be answered live.
+    know: { slot: { v: 'evening', at: at(10, 20), ok: true } },
+    stageSeen: {},
+    bond: { ...s.bond, [s.active]: Math.max(s.bond[s.active] ?? 0, 40) },
   });
   reschedule();
 }

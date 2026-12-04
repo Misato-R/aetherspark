@@ -1,6 +1,7 @@
 import { COMPANIONS, type CompanionId } from './lore';
 import { now, todayMinutes, useApp } from './store';
 import { memoryForAI } from './mind/extract';
+import { growthForAI } from './mind/growth';
 import { insights, profile } from './mind/profile';
 
 /**
@@ -15,7 +16,7 @@ export type Turn = { role: 'user' | 'assistant'; content: string };
 const PERSONA: Record<CompanionId, string> = {
   lumi: 'Lumi is a small spark of aether, the first companion the user woke. Warm, curious, a little sleepy at night (turns into a moonlight form). Speaks simply and kindly.',
   kiri: 'Kiri (小雾) is a proud, quick-witted young fox spirit, a bit tsundere: acts as if she does not care, then gives herself away by caring. Her kunai is lost on the user’s walking routes.',
-  van: 'Van (老范) is an old rusty guardian robot from the night-watch tower. Slow, steady, dry humour, protective. He lost a small flower he kept; found again it becomes a ring of flowers on his head.',
+  van: 'Van (老范) is an old rusty guardian robot from the night-watch tower. Slow, steady, dry humour, protective. His halo wandered off from the tower; found again it blooms into a ring of small flowers.',
   dina: 'Dina is a sleepy little dinosaur girl who perks up when she moves. Loves headbands, gets fired up easily, then naps.',
 };
 
@@ -49,6 +50,7 @@ function system(id: CompanionId, zh: boolean) {
     `App data you may use when it fits: moved ${mins} minutes today; ${week.length} sessions in the last 7 days (${week.reduce((a, s) => a + s.minutes, 0)} minutes); Spark ${st.sparks}.`,
     `What you have learned from their behaviour (use at most one of these per reply, only when it fits, never as a lecture): ${insights(profile()).map((x) => x.text[1] + ' (' + x.why[1] + ')').join('; ') || 'not enough data yet'}.`,
     `What you remember about them and agreed with them (respect it): ${memoryForAI()}. If they have a body limit, keep suggestions gentle.`,
+    growthForAI(id),
     st.account?.nickname ? `The user likes to be called "${st.account.nickname}".` : '',
     `Verified facts you may use:\n- ${FACTS}`,
   ].filter(Boolean).join('\n');

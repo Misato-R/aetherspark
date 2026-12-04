@@ -1,10 +1,11 @@
 import { router, useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconBolt, IconChat, IconIsland, IconPen, IconQuest } from '../../icons';
 import { AWAKE_MAX, demoNextDay, level, levelProgress, poke, say, TRACE_ART } from '../../bond';
 import { COMPANIONS, ORDER, STORY } from '../../lore';
+import { growth, STAGES } from '../../mind/growth';
 import { plan } from '../../mind/quests';
 import { Stage } from '../../Stage';
 import { now, nowDate, todayMinutes, useApp, useTr } from '../../store';
@@ -17,7 +18,7 @@ import { useTarget, useTour, type Step } from '../../tour';
 
 export default function CompanionScreen() {
   const tr = useTr();
-  const { active, companions, lang, account, features, sessions, guardian, evolved, awake, awakeDay, bond, line, pendingStory, traceDay, sense } = useApp();
+  const { active, companions, lang, account, features, sessions, guardian, evolved, awake, awakeDay, bond, line, pendingStory, traceDay, sense, events, memories, know, clockShift } = useApp();
   const done = todayMinutes(sessions);
   const c = COMPANIONS[active];
   const L = lang === 'zh' ? 0 : 1;
@@ -37,6 +38,12 @@ export default function CompanionScreen() {
   const text = fresh ? line!.text : c.hello[L];
   const pts = bond[active] ?? 0;
   const [logOpen, setLogOpen] = useState(false);
+  // Growth (mind/growth.ts): the stage and how many guesses are waiting for an answer. Recomputed only when its inputs change.
+  const grow = useMemo(() => {
+    const g = growth(active);
+    return { stage: STAGES[g.stage].name, guesses: g.facets.filter((f) => f.state === 'guess').length };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, events.length, memories, know, pts, clockShift]);
 
   // Guidance: the first time the companion page is shown, the companion walks through it (tour.tsx).
   const tour = useTour();
@@ -153,9 +160,15 @@ export default function CompanionScreen() {
             </View>
           </Card></View>
 
-          <Pressable {...T.memory} onPress={() => router.push('/memory')} style={{ alignSelf: 'flex-end', paddingVertical: 8 }}>
-            <Text style={[F.small, { color: C.leaf, fontWeight: '700' }]}>{tr(`${c.name[0]}记得的事 ›`, `What ${c.name[1]} remembers ›`)}</Text>
-          </Pressable>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Pressable onPress={() => router.push('/growth')} style={{ paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text style={[F.small, { color: C.leaf, fontWeight: '700' }]}>{tr(`成长 · ${grow.stage[0]} ›`, `Growth · ${grow.stage[1]} ›`)}</Text>
+              {grow.guesses > 0 && <View style={s.badge}><Text style={s.badgeText}>{tr(`${grow.guesses} 条猜想`, `${grow.guesses} to answer`)}</Text></View>}
+            </Pressable>
+            <Pressable {...T.memory} onPress={() => router.push('/memory')} style={{ paddingVertical: 8 }}>
+              <Text style={[F.small, { color: C.leaf, fontWeight: '700' }]}>{tr(`${c.name[0]}记得的事 ›`, `What ${c.name[1]} remembers ›`)}</Text>
+            </Pressable>
+          </View>
           {sense && (
             <Pressable onPress={() => router.push('/ar')} style={s.story}>
               <Text style={{ color: '#FFE3A3', fontWeight: '800', fontSize: 13 }}>{tr('⌚ 手表感应到附近有东西在发光', '⌚ Your watch senses a glow nearby')}</Text>
@@ -186,6 +199,8 @@ export default function CompanionScreen() {
 }
 
 const s = StyleSheet.create({
+  badge: { backgroundColor: C.tag, borderRadius: 8, paddingHorizontal: 7, paddingVertical: 1 },
+  badgeText: { fontSize: 11, fontWeight: '800', color: C.ink },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   story: { padding: 14, borderRadius: 18, backgroundColor: '#2B2F5A', borderWidth: 1.5, borderColor: '#FFE3A3', marginBottom: 10 },
   roster: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },

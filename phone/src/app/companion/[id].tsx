@@ -60,6 +60,7 @@ export default function CompanionBook() {
               {guardianPath && <Text style={[F.small, { marginTop: 8 }]}>{tr('Lumi 正在借它的样子陪你；觉醒满 7 天，它就会回来。', 'Lumi is wearing its shape for now; at awakening 7 it comes back.')}</Text>}
             </Card>
           )}
+          {met && <Btn label={tr(`看和${c.name[0]}的成长`, `Growth with ${c.name[1]}`)} tone="yellow" onPress={() => router.push({ pathname: '/growth', params: { id: c.id } })} />}
           <Btn label={tr('‹ 返回', '‹ Back')} tone="white" onPress={() => router.back()} />
         </ScrollView>
       </Page>
