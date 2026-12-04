@@ -4,9 +4,10 @@ import { FlatList, Keyboard, KeyboardAvoidingView, Pressable, StyleSheet, Text, 
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { chatted, TRACE_ART } from '../bond';
 import { learnFrom } from '../mind/extract';
-import { BRIGHT, EMOTE, moodOf, type Mood } from '../mind/mood';
+import { BRIGHT, EMOTE, HOLD, moodOf, type Mood } from '../mind/mood';
 import { aiOnline, askCompanion, careLine, scripted, type Turn } from '../ai';
 import { COMPANIONS } from '../lore';
+import { DESK, DeskStage, deskLine } from '../DeskStage';
 import { Stage } from '../Stage';
 import { useApp, useTr } from '../store';
 import { C, F, TONE } from '../theme';
@@ -50,7 +51,7 @@ export default function ChatScreen() {
   const act = (k: Mood) => {
     clearTimeout(calm.current);
     setMood((m) => ({ k, n: m.n + 1 }));
-    if (k !== 'think') calm.current = setTimeout(() => setMood((m) => ({ k: 'idle', n: m.n + 1 })), 2600);
+    if (k !== 'think') calm.current = setTimeout(() => setMood((m) => ({ k: 'idle', n: m.n + 1 })), HOLD[k] ?? 2600);
   };
 
   const quick = [tr('分析一下我这周', 'How was my week?'), tr('帮我排下周计划', 'Plan next week'), tr('我有点累', 'I am a bit tired')];
@@ -78,11 +79,20 @@ export default function ChatScreen() {
   };
 
   const size = typing ? 120 : 210;
-  const paw = trace ? undefined : PAW[active];
+  // Companions with desk poses lean on the table themselves (drawn in front of it, after the table).
+  const desk = trace ? undefined : DESK[active];
+  const unit = typing ? 0.3 : 0.5;
+  const paw = trace || desk ? undefined : PAW[active];
   const sink = trace ? 0.2 : SINK[active] ?? 0.25;
   // Paws leave the table while the companion jumps or waves.
   const up = BRIGHT.includes(mood.k);
   const emote = EMOTE[mood.k];
+
+  const bubble = emote ? (
+    <Animated.View key={mood.n} entering={ZoomIn.springify().damping(9)} style={[s.emote, typing && s.emoteSmall, desk && s.emoteDesk]}>
+      <Text style={[s.emoteText, mood.k === 'care' && { color: C.coralDeep }]}>{emote}</Text>
+    </Animated.View>
+  ) : null;
 
   return (
     <Sky>
@@ -94,16 +104,14 @@ export default function ChatScreen() {
         } />
         <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
           {/* The companion stands behind the "table" the conversation lies on: its legs are hidden by the table edge. */}
+          {desk ? <View style={{ height: deskLine(unit) }} /> : (
           <View style={[s.stage, { height: size * (1 - sink) }]}>
             <View style={{ width: size, height: size, position: 'absolute', top: 0 }}>
               <Stage key={`${active}-${evolved}`} art={art} tap={tap} size={size} mood={mood} />
-              {emote ? (
-                <Animated.View key={mood.n} entering={ZoomIn.springify().damping(9)} style={[s.emote, typing && s.emoteSmall]}>
-                  <Text style={[s.emoteText, mood.k === 'care' && { color: C.coralDeep }]}>{emote}</Text>
-                </Animated.View>
-              ) : null}
+              {bubble}
             </View>
           </View>
+          )}
           <View style={s.desk}>
             <View style={s.lip} />
             {paw && !up ? (
@@ -146,6 +154,7 @@ export default function ChatScreen() {
             </Raised>
           </View>
           </View>
+          {desk ? <DeskStage art={desk} unit={unit} mood={mood} typing={typing || text.length > 0}>{bubble}</DeskStage> : null}
         </KeyboardAvoidingView>
       </Page>
     </Sky>
@@ -164,6 +173,7 @@ const s = StyleSheet.create({
     position: 'absolute', right: -6, top: 4, minWidth: 44, height: 44, paddingHorizontal: 10, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
     backgroundColor: C.white, borderWidth: 2, borderColor: C.cardLine, borderBottomWidth: 5, borderBottomColor: TONE.white.deep,
   },
+  emoteDesk: { position: 'relative', right: 0, top: 0 },
   emoteSmall: { right: -30, top: -2, minWidth: 36, height: 36 },
   emoteText: { fontSize: 19, fontWeight: '900', color: C.leaf },
   memo: { alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: C.leafPale },
