@@ -1,0 +1,118 @@
+import { router } from 'expo-router';
+import { Image, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { IconIsland, IconQuest } from '../../icons';
+import { COMPANIONS, ORDER } from '../../lore';
+import { useApp, useTr } from '../../store';
+import { C, F } from '../../theme';
+import { Bar, Btn, Card, Page, Sky } from '../../ui';
+import { Hint, SparkFlow } from '../../tour';
+import { level, levelProgress } from '../../bond';
+
+function Row({ title, sub, onPress }: { title: string; sub: string; onPress?: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={s.row}>
+      <View style={{ flex: 1 }}>
+        <Text style={F.h3}>{title}</Text>
+        <Text style={F.small}>{sub}</Text>
+      </View>
+      <Text style={[F.h3, { color: C.inkMute }]}>›</Text>
+    </Pressable>
+  );
+}
+
+export default function MeScreen() {
+  const tr = useTr();
+  const { account, companions, lang, features, sparks, active, evolved, awake, bond } = useApp();
+  const setF = (k: 'explore' | 'home', v: boolean) => useApp.getState().set({ features: { ...useApp.getState().features, [k]: v } });
+  const L = lang === 'zh' ? 0 : 1;
+  const name = account?.nickname || tr('旅人', 'Traveller');
+  return (
+    <Sky>
+      <Page>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 56, gap: 14 }} showsVerticalScrollIndicator={false}>
+          <Text style={F.h1}>{tr('我的', 'Me')}</Text>
+          <Hint id="me" zh="家园在这里。下面可以一键关掉探索或家园，也能重新看引导。" en="Your island lives here. Below you can switch exploring or the island off, or replay the tour." />
+          <View style={s.hero}>
+            <Image source={COMPANIONS[active].avatar} style={s.heroAva} />
+            <View style={{ flex: 1, gap: 6 }}>
+              <Text style={s.heroName}>{name} & {COMPANIONS[active].name[L]}</Text>
+              <Text style={s.heroSub}>{account?.guest ? tr('游客模式 · 数据只存在这台手机', 'Guest · data stays on this phone') : account?.email}</Text>
+              <Bar value={active === 'lumi' && !evolved ? Math.max(0.04, awake / 7) : Math.max(0.04, levelProgress(bond[active]))} color={C.tag} />
+              <Text style={s.heroSub}>{active === 'lumi' && !evolved ? tr(`觉醒 ${awake}/7`, `Awakening ${awake}/7`) : tr(`羁绊 Lv${level(bond[active])}`, `Bond Lv${level(bond[active])}`)}</Text>
+            </View>
+          </View>
+          {features.home && (
+            <Pressable onPress={() => router.push('/home')} style={s.homeCard}>
+              <View style={s.homeIcon}><IconIsland size={26} color={C.white} /></View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={[F.h3, { color: C.white }]}>{tr('我的家园', 'My island')}</Text>
+                <Text style={[F.small, { color: '#E3F0EA' }]}>{tr(`营火边有 ${sparks} 点 Spark 等你去换`, `${sparks} Spark waiting at the campfire`)}</Text>
+              </View>
+              <Text style={{ color: C.white, fontWeight: '800', fontSize: 15 }}>{tr('进去 ›', 'Go ›')}</Text>
+            </Pressable>
+          )}
+          <Card>
+            <Text style={F.h3}>{tr('伙伴图鉴', 'Companion book')}</Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 }}>
+              {ORDER.map((id) => {
+                const met = companions.includes(id);
+                return (
+                  <Pressable key={id} onPress={() => router.push(`/companion/${id}`)} style={{ alignItems: 'center', gap: 4 }}>
+                    <Image source={met ? COMPANIONS[id].avatar : COMPANIONS[id].art} style={[s.ava, !met && { opacity: 0.2, tintColor: C.ink, resizeMode: 'contain' }]} />
+                    <Text style={[F.small, { color: C.ink, fontWeight: '800' }]}>{met ? COMPANIONS[id].name[L] : '???'}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </Card>
+          <Card style={{ paddingVertical: 4 }}>
+            <Row title={tr('世界与伙伴', 'World & companions')} sub={tr('以太、走散的守护者、每个伙伴的故事', 'Aether, the lost guardians, each companion’s story')} onPress={() => router.push('/world')} />
+            <Row title={tr('我记得的事', 'What I remember')} sub={tr('记忆、提醒判断、忙碌模式', 'Memories, nudge decisions, busy mode')} onPress={() => router.push('/memory')} />
+            <Row title={tr('提醒', 'Reminders')} sub={tr('自适应 · 23:00 到 7:00 安静', 'Adaptive · quiet 23:00-7:00')} onPress={() => router.push('/memory')} />
+          </Card>
+          <Card style={{ paddingVertical: 4 }}>
+            <View style={s.row}>
+              <IconQuest size={22} color={C.leaf} />
+              <View style={{ flex: 1, marginLeft: 10 }}>
+                <Text style={F.h3}>{tr('探索与今日发现', 'Exploring & daily finds')}</Text>
+                <Text style={F.small}>{features.explore ? tr('开着 · 首页会出现顺路的发现', 'On · finds appear on the companion page') : tr('关着 · 不会出现任务', 'Off · no finds will appear')}</Text>
+              </View>
+              <Switch value={features.explore} onValueChange={(v) => setF('explore', v)} trackColor={{ true: C.leafBtn, false: C.cardLine }} thumbColor={C.white} />
+            </View>
+            <View style={[s.row, { borderBottomWidth: 0 }]}>
+              <IconIsland size={22} color={C.leaf} />
+              <View style={{ flex: 1, marginLeft: 10 }}>
+                <Text style={F.h3}>{tr('家园小岛', 'Home island')}</Text>
+                <Text style={F.small}>{features.home ? tr('开着 · 运动换来的 Spark 可以建设小岛', 'On · Spark from moving builds your island') : tr('关着 · Spark 先帮你存着', 'Off · your Spark is kept for later')}</Text>
+              </View>
+              <Switch value={features.home} onValueChange={(v) => setF('home', v)} trackColor={{ true: C.leafBtn, false: C.cardLine }} thumbColor={C.white} />
+            </View>
+          </Card>
+          <Card style={{ paddingVertical: 4 }}>
+            <Row title={tr('语言', 'Language')} sub={lang === 'zh' ? '中文' : 'English'} onPress={() => useApp.getState().set({ lang: lang === 'zh' ? 'en' : 'zh' })} />
+            <Row title={tr('手表连接（开发）', 'Watch link (dev)')} sub="Hello Lumi" onPress={() => router.push('/dev/wear')} />
+            <Row title={tr('重新看引导', 'Replay the tour')} sub={tr('伙伴页的引导和各页提示', 'Companion tour and page tips')} onPress={() => { useApp.getState().set({ tourDone: false, tips: {} }); router.navigate('/'); }} />
+            <Row title={tr('演示：重来一次进化', 'Demo: redo the evolution')} sub={tr('觉醒回到 6/7，长按觉醒点再 +1', 'Awakening back to 6/7; long-press the dots for +1')} onPress={() => {
+              const st = useApp.getState();
+              st.set({ evolved: false, awake: 6, awakeDay: '', active: 'lumi', companions: st.companions.filter((c) => c !== st.guardian), line: undefined });
+            }} />
+            <Row title={tr('重新体验开场（开发）', 'Replay onboarding (dev)')} sub={tr('清空本地数据', 'Clears local data')} onPress={() => useApp.getState().reset()} />
+          </Card>
+        </ScrollView>
+      </Page>
+    </Sky>
+  );
+}
+
+const s = StyleSheet.create({
+  hero: {
+    flexDirection: 'row', gap: 14, alignItems: 'center', backgroundColor: C.leaf, borderRadius: 20, padding: 16,
+  },
+  heroAva: { width: 72, height: 72, borderRadius: 36, backgroundColor: C.peach, borderWidth: 3, borderColor: C.white },
+  heroName: { fontSize: 20, fontWeight: '900', color: C.white },
+  heroSub: { fontSize: 12.5, fontWeight: '600', color: '#E3F0EA' },
+  homeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: C.leafBtn, borderBottomWidth: 4, borderColor: C.leaf },
+  homeIcon: { width: 46, height: 46, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
+  ava: { width: 56, height: 56, borderRadius: 28, backgroundColor: C.cream, borderWidth: 1.5, borderColor: C.tag },
+  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderColor: C.cardLine },
+});

@@ -1,0 +1,35 @@
+# Dependencies and build output
+node_modules/
+phone/.expo/
+phone/android/
+phone/ios/
+phone/dist/
+phone/expo-env.d.ts
+watch/.gradle/
+watch/.idea/
+watch/.kotlin/
+watch/build/
+watch/app/build/
+**/android/build/
+**/android/.gradle/
+**/android/.cxx/
+watch/local.properties
+
+# Local tooling, logs, scratch
+*.log
+_old/
+_shots/
+_v5-src/
+.claude/
+
+# Secrets: never commit keys
+.env
+.env.*
+*.pem
+*.p12
+*.jks
+*.keystore
+!shared/debug.keystore
+UserSettings/
+keys/
+*api_key*
