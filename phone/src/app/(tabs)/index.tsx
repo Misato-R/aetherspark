@@ -17,7 +17,7 @@ import { useTarget, useTour, type Step } from '../../tour';
 
 export default function CompanionScreen() {
   const tr = useTr();
-  const { active, companions, lang, account, features, sessions, guardian, evolved, awake, awakeDay, bond, line, pendingStory, traceDay } = useApp();
+  const { active, companions, lang, account, features, sessions, guardian, evolved, awake, awakeDay, bond, line, pendingStory, traceDay, sense } = useApp();
   const done = todayMinutes(sessions);
   const c = COMPANIONS[active];
   const L = lang === 'zh' ? 0 : 1;
@@ -156,6 +156,12 @@ export default function CompanionScreen() {
           <Pressable {...T.memory} onPress={() => router.push('/memory')} style={{ alignSelf: 'flex-end', paddingVertical: 8 }}>
             <Text style={[F.small, { color: C.leaf, fontWeight: '700' }]}>{tr(`${c.name[0]}记得的事 ›`, `What ${c.name[1]} remembers ›`)}</Text>
           </Pressable>
+          {sense && (
+            <Pressable onPress={() => router.push('/ar')} style={s.story}>
+              <Text style={{ color: '#FFE3A3', fontWeight: '800', fontSize: 13 }}>{tr('⌚ 手表感应到附近有东西在发光', '⌚ Your watch senses a glow nearby')}</Text>
+              <Text style={{ color: C.white, fontWeight: '800', fontSize: 16, marginTop: 2 }}>{tr('举起手机，用镜头找找  ›', 'Lift the phone and look  ›')}</Text>
+            </Pressable>
+          )}
           {pendingStory && (
             <Pressable onPress={() => router.push('/story')} style={s.story}>
               <Text style={{ color: '#FFE3A3', fontWeight: '800', fontSize: 13 }}>{tr('路上捡到了一缕踪迹', 'You picked up a trace on the way')}</Text>

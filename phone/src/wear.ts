@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { AWAKE_MAX, level, levelProgress, poke, ready } from './bond';
 import { answer } from './mind/act';
+import { dismissSense } from './mind/sense';
 import { COMPANIONS } from './lore';
 import { now, todayMinutes, useApp } from './store';
 
@@ -31,6 +32,7 @@ export function watchState() {
     line: s.line && (s.live || now() - s.line.at < 30 * 60e3) ? s.line.text : c.hello[zh ? 0 : 1], lineFrom: s.line?.from ?? 'phone', lineAt: s.line?.at ?? 0,
     today: todayMinutes(s.sessions), goal: 10, sparks: s.sparks,
     live: s.live ?? null,
+    sense: s.sense && !s.sense.opened ? { at: s.sense.at, seal: !!s.sense.seal } : null,
     nudge: s.pendingNudge && !s.live ? { text: s.pendingNudge.text[zh ? 0 : 1], why: s.pendingNudge.why[0]?.[zh ? 0 : 1] ?? '', at: s.pendingNudge.at } : null,
   };
 }
@@ -61,6 +63,8 @@ export function useWearSync() {
       const cmd = m.text.trim();
       if (cmd === 'sync') { lastSent = ''; pushToWatch(true); }
       else if (cmd === 'poke') poke(zh, 'watch');
+      else if (cmd === 'ar') { if (s.awakened && s.sense) router.push('/ar'); }
+      else if (cmd === 'sense:no') dismissSense();
       else if (cmd.startsWith('answer:')) {
         const v = cmd.slice(7) as 'yes' | 'later' | 'no';
         const n = s.pendingNudge;

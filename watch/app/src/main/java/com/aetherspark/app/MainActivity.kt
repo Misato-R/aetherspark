@@ -11,6 +11,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -67,11 +71,13 @@ data class Live(val kind: String, val goal: Int, val sec: Int, val running: Bool
 
 data class Nudge(val text: String, val why: String, val at: Long)
 
+data class Sense(val at: Long, val seal: Boolean)
+
 data class St(
     val id: String = "lumi", val name: String = "Lumi", val art: String = "lumi", val zh: Boolean = true,
     val awake: Int = 0, val awakeMax: Int = 7, val evolved: Boolean = false, val ready: Boolean = false,
     val lvl: Int = 1, val lvlP: Float = 0f, val line: String = "", val lineFrom: String = "phone", val lineAt: Long = 0,
-    val today: Int = 0, val goal: Int = 10, val sparks: Int = 0, val live: Live? = null, val nudge: Nudge? = null, val known: Boolean = false,
+    val today: Int = 0, val goal: Int = 10, val sparks: Int = 0, val live: Live? = null, val nudge: Nudge? = null, val sense: Sense? = null, val known: Boolean = false,
 ) {
     fun t(zh: String, en: String) = if (this.zh) zh else en
 
@@ -81,6 +87,7 @@ data class St(
             val l = j.optJSONObject("live")
             val d = l?.optJSONObject("done")
             val n = j.optJSONObject("nudge")
+            val se = j.optJSONObject("sense")
             St(
                 id = j.optString("id", "lumi"), name = j.optString("name", "Lumi"), art = j.optString("art", "lumi"),
                 zh = j.optBoolean("zh", true), awake = j.optInt("awake"), awakeMax = j.optInt("awakeMax", 7),
@@ -93,6 +100,7 @@ data class St(
                         d?.optBoolean("awakeUp") ?: false, d?.optInt("lvl") ?: 1)
                 },
                 nudge = n?.let { Nudge(it.optString("text"), it.optString("why"), it.optLong("at")) },
+                sense = se?.let { Sense(it.optLong("at"), it.optBoolean("seal")) },
                 known = true,
             )
         } catch (e: Exception) { St() }
@@ -136,6 +144,7 @@ fun WatchApp() {
                 // Buzz for a new line from the phone (session stages, level up), and harder when a session ends or evolution happens.
                 if (next.lineAt != prev.lineAt && next.lineFrom == "phone" && prev.known) buzz(ctx, next.live?.doneMin != null || next.evolved != prev.evolved)
                 if (next.nudge != null && next.nudge.at != prev.nudge?.at) buzz(ctx, true) // a nudge: the tap on the wrist
+                if (next.sense != null && next.sense.at != prev.sense?.at) buzz(ctx, true) // something nearby: lift the phone
                 st = next; linked = true
                 prefs.edit().putString("state", text).apply()
             }
@@ -155,6 +164,7 @@ fun WatchApp() {
         contentAlignment = Alignment.Center,
     ) {
         when {
+            st.sense != null && live?.doneMin == null -> SenseScreen(st, st.sense!!) { a -> send(ctx, a) }
             live == null && st.nudge != null -> NudgeScreen(st, st.nudge!!) { a -> send(ctx, "answer:$a") }
             live == null -> Face(st, linked) { cmd -> send(ctx, cmd) { linked = false } }
             live.doneMin != null -> Done(st, live) { send(ctx, "end") }
@@ -300,5 +310,29 @@ fun NudgeScreen(st: St, n: Nudge, answer: (String) -> Unit) {
             Button(onClick = { answer("no") }, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Soft),
                 modifier = Modifier.height(30.dp)) { Text(st.t("今天不了", "Not today"), fontSize = 11.sp) }
         }
+    }
+}
+
+@Composable
+fun SenseScreen(st: St, se: Sense, act: (String) -> Unit) {
+    val pulse = rememberInfiniteTransition(label = "sense")
+    val r by pulse.animateFloat(0.75f, 1.1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "r")
+    Column(
+        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1E2246), Color(0xFF3A3F78)))).padding(horizontal = 26.dp, vertical = 18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Box(Modifier.size(64.dp).scale(r).background(Color(0x55FFE3A3), CircleShape), contentAlignment = Alignment.Center) {
+            Text("✦", color = Color(0xFFFFE3A3), fontSize = 28.sp)
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(st.t("附近有东西在发光", "Something glows nearby"), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(if (se.seal) st.t("好像还有一道封印", "There seems to be a seal too") else st.t("举起手机看看？", "Lift your phone and look?"),
+            color = Color(0xFFFFE3A3), fontSize = 11.sp, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = { act("ar") }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFE3A3), contentColor = Color(0xFF2B2F5A)),
+            modifier = Modifier.height(34.dp).fillMaxWidth(0.82f)) { Text(st.t("打开手机镜头", "Open the phone lens"), fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+        Spacer(Modifier.height(4.dp))
+        Button(onClick = { act("sense:no") }, colors = ButtonDefaults.buttonColors(containerColor = Color(0x33FFFFFF), contentColor = Color.White),
+            modifier = Modifier.height(28.dp)) { Text(st.t("先不了", "Not now"), fontSize = 11.sp) }
     }
 }

@@ -6,7 +6,7 @@ import { remember } from './rules';
  * nudged). The local Claude proxy extracts them as JSON; without it a few patterns catch the common ones.
  * Every memory says where it came from and can be forgotten on the memory page.
  */
-const PROXY = 'http://10.0.2.2:8787';
+import { SERVER as PROXY } from '../net';
 
 type Found = { cat: 'like' | 'routine' | 'body' | 'pref'; zh: string; en: string };
 
