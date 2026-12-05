@@ -100,7 +100,8 @@ export default function CompanionScreen() {
             </Pressable>}
           </View>
 
-          <View {...T.stage}><Stage key={`${active}-${evolved}`} art={art} tap={tap} size={250} onPoke={() => poke(L === 0)} /></View>
+          <View {...T.stage}><Stage key={`${active}-${evolved}`} art={art} tap={tap} size={250} onPoke={() => poke(L === 0)}
+            alive poses={active === 'lumi' && !evolved ? undefined : c.poses} onAct={(a) => say(c.acts[a][L])} /></View>
 
           <MindCard />
           <View {...T.card}><Card style={{ marginTop: 12 }}>

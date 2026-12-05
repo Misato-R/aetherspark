@@ -32,7 +32,7 @@ export const GUIDES: Record<PageKey, Guide> = {
       const s = useApp.getState();
       const n = COMPANIONS[s.active].name;
       return [
-        st('stage', `我是${n[0]}。**戳戳我会有反应**；你动起来，我也会跟着变亮、成长。`, `I am ${n[1]}. **Tap me and I react**; as you move, I grow brighter.`),
+        st('stage', `我是${n[0]}。**戳戳我、长按摸摸头**都会有反应；你动起来，我也会跟着成长。`, `I am ${n[1]}. **Tap me or press and hold to stroke my head**; as you move, I grow.`),
         st('roster', '这一排是伙伴们，**点一下就换一个来陪你**。还没回来的，点开能看到找它的线索。', 'These are the companions; **tap one to switch**. For those still lost, a tap shows the hint for finding them.'),
         st('card', '这里是我想对你说的话和**今天的小目标**。目标很小，**做到一点就算**。', 'This is what I want to tell you, and **today’s small goal**. Small on purpose: **a little counts**.'),
         st('tab-start', '想动的时候**按中间这个**。我只给你**两三个**现在合适的选择，也可以直接自由计时。', 'When you feel like moving, **press the middle button**. I offer just **two or three options** that fit right now.'),
