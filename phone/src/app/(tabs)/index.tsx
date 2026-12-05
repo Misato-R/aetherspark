@@ -1,13 +1,13 @@
 import { router, useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconBolt, IconChat, IconIsland, IconPen, IconQuest } from '../../icons';
 import { AWAKE_MAX, demoNextDay, level, levelProgress, poke, say, TRACE_ART } from '../../bond';
 import { COMPANIONS, ORDER, STORY } from '../../lore';
 import { growth, STAGES } from '../../mind/growth';
 import { plan } from '../../mind/quests';
-import { Stage } from '../../Stage';
+import { Stage, type Show } from '../../Stage';
 import { now, nowDate, todayMinutes, useApp, useTr } from '../../store';
 import { C, F } from '../../theme';
 import { Bar, Btn, Card, Dots, Page, Pill, Sky, Tag } from '../../ui';
@@ -40,6 +40,15 @@ export default function CompanionScreen() {
   const text = fresh ? line!.text : c.hello[L];
   const pts = bond[active] ?? 0;
   const [logOpen, setLogOpen] = useState(false);
+  // The companion waves when you arrive, and stands proud when you come back having moved.
+  const [show, setShow] = useState<Show | undefined>();
+  const seenMin = useRef<number | undefined>(undefined);
+  useFocusEffect(useCallback(() => {
+    const m = todayMinutes(useApp.getState().sessions);
+    const k: Show['k'] | undefined = seenMin.current === undefined ? 'greet' : m > seenMin.current ? 'proud' : undefined;
+    seenMin.current = m;
+    if (k) setShow((x) => ({ k, n: (x?.n ?? 0) + 1 }));
+  }, []));
   // Growth (mind/growth.ts): the stage and how many guesses are waiting for an answer. Recomputed only when its inputs change.
   const grow = useMemo(() => {
     const g = growth(active);
@@ -101,7 +110,7 @@ export default function CompanionScreen() {
           </View>
 
           <View {...T.stage}><Stage key={`${active}-${evolved}`} art={art} tap={tap} size={250} onPoke={() => poke(L === 0)}
-            alive poses={active === 'lumi' && !evolved ? undefined : c.poses} onAct={(a) => say(c.acts[a][L])} /></View>
+            alive show={show} poses={active === 'lumi' && !evolved ? undefined : c.poses} onAct={(a) => say(c.acts[a][L])} /></View>
 
           <MindCard />
           <View {...T.card}><Card style={{ marginTop: 12 }}>

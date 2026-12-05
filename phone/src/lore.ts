@@ -15,7 +15,7 @@ export type Companion = {
   tap: ImageSourcePropType;
   avatar: ImageSourcePropType;
   /** Full-body art for idle life and touch (Stage.tsx); companions without it only move. */
-  poses?: Partial<Record<'angry' | 'pet' | 'yawn' | 'sleep' | 'startle', ImageSourcePropType>>;
+  poses?: Partial<Record<'angry' | 'pet' | 'yawn' | 'sleep' | 'startle' | 'greet' | 'proud' | 'sad', ImageSourcePropType>>;
   /** What they say when stroked, poked too much, yawning, falling asleep, and woken. */
   acts: Record<'pet' | 'angry' | 'yawn' | 'sleep' | 'wake', [string, string]>;
   origin: [string, string];
@@ -51,7 +51,8 @@ export const COMPANIONS: Record<CompanionId, Companion> = {
     tag: C.tagKiri,
     art: require('../assets/companions/kiri.png'),
     tap: require('../assets/companions/kiri-tap.png'),
-    poses: { angry: require('../assets/companions/kiri/crossed.png'), pet: require('../assets/companions/kiri/shy.png'), yawn: require('../assets/companions/kiri/yawn.png'), sleep: require('../assets/companions/kiri/curl.png'), startle: require('../assets/companions/kiri/startle.png') },
+    poses: { angry: require('../assets/companions/kiri/crossed.png'), pet: require('../assets/companions/kiri/shy.png'), yawn: require('../assets/companions/kiri/yawn.png'), sleep: require('../assets/companions/kiri/curl.png'), startle: require('../assets/companions/kiri/startle.png'),
+      greet: require('../assets/companions/kiri/wave.png'), proud: require('../assets/companions/kiri/hips.png'), sad: require('../assets/companions/kiri/sad.png') },
     acts: { pet: ['呜……才、才不是喜欢被摸头。', 'Mm… it is n-not like I enjoy this.'], angry: ['够了够了！再戳我要生气了！', 'Enough! One more poke and I get cross!'], yawn: ['哈啊……才不是困了。', 'Haah… I am not sleepy.'], sleep: ['就躺一小会儿……不许偷看。', 'Just lying down a moment… no peeking.'], wake: ['哇！我、我没睡着！', 'Wah! I w-was not asleep!'] },
     avatar: require('../assets/companions/kiri-avatar.png'),
     origin: [

@@ -7,9 +7,11 @@ import Animated, {
 import { BRIGHT, type Mood } from './mind/mood';
 
 /** Full-body art for the things a companion does by itself or when touched. Missing ones fall back to motion only. */
-export type Poses = Partial<Record<'angry' | 'pet' | 'yawn' | 'sleep' | 'startle', ImageSourcePropType>>;
+export type Poses = Partial<Record<'angry' | 'pet' | 'yawn' | 'sleep' | 'startle' | 'greet' | 'proud' | 'sad', ImageSourcePropType>>;
+/** A pose to strike for a moment (greeting on arrival, proud after moving); `n` changes to replay. */
+export type Show = { k: 'greet' | 'proud' | 'sad'; n: number };
 export type Act = 'angry' | 'pet' | 'yawn' | 'sleep' | 'wake';
-type Doing = 'idle' | 'poked' | 'angry' | 'pet' | 'yawn' | 'sleep' | 'startle';
+type Doing = 'idle' | 'poked' | 'angry' | 'pet' | 'yawn' | 'sleep' | 'startle' | 'greet' | 'proud' | 'sad';
 
 const YAWN_AFTER = 18000; // left alone this long: a yawn
 const SLEEP_AFTER = 34000; // and this long: lies down for a nap, until touched
@@ -35,10 +37,10 @@ function Zzz() {
  * hold to stroke its head, leave it alone and it yawns, then lies down to nap until it is touched.
  */
 export function Stage({
-  art, tap, size = 260, onPoke, mood, alive, poses, onAct,
+  art, tap, size = 260, onPoke, mood, alive, poses, onAct, show,
 }: {
   art: ImageSourcePropType; tap?: ImageSourcePropType; size?: number; onPoke?: () => void; mood?: { k: Mood; n: number };
-  alive?: boolean; poses?: Poses; onAct?: (a: Act) => void;
+  alive?: boolean; poses?: Poses; onAct?: (a: Act) => void; show?: Show;
 }) {
   const bob = useSharedValue(0);
   const squash = useSharedValue(1);
@@ -82,6 +84,19 @@ export function Stage({
     ];
   }, [alive, be, squash, tilt]);
   useEffect(() => { arm(); return () => idle.current.forEach(clearTimeout); }, [arm]);
+
+  const sk = show?.k; const sn = show?.n;
+  useEffect(() => {
+    if (!sk) return;
+    const id = setTimeout(() => {
+      if (doingNow.current === 'sleep') return;
+      arm(); be(sk, 2200);
+      if (sk === 'greet') tilt.set(withSequence(withTiming(-5, { duration: 220 }), withRepeat(withSequence(withTiming(5, { duration: 260 }), withTiming(-5, { duration: 260 })), 2), withTiming(0, { duration: 220 })));
+      if (sk === 'proud') hop.set(withSequence(withTiming(22, { duration: 150 }), withTiming(0, { duration: 170 })));
+      if (sk === 'sad') squash.set(withSequence(withTiming(0.95, { duration: 300 }), withDelay(1500, withSpring(1, { damping: 8 }))));
+    }, 350);
+    return () => clearTimeout(id);
+  }, [sk, sn, arm, be, tilt, hop, squash]);
 
   const style = useAnimatedStyle(() => ({
     transform: [
@@ -155,6 +170,9 @@ export function Stage({
     : doing === 'yawn' ? poses?.yawn ?? art
     : doing === 'sleep' ? poses?.sleep ?? art
     : doing === 'startle' ? poses?.startle ?? tap ?? art
+    : doing === 'greet' ? poses?.greet ?? tap ?? art
+    : doing === 'proud' ? poses?.proud ?? tap ?? art
+    : doing === 'sad' ? poses?.sad ?? art
     : (doing === 'poked' || bright) && tap ? tap : art;
   const dozing = doing === 'sleep' && !poses?.sleep; // no lying-down art: eyes cannot close, so it just dims and sinks a little
 
