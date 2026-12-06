@@ -14,7 +14,7 @@ export type Kind = 'move' | 'light' | 'rest' | '';
 export type WDay = { kind: Kind; act: number; mins: number; time: string; pal?: boolean; why?: [string, string] };
 export type Week = { weekId: string; mode: 'me' | 'pal'; src?: 'pal'; ai?: boolean; sum?: [string, string]; days: WDay[] };
 /** Today's weather and the days ahead for the user's city (Open-Meteo, no key; city-level position only). */
-export type Wx = { at: number; city: string; lat: number; lon: number; temp: number; code: number; daily: { code: number; max: number; min: number }[] };
+export type Wx = { at: number; city: string; lat: number; lon: number; temp: number; code: number; feels?: number; wind?: number; humid?: number; daily: { code: number; max: number; min: number; rain?: number; uv?: number; rise?: string; set?: string }[] };
 
 export const BUILT_IN: [string, string][] = [['散步', 'Walk'], ['拉伸', 'Stretch'], ['有氧', 'Cardio'], ['力量训练', 'Strength']];
 export const TIMES = ['7:30', '12:30', '18:30', '20:30'];
@@ -81,15 +81,15 @@ export function outdoor(day: number, wx?: Wx): number {
 export async function loadWeather(force = false): Promise<void> {
   const st = useApp.getState();
   const old = st.wx;
-  if (!force && old && Date.now() - old.at < 30 * 60e3) return;
+  if (!force && old && old.feels !== undefined && Date.now() - old.at < 30 * 60e3) return;
   const at = old ?? DEFAULT_CITY;
   try {
-    const u = `https://api.open-meteo.com/v1/forecast?latitude=${at.lat}&longitude=${at.lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7`;
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${at.lat}&longitude=${at.lon}&current=temperature_2m,weather_code,apparent_temperature,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&timezone=auto&forecast_days=7`;
     const r = await fetch(u, { signal: AbortSignal.timeout(9000) });
     if (!r.ok) return;
     const j = await r.json();
-    const daily = (j.daily?.weather_code ?? []).map((c: number, i: number) => ({ code: c, max: Math.round(j.daily.temperature_2m_max[i]), min: Math.round(j.daily.temperature_2m_min[i]) }));
-    st.set({ wx: { at: Date.now(), city: at.city, lat: at.lat, lon: at.lon, temp: Math.round(j.current.temperature_2m), code: j.current.weather_code, daily } });
+    const daily = (j.daily?.weather_code ?? []).map((c: number, i: number) => ({ code: c, max: Math.round(j.daily.temperature_2m_max[i]), min: Math.round(j.daily.temperature_2m_min[i]), rain: j.daily.precipitation_probability_max?.[i] ?? undefined, uv: j.daily.uv_index_max?.[i] == null ? undefined : Math.round(j.daily.uv_index_max[i]), rise: j.daily.sunrise?.[i], set: j.daily.sunset?.[i] }));
+    st.set({ wx: { at: Date.now(), city: at.city, lat: at.lat, lon: at.lon, temp: Math.round(j.current.temperature_2m), code: j.current.weather_code, feels: Math.round(j.current.apparent_temperature ?? j.current.temperature_2m), wind: Math.round(j.current.wind_speed_10m ?? 0), humid: Math.round(j.current.relative_humidity_2m ?? 0), daily } });
   } catch { /* offline: the card says so */ }
 }
 /** The user typed a city: look it up (Open-Meteo geocoding) and use it from now on. False when it was not found. */

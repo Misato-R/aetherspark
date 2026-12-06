@@ -9,6 +9,7 @@ import { growth, STAGES } from '../../mind/growth';
 import { plan } from '../../mind/quests';
 import { Stage, type Show, type StageRef } from '../../Stage';
 import { acts as allActs, getWeek, loadWeather, todayIdx, wxWord } from '../../mind/plan';
+import { WeatherDetail, wxSign } from '../../Weather';
 import { now, nowDate, todayMinutes, useApp, useTr } from '../../store';
 import { C, F } from '../../theme';
 import { Bar, Btn, Card, Dots, Page, Pill, Sky, Tag } from '../../ui';
@@ -51,6 +52,7 @@ export default function CompanionScreen() {
   // Her head follows a finger anywhere on the page; the page stops scrolling while she is carried.
   const stage = useRef<StageRef>(null);
   const [carrying, setCarrying] = useState(false);
+  const [wxOpen, setWxOpen] = useState(false);
   const seenMin = useRef<number | undefined>(undefined);
   useFocusEffect(useCallback(() => {
     const m = todayMinutes(useApp.getState().sessions);
@@ -95,10 +97,20 @@ export default function CompanionScreen() {
             <Text style={F.h2}>Aetherspark</Text>
             <View style={{ flexDirection: 'row', gap: 6 }}>
               <View {...T.watch}><Pill label={linked ? tr('⌚ 手表已连接', '⌚ Watch linked') : tr('⌚ 未连接', '⌚ No watch')} /></View>
-              <Pill label={wx ? `${wxWord(wx.code)[L]} ${wx.temp}°C` : '--°C'} />
+              <Pressable onPress={() => setWxOpen((v) => !v)} hitSlop={8}><Pill label={wx ? `${wxSign(wx.code)} ${wx.temp}°C ${wxOpen ? '⌃' : '⌄'}` : '--°C'} /></Pressable>
             </View>
           </View>
 
+          {wx && wxOpen ? (
+            <Card style={{ marginBottom: 12 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+                <Text style={{ fontSize: 32, fontWeight: '900', color: C.ink }}>{`${wx.temp}°`}</Text>
+                <Text style={[F.h3, { flex: 1 }]}>{`${wx.city} · ${wxWord(wx.code)[L]}`}</Text>
+                <Pressable onPress={() => setWxOpen(false)} hitSlop={10}><Text style={[F.small, { color: C.leaf, fontWeight: '800' }]}>{tr('收起 ⌃', 'Close ⌃')}</Text></Pressable>
+              </View>
+              <WeatherDetail wx={wx} L={L} />
+            </Card>
+          ) : null}
           <View style={s.roster} {...T.roster}>
             {ORDER.filter((id) => companions.includes(id)).map((id) => {
               const met = companions.includes(id);

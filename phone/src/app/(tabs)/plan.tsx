@@ -12,6 +12,7 @@ import { C, F } from '../../theme';
 import { Hint, Mark, useTourScroll } from '../../tour';
 import { Btn, Card, Page, Pill, Sky, Tag } from '../../ui';
 import { Meals } from '../../Meals';
+import { WeatherDetail, wxSign } from '../../Weather';
 
 type W2 = [string, string];
 const TONE_OF: Record<string, { bg: string; ink: string }> = {
@@ -63,6 +64,7 @@ export default function PlanScreen() {
   const [adding, setAdding] = useState<string | null>(null);
   const [cityText, setCityText] = useState<string | null>(null);
   const [cityMiss, setCityMiss] = useState(false);
+  const [wxOpen, setWxOpen] = useState(false);
 
   useFocusEffect(useCallback(() => { loadWeather(); }, []));
 
@@ -144,14 +146,14 @@ export default function PlanScreen() {
           <Hint id="plan" zh="这是这周的计划。可以自己点某一天来排，也可以让我看着你的数据排一份建议，你点采用才算数。" en="This is the week's plan. Tap a day to plan it yourself, or let me propose a week from your data. Nothing counts until you accept." />
 
           <Card>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Pressable onPress={() => setWxOpen(!wxOpen)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <Text style={s.temp}>{wx ? `${wx.temp}°` : '--'}</Text>
               <View style={{ flex: 1 }}>
-                <Text style={F.h3}>{wx ? `${wx.city} · ${wxWord(wx.code)[L]}` : tr('天气', 'Weather')}</Text>
+                <Text style={F.h3}>{wx ? `${wxSign(wx.code)} ${wx.city} · ${wxWord(wx.code)[L]}` : tr('天气', 'Weather')}</Text>
                 <Text style={F.small}>{wx?.daily[0] ? tr(`今天 ${wx.daily[0].min}° 到 ${wx.daily[0].max}°`, `Today ${wx.daily[0].min}° to ${wx.daily[0].max}°`) : tr('正在获取', 'Loading')}</Text>
               </View>
               <Chip label={tr('换城市', 'City')} onPress={() => { setCityMiss(false); setCityText(cityText === null ? '' : null); }} />
-            </View>
+            </Pressable>
             {cityText !== null ? (
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
                 <TextInput value={cityText} onChangeText={setCityText} autoFocus placeholder={tr('输入城市名', 'Type a city')} placeholderTextColor={C.inkMute} style={s.input} onSubmitEditing={saveCity} returnKeyType="done" />
@@ -160,7 +162,8 @@ export default function PlanScreen() {
             ) : null}
             {cityMiss ? <Text style={[F.small, { color: C.coralDeep, marginTop: 6 }]}>{tr('没找到这个城市，换个写法试试。', 'City not found. Try another spelling.')}</Text> : null}
             <Text style={[F.small, { marginTop: 8 }]}>{wxTip[L]}</Text>
-            <Text style={[F.small, { color: C.inkMute, marginTop: 2 }]}>{tr('只用到城市，不用精确位置。数据来自 Open-Meteo。', 'City only, never your exact position. Data from Open-Meteo.')}</Text>
+            {wx && wxOpen ? <View style={{ marginTop: 10 }}><WeatherDetail wx={wx} L={L} /></View> : null}
+            <Pressable onPress={() => setWxOpen(!wxOpen)} hitSlop={8}><Text style={[F.small, { color: C.leaf, fontWeight: '800', marginTop: 6 }]}>{wxOpen ? tr('收起 ⌃', 'Less ⌃') : tr('今天的详细天气和后面几天 ⌄', "Today's details and the days ahead ⌄")}</Text></Pressable>
           </Card>
 
           <Card glow>
