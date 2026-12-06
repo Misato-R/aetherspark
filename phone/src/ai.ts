@@ -3,6 +3,7 @@ import { now, todayMinutes, useApp } from './store';
 import { memoryForAI } from './mind/extract';
 import { growthForAI } from './mind/growth';
 import { insights, profile } from './mind/profile';
+import { planForAI } from './mind/assist';
 
 /**
  * Companion chat through the LOCAL proxy on the presenter's PC (app/tools/ai-proxy.mjs). The emulator sees the PC as
@@ -51,6 +52,7 @@ function system(id: CompanionId, zh: boolean) {
     `What you have learned from their behaviour (use at most one of these per reply, only when it fits, never as a lecture): ${insights(profile()).map((x) => x.text[1] + ' (' + x.why[1] + ')').join('; ') || 'not enough data yet'}.`,
     `What you remember about them and agreed with them (respect it): ${memoryForAI()}. If they have a body limit, keep suggestions gentle.`,
     growthForAI(id),
+    planForAI(),
     st.account?.nickname ? `The user likes to be called "${st.account.nickname}".` : '',
     `Verified facts you may use:\n- ${FACTS}`,
   ].filter(Boolean).join('\n');

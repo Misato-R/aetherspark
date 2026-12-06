@@ -5,6 +5,7 @@ import Animated, { ZoomIn } from 'react-native-reanimated';
 import { chatted, TRACE_ART } from '../bond';
 import { learnFrom } from '../mind/extract';
 import { BRIGHT, EMOTE, HOLD, moodOf, trickOf, type Mood } from '../mind/mood';
+import { detectDo, takeDo, type Offer } from '../mind/assist';
 import { KiriAction, SPECIAL_MS, type Special } from '../KiriRig';
 import { aiOnline, askCompanion, careLine, scripted, type Turn } from '../ai';
 import { COMPANIONS } from '../lore';
@@ -44,6 +45,8 @@ export default function ChatScreen() {
   const list = useRef<FlatList<Turn>>(null);
   const calm = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // Kiri's own moves (meditating, the kunai, the ninja run): asked for in words or with a double tap. She climbs onto the table for them.
+  // Something the companion offers to do in the app (mind/assist.ts): shown with Yes / No under its reply.
+  const [offer, setOffer] = useState<Offer | null>(null);
   const [trick, setTrick] = useState<{ k: Special; n: number } | null>(null);
   const trickEnd = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const turn = useRef(0);
@@ -54,6 +57,7 @@ export default function ChatScreen() {
   };
 
   useEffect(() => { aiOnline().then(setOnline); }, []);
+  useEffect(() => { if (!offer) return; const id = setTimeout(() => list.current?.scrollToEnd({ animated: true }), 250); return () => clearTimeout(id); }, [offer]);
   useEffect(() => {
     const a = Keyboard.addListener('keyboardDidShow', () => setTyping(true));
     const b = Keyboard.addListener('keyboardDidHide', () => setTyping(false));
@@ -74,6 +78,7 @@ export default function ChatScreen() {
     if (!msg || busy) return;
     setText('');
     setMemo(undefined);
+    setOffer(null);
     const next: Turn[] = [...turns, { role: 'user', content: msg }];
     setTurns(next);
     chatted(zh);
@@ -82,8 +87,11 @@ export default function ChatScreen() {
     setBusy(true);
     act('think');
     // The API wants the first message from the user: drop the companion's greeting when sending.
-    const reply = (online ? await askCompanion(active, next.slice(1), zh) : null) ?? scripted(active, msg, zh);
+    const ans = online ? await askCompanion(active, next.slice(1), zh) : null;
+    const got = ans ? takeDo(ans) : { text: scripted(active, msg, zh), offer: detectDo(msg) };
+    const reply = got.text || scripted(active, msg, zh);
     setTurns([...next, { role: 'assistant', content: reply }]);
+    setOffer(got.offer);
     setBusy(false);
     const tk = active === 'kiri' ? trickOf(msg, reply) : undefined;
     if (tk) { act('nod'); perform(tk, tk === 'meditate' ? 9000 : undefined); } else act(moodOf(msg, reply));
@@ -165,7 +173,19 @@ export default function ChatScreen() {
                 <Text style={[F.body, item.role === 'user' && { color: C.white }]}>{item.content}</Text>
               </View>
             )}
-            ListFooterComponent={memo && !busy ? (
+            ListFooterComponent={offer && !busy ? (
+              <View style={s.offer}>
+                <Text style={[F.small, { color: C.ink, fontWeight: '700' }]}>{`✦ ${offer.ask[zh ? 0 : 1]}`}</Text>
+                <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+                  <Raised onPress={() => { const o = offer; setOffer(null); const said = o.run(); if (said) { setTurns((x) => [...x, { role: 'assistant', content: said[zh ? 0 : 1] }]); act('cheer'); } }} bg={C.leafBtn} edge={TONE.yellow.deep} radius={13} depth={4} face={s.chip}>
+                    <Text style={[F.small, { color: C.white, fontWeight: '800' }]}>{offer.yes[zh ? 0 : 1]}</Text>
+                  </Raised>
+                  <Raised onPress={() => { setOffer(null); setTurns((x) => [...x, { role: 'assistant', content: tr('好，那就不改。想改的时候再说。', 'Okay, nothing changes. Tell me whenever you want to.') }]); act('nod'); }} bg={C.white} edge={TONE.white.deep} radius={13} depth={4} face={s.chip}>
+                    <Text style={[F.small, { color: C.ink, fontWeight: '700' }]}>{tr('不用了', 'No, leave it')}</Text>
+                  </Raised>
+                </View>
+              </View>
+            ) : memo && !busy ? (
               <Pressable onPress={() => router.push('/memory')} style={s.memo}>
                 <Text style={[F.small, { color: C.leaf }]}>{tr(`我记下了：${memo}。可以在「我记得的事」里让我忘掉 ›`, `Noted: ${memo}. You can make me forget it under What I remember ›`)}</Text>
               </Pressable>
@@ -215,6 +235,7 @@ const s = StyleSheet.create({
   emoteDesk: { position: 'relative', right: 0, top: 0 },
   emoteSmall: { right: -30, top: -2, minWidth: 36, height: 36 },
   emoteText: { fontSize: 19, fontWeight: '900', color: C.leaf },
+  offer: { alignSelf: 'stretch', marginTop: 2, padding: 12, borderRadius: 14, backgroundColor: C.peach, borderWidth: 1.5, borderColor: C.yellowLine },
   memo: { alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: C.leafPale },
   badge: { paddingHorizontal: 10, height: 30, borderRadius: 10, justifyContent: 'center' },
   bubble: { maxWidth: '84%', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 18, borderWidth: 2, borderBottomWidth: 5 },
