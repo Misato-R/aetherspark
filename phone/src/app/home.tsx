@@ -1,20 +1,59 @@
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { record } from '../mind/log';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Home3D, type Home3DRef, type HomePick } from '../Home3D';
+import { HOMES, type HomeId } from '../home3d/world';
 import { COMPANIONS } from '../lore';
-import { useApp, useTr } from '../store';
+import { record } from '../mind/log';
+import { TRACES } from '../mind/quests';
+import { nowDate, useApp, useTr } from '../store';
 import { C, F } from '../theme';
-import { Btn, Card, Page, Pill, Sky, Tag, TopBar } from '../ui';
-import { Hint, SparkFlow, Mark, useTourScroll } from '../tour';
+import { Mark } from '../tour';
+import { Btn, Pill, Tag, TopBar } from '../ui';
 
-// Placeholder: the 3D island comes from the Unity module (Unity as a Library) in a later step.
+type W2 = [string, string];
+const HOUSE: Record<HomeId, { name: W2; about: W2 }> = {
+  kiri: { name: ['小雾的狐火小社', "Kiri's foxfire shrine"], about: ['朱红的柱子，屋脊上一对狐耳，门前还有一座小小的鸟居。风铃是她自己挂的。', 'Vermilion posts, a pair of fox ears on the ridge and a tiny gate out front. She hung the wind chime herself.'] },
+  van: { name: ['老范的守夜塔', "Van's night-watch tower"], about: ['高台上的圆塔，顶上的蓝色光环整夜亮着。他说这座岛的夜由他来守。', 'A round tower on the terrace, its blue halo lit all night. He says the island’s nights are his to keep.'] },
+  dina: { name: ['Dina 的蛋壳屋', "Dina's eggshell house"], about: ['一颗大蛋壳做的家，门口放着枕头，旁边挂着沙袋。先睡一觉，再打一套拳。', 'A home made from a big eggshell, a pillow by the door and a punch bag beside it. A nap first, then a round of boxing.'] },
+};
+const HI: Record<HomeId, { day: W2[]; night: W2[] }> = {
+  kiri: { day: [['哼，我才没有在等你。只是刚好路过门口。', 'Hmph, I was not waiting for you. I just happened to pass the door.'], ['院子里的风铃是我挂的，不用谢。', 'I hung the wind chime in the yard. No need to thank me.'], ['这片草地，归我巡逻。', 'This lawn is mine to patrol.']], night: [['这么晚还不睡？……我给你留了灯。', 'Still up this late? …I left a light on for you.']] },
+  van: { day: [['我在。', 'I am here.'], ['今天天气还行，适合走一走。你觉得呢？', 'The weather is fair today, good for a walk. What do you think?'], ['轻点，我关节有点响。', 'Gently. My joints creak a little.']], night: [['我在。灯给你留着。', 'I am here. The light stays on for you.'], ['今天辛苦了。门我看着。', 'You worked hard today. I will watch the door.']] },
+  dina: { day: [['唔……我没睡，我在思考。', 'Mm… I was not asleep. I was thinking.'], ['今天去哪儿跑？我发带都戴好了！', 'Where are we running today? My headband is already on!'], ['嘿嘿，你戳我，我就有力气了。', 'Hehe, poke me and I have energy again.']], night: [['呼啊……今天也辛苦啦。我先睡为敬。', 'Yaaawn… well done today. I shall sleep first, with respect.'], ['梦里我跑赢你了。嘿嘿，只是梦里。', 'I beat you in a dream. Hehe, only in a dream.']] },
+};
+const TRADES = [
+  { k: 'wood' as const, cost: 10, zh: '木材', en: 'wood' },
+  { k: 'stone' as const, cost: 15, zh: '石头', en: 'stone' },
+];
+
+/** The home island in 3D: companions who came back live here, Lumi keeps the campfire, and the fire is where Spark is traded. */
 export default function HomeScreen() {
   useEffect(() => { record('home'); }, []);
   const tr = useTr();
-  const scroll = useTourScroll();
-  const { sparks, lang, mats } = useApp();
+  const ins = useSafeAreaInsets();
+  const { sparks, lang, mats, companions, traces } = useApp();
+  const L = lang === 'zh' ? 0 : 1;
+  const island = useRef<Home3DRef>(null);
+  const [pick, setPick] = useState<HomePick>(null);
+  const [nightSet, setNightSet] = useState<boolean | null>(null);
   const [last, setLast] = useState('');
+  const [shown, setShown] = useState(true);
+  useFocusEffect(useCallback(() => { setShown(true); return () => setShown(false); }, []));
+  const hour = nowDate().getHours();
+  const night = nightSet ?? (hour < 6 || hour >= 19);
+  const residents = HOMES.filter((id) => companions.includes(id));
+  const left = (id: HomeId) => Math.max(0, TRACES - (traces[id] ?? 0));
+  const labels = { camp: tr('旅行者营地', "Travellers' camp"), ...Object.fromEntries(HOMES.map((id) => [id, tr(`等待新邻居 · 踪迹 ${TRACES - left(id)}/${TRACES}`, `Waiting for a neighbour · ${TRACES - left(id)}/${TRACES}`)])) };
+
+  const onPick = (p: HomePick) => {
+    setPick(p); setLast('');
+    if (!p) return;
+    island.current?.focus(p);
+    if (p.kind === 'pal') { const lines = night ? HI[p.id].night : HI[p.id].day; island.current?.say(p.id, lines[Math.floor(Math.random() * lines.length)][L]); }
+    if (p.kind === 'lumi') island.current?.say('lumi', night ? tr('火我看着呢。你也早点休息。', 'I am minding the fire. You rest early too.') : tr('营火一直烧着。攒了 Spark 就来换材料吧。', 'The fire is always lit. Bring your Spark and trade for materials.'));
+  };
   const trade = (t: (typeof TRADES)[number]) => {
     const st = useApp.getState();
     if (st.sparks < t.cost) return;
@@ -22,21 +61,25 @@ export default function HomeScreen() {
     setLast(tr(`花了 ${t.cost} Spark（${st.sparks} → ${st.sparks - t.cost}），得到 1 ${t.zh}（${st.mats[t.k]} → ${st.mats[t.k] + 1}）。`,
       `Spent ${t.cost} Spark (${st.sparks} → ${st.sparks - t.cost}), got 1 ${t.en} (${st.mats[t.k]} → ${st.mats[t.k] + 1}).`));
   };
-  const L = lang === 'zh' ? 0 : 1;
+  const close = () => { setPick(null); island.current?.overview(); };
+
   return (
-    <Sky>
-      <Page tabs={false}>
-        <TopBar back={tr('返回', 'Back')} title={tr('家园', 'Home')} right={<Pill label={`✦ ${sparks} Spark`} />} />
-        <ScrollView {...scroll} contentContainerStyle={{ paddingHorizontal: 18, gap: 14, paddingBottom: 30 }}>
-          <Hint id="home" zh="家园是这样运转的：你运动，就得到 Spark；在营火用 Spark 换木材、石头这些材料；材料用来盖房子、装扮小岛。找回的伙伴需要一座房子才能搬来。" en="How the island works: moving earns Spark; at the campfire you trade Spark for wood and stone; materials build houses and decorations. A found companion needs a house to move in."><SparkFlow hi={1} /></Hint>
-          <View style={s.island}>
-            <Image source={COMPANIONS.lumi.art} style={{ width: 120, height: 170 }} resizeMode="contain" />
-            <Text style={[F.small, { color: C.ink, textAlign: 'center' }]}>
-              {tr('3D 小岛（Unity 模块接入中）\n现在只有营火边的 Lumi，等着迎接新邻居。', '3D island (Unity module coming)\nFor now only Lumi sits by the campfire, waiting for new neighbours.')}
-            </Text>
-          </View>
-          <Mark id="island.trade"><Card glow>
-            <Tag label={tr('营火兑换', 'Campfire trade')} color={C.tag} />
+    <View style={{ flex: 1, backgroundColor: night ? '#1c2547' : '#bfe9f5' }}>
+      <Home3D ref={island} style={StyleSheet.absoluteFill} residents={residents} night={night} paused={!shown} labels={labels} onPick={onPick} />
+      <View style={{ paddingTop: ins.top + 8 }} pointerEvents="box-none">
+        <TopBar back={tr('返回', 'Back')} right={<Pill label={`✦ ${sparks} Spark`} />} />
+      </View>
+      <View style={[s.tools, { top: ins.top + 64 }]}>
+        <Pressable style={s.tool} onPress={() => island.current?.turn(-Math.PI / 4)}><Text style={s.toolText}>↺</Text></Pressable>
+        <Pressable style={s.tool} onPress={() => island.current?.turn(Math.PI / 4)}><Text style={s.toolText}>↻</Text></Pressable>
+        <Pressable style={s.tool} onPress={() => setNightSet(!night)}><Text style={s.toolText}>{night ? '☀' : '☾'}</Text></Pressable>
+        <Pressable style={s.tool} onPress={close}><Text style={[s.toolText, { fontSize: 13 }]}>{tr('全景', 'All')}</Text></Pressable>
+      </View>
+
+      <View style={[s.sheet, { paddingBottom: Math.max(ins.bottom, 10) + 10 }]} pointerEvents="box-none">
+        {pick?.kind === 'fire' ? (
+          <View style={s.card}>
+            <View style={s.row}><Tag label={tr('营火兑换', 'Campfire trade')} color={C.tag} /><Pressable onPress={close} hitSlop={10}><Text style={s.x}>{tr('关闭', 'Close')}</Text></Pressable></View>
             <Text style={[F.small, { marginTop: 6 }]}>{tr('用运动攒的 Spark 换建小岛的材料。每次都写清楚花了多少、得到什么。', 'Trade the Spark you earned by moving for building materials. Every trade shows what it costs and what you get.')}</Text>
             {TRADES.map((t) => (
               <View key={t.k} style={s.trade}>
@@ -45,34 +88,47 @@ export default function HomeScreen() {
               </View>
             ))}
             {last ? <Text style={[F.small, { marginTop: 8, color: C.leaf, fontWeight: '700' }]}>{last}</Text> : null}
-          </Card></Mark>
-          <Card>
-            <Text style={F.h3}>{tr('去朋友的小岛串门', "Visit a friend's island")}</Text>
-            <Text style={[F.small, { marginTop: 4 }]}>{tr('带上伙伴去看看朋友的小岛，可以打气，也可以送一份材料。', 'Take your companion to a friend’s island. Cheer them on or leave a material.')}</Text>
-            <Btn small label={tr('好友', 'Friends')} tone="white" style={{ marginTop: 10 }} onPress={() => router.push('/friends')} />
-          </Card>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Btn label={tr('小铺', 'Shop')} tone="yellow" small style={{ flex: 1 }} />
-            <Btn label={tr('房间', 'Rooms')} tone="blue" small style={{ flex: 1 }} />
-            <Btn label={tr('装饰', 'Decorate')} tone="green" small style={{ flex: 1 }} />
-            <Btn label={tr('相册', 'Album')} tone="purple" small style={{ flex: 1 }} />
           </View>
-        </ScrollView>
-      </Page>
-    </Sky>
+        ) : pick?.kind === 'house' ? (
+          <View style={s.card}>
+            <View style={s.row}><Tag label={HOUSE[pick.id].name[L]} color={COMPANIONS[pick.id].tag} /><Pressable onPress={close} hitSlop={10}><Text style={s.x}>{tr('关闭', 'Close')}</Text></Pressable></View>
+            <Text style={[F.body, { marginTop: 8 }]}>{HOUSE[pick.id].about[L]}</Text>
+            <Btn small label={tr(`看看${COMPANIONS[pick.id].name[0]}的故事`, `${COMPANIONS[pick.id].name[1]}'s story`)} tone="white" style={{ marginTop: 10 }} onPress={() => router.push(`/companion/${pick.id}`)} />
+          </View>
+        ) : pick?.kind === 'plot' ? (
+          <View style={s.card}>
+            <View style={s.row}><Tag label={tr('空地', 'Empty plot')} color={C.tag} /><Pressable onPress={close} hitSlop={10}><Text style={s.x}>{tr('关闭', 'Close')}</Text></Pressable></View>
+            <Text style={[F.body, { marginTop: 8 }]}>{tr(`这里还空着。出门再找到 ${left(pick.id)} 缕踪迹，就会有新伙伴想搬来。`, `Nobody lives here yet. Find ${left(pick.id)} more ${left(pick.id) === 1 ? 'trace' : 'traces'} on your walks and a new companion will want to move in.`)}</Text>
+          </View>
+        ) : pick?.kind === 'pal' ? (
+          <View style={s.card}>
+            <View style={s.row}><Tag label={COMPANIONS[pick.id].name[L]} color={COMPANIONS[pick.id].tag} /><Pressable onPress={close} hitSlop={10}><Text style={s.x}>{tr('关闭', 'Close')}</Text></Pressable></View>
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+              <Btn small label={tr('再戳一下', 'Poke again')} tone="white" style={{ flex: 1 }} onPress={() => onPick(pick)} />
+              <Btn small label={tr('去聊天', 'Chat')} tone="yellow" style={{ flex: 1 }} onPress={() => { useApp.getState().set({ active: pick.id }); router.push('/chat'); }} />
+            </View>
+          </View>
+        ) : (
+          <View style={s.card}>
+            <Text style={F.small}>{tr('拖动可以移动视角，双指缩放。点一下伙伴、房子或营火看看。', 'Drag to move around, pinch to zoom. Tap a companion, a house or the campfire.')}</Text>
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+              <Mark id="island.trade" style={{ flex: 1 }}><Btn small label={tr('营火兑换', 'Campfire trade')} tone="yellow" onPress={() => onPick({ kind: 'fire' })} /></Mark>
+              <Btn small label={tr('去朋友的小岛', "Friends' islands")} tone="white" style={{ flex: 1 }} onPress={() => router.push('/friends')} />
+            </View>
+          </View>
+        )}
+      </View>
+    </View>
   );
 }
 
-const TRADES = [
-  { k: 'wood' as const, cost: 10, zh: '木材', en: 'wood' },
-  { k: 'stone' as const, cost: 15, zh: '石头', en: 'stone' },
-];
-
 const s = StyleSheet.create({
+  tools: { position: 'absolute', right: 14, gap: 8 },
+  tool: { width: 42, height: 42, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: C.cardLine },
+  toolText: { fontSize: 20, fontWeight: '800', color: C.ink },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14 },
+  card: { backgroundColor: 'rgba(255,255,255,0.96)', borderRadius: 20, padding: 14, borderWidth: 1.5, borderColor: C.cardLine },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  x: { fontSize: 13, fontWeight: '800', color: C.leaf },
   trade: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
-  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  island: {
-    minHeight: 250, borderRadius: 24, backgroundColor: '#BFE8C9', borderWidth: 3, borderColor: C.white,
-    alignItems: 'center', justifyContent: 'center', gap: 10, padding: 16,
-  },
 });
