@@ -5,7 +5,7 @@ import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { COMPANIONS } from '../lore';
 import { useApp, useTr } from '../store';
 import { C, F } from '../theme';
-import { Btn, Card, Page, Pill, Sky, Tag } from '../ui';
+import { Btn, Card, Page, Pill, Sky, Tag, TopBar } from '../ui';
 import { Hint, SparkFlow, Mark, useTourScroll } from '../tour';
 
 // Placeholder: the 3D island comes from the Unity module (Unity as a Library) in a later step.
@@ -26,11 +26,8 @@ export default function HomeScreen() {
   return (
     <Sky>
       <Page tabs={false}>
+        <TopBar back={tr('返回', 'Back')} title={tr('家园', 'Home')} right={<Pill label={`✦ ${sparks} Spark`} />} />
         <ScrollView {...scroll} contentContainerStyle={{ paddingHorizontal: 18, gap: 14, paddingBottom: 30 }}>
-          <View style={s.head}>
-            <Text style={F.h1}>{tr('家园', 'Home')}</Text>
-            <Pill label={`✦ ${sparks} Spark`} />
-          </View>
           <Hint id="home" zh="家园是这样运转的：你运动，就得到 Spark；在营火用 Spark 换木材、石头这些材料；材料用来盖房子、装扮小岛。找回的伙伴需要一座房子才能搬来。" en="How the island works: moving earns Spark; at the campfire you trade Spark for wood and stone; materials build houses and decorations. A found companion needs a house to move in."><SparkFlow hi={1} /></Hint>
           <View style={s.island}>
             <Image source={COMPANIONS.lumi.art} style={{ width: 120, height: 170 }} resizeMode="contain" />
@@ -60,7 +57,6 @@ export default function HomeScreen() {
             <Btn label={tr('装饰', 'Decorate')} tone="green" small style={{ flex: 1 }} />
             <Btn label={tr('相册', 'Album')} tone="purple" small style={{ flex: 1 }} />
           </View>
-          <Btn label={tr('‹ 返回', '‹ Back')} tone="white" onPress={() => router.back()} />
         </ScrollView>
       </Page>
     </Sky>

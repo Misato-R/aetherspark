@@ -94,7 +94,7 @@ export default function CompanionScreen() {
           </View>
 
           <View style={s.roster} {...T.roster}>
-            {ORDER.map((id) => {
+            {ORDER.filter((id) => companions.includes(id)).map((id) => {
               const met = companions.includes(id);
               const on = id === active;
               return (

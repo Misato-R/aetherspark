@@ -5,7 +5,7 @@ import { TRACES } from '../../mind/quests';
 import { Stage } from '../../Stage';
 import { useApp, useTr, type Guardian } from '../../store';
 import { C, F } from '../../theme';
-import { Btn, Card, Page, Sky, Tag } from '../../ui';
+import { Btn, Card, Page, Sky, Tag, TopBar } from '../../ui';
 
 /** Companion book entry: origin story, and a silhouette until you meet them. */
 export default function CompanionBook() {
@@ -21,6 +21,7 @@ export default function CompanionBook() {
   return (
     <Sky night={!met}>
       <Page tabs={false}>
+        <TopBar dark={!met} back={tr('返回', 'Back')} title={met ? c.name[L] : tr('还没相遇的伙伴', 'A companion not met yet')} />
         <ScrollView contentContainerStyle={{ paddingHorizontal: 18, gap: 14, paddingBottom: 20 }}>
           {met ? (
             <Stage art={c.art} tap={c.tap} size={260} />
@@ -61,7 +62,6 @@ export default function CompanionBook() {
             </Card>
           )}
           {met && <Btn label={tr(`看和${c.name[0]}的成长`, `Growth with ${c.name[1]}`)} tone="yellow" onPress={() => router.push({ pathname: '/growth', params: { id: c.id } })} />}
-          <Btn label={tr('‹ 返回', '‹ Back')} tone="white" onPress={() => router.back()} />
         </ScrollView>
       </Page>
     </Sky>

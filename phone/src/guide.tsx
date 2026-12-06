@@ -33,7 +33,7 @@ export const GUIDES: Record<PageKey, Guide> = {
       const n = COMPANIONS[s.active].name;
       return [
         st('stage', `我是${n[0]}。**戳戳我、长按摸摸头**都会有反应；你动起来，我也会跟着成长。`, `I am ${n[1]}. **Tap me or press and hold to stroke my head**; as you move, I grow.`),
-        st('roster', '这一排是伙伴们，**点一下就换一个来陪你**。还没回来的，点开能看到找它的线索。', 'These are the companions; **tap one to switch**. For those still lost, a tap shows the hint for finding them.'),
+        st('roster', '这一排是已经回到你身边的伙伴，**点一下就换一个来陪你**。还有谁走散了，以后在路上慢慢遇见。', 'These are the companions already back with you; **tap one to switch**. Who else is out there, you will find along the way.'),
         st('card', '这里是我想对你说的话和**今天的小目标**。目标很小，**做到一点就算**。', 'This is what I want to tell you, and **today’s small goal**. Small on purpose: **a little counts**.'),
         st('tab-start', '想动的时候**按中间这个**。我只给你**两三个**现在合适的选择，也可以直接自由计时。', 'When you feel like moving, **press the middle button**. I offer just **two or three options** that fit right now.'),
         ...(s.features.explore ? [st('explore', '今日发现：**顺路**就能遇到走散伙伴的踪迹。不用专门跑，**路过就算**。', 'Today’s find: traces of lost companions **along your usual way**. **No detours needed**.', 'trace')] : []),
