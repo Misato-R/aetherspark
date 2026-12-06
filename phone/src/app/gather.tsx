@@ -8,7 +8,7 @@ import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withDelay, with
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TRACE_ART } from '../bond';
 import { COMPANIONS } from '../lore';
-import { gather, GATHER_LINE } from '../mind/adventure';
+import { curioOf, gather, GATHER_LINE } from '../mind/adventure';
 import { useApp, useTr } from '../store';
 import { C, F } from '../theme';
 
@@ -18,7 +18,7 @@ import { C, F } from '../theme';
  * runs to that spot in the picture, works on it, and brings back what it found. The app does not recognise objects:
  * the user shows the companion where the thing is.
  */
-const WHAT = { tree: { icon: '🪵', n: 2 }, stone: { icon: '🪨', n: 2 }, spark: { icon: '✨', n: 1 } } as const;
+const WHAT = { tree: { icon: '🪵', n: 2 }, stone: { icon: '🪨', n: 2 }, spark: { icon: '✨', n: 1 }, curio: { icon: '❓', n: 1 } } as const;
 
 export default function GatherScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -30,10 +30,12 @@ export default function GatherScreen() {
   const c = COMPANIONS[active];
   const art = active === 'lumi' && !evolved ? TRACE_ART[guardian] : c.art;
   const stop = adv?.stops.find((x) => x.id === id);
-  const kind = (stop?.kind === 'stone' || stop?.kind === 'spark' ? stop.kind : 'tree') as keyof typeof WHAT;
+  const kind = (stop?.kind === 'stone' || stop?.kind === 'spark' || stop?.kind === 'curio' ? stop.kind : 'tree') as keyof typeof WHAT;
+  const lootIcon = kind === 'curio' ? curioOf(stop?.item).icon : WHAT[kind].icon;
   const [step, setStep] = useState<'aim' | 'work' | 'done'>('aim');
   const [line, setLine] = useState(() => kind === 'tree' ? tr('把镜头对准那棵树，在画面里点一下它，我过去。', 'Point the lens at the tree and tap it in the picture. I will go over.')
     : kind === 'stone' ? tr('把镜头对准那些石头，点一下，我去搬。', 'Point the lens at the stones and tap them. I will carry some.')
+    : kind === 'curio' ? tr('把镜头对准路边的草丛，点一下你觉得奇怪的地方，我去翻翻。', 'Point the lens at the grass by the path and tap whatever looks odd. I will dig around.')
     : tr('把镜头对准发光的地方，点一下，我去接住它。', 'Point the lens at the glow and tap it. I will catch it.'));
   useEffect(() => { if (perm && !perm.granted && perm.canAskAgain) ask(); }, [perm, ask]);
 
@@ -69,7 +71,7 @@ export default function GatherScreen() {
       <Pressable style={StyleSheet.absoluteFill} onPress={(e) => tap(e.nativeEvent.locationX, e.nativeEvent.locationY)} />
       {mark ? <>
         <Animated.View pointerEvents="none" style={[s.ring, { left: mark.x - 40, top: mark.y - 40 }, ringSt]} />
-        <Animated.View pointerEvents="none" style={[s.loot, { left: mark.x - 40, top: mark.y - 30 }, lootSt]}><Text style={{ fontSize: 38 }}>{WHAT[kind].icon}{WHAT[kind].n > 1 ? WHAT[kind].icon : ''}</Text></Animated.View>
+        <Animated.View pointerEvents="none" style={[s.loot, { left: mark.x - 40, top: mark.y - 30 }, lootSt]}><Text style={{ fontSize: 38 }}>{lootIcon}{WHAT[kind].n > 1 ? lootIcon : ''}</Text></Animated.View>
       </> : null}
       <Animated.View pointerEvents="none" style={[s.comp, comp]}><Image source={art} style={{ width: 140, height: 160 }} resizeMode="contain" /></Animated.View>
 

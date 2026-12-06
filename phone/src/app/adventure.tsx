@@ -6,15 +6,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TRACE_ART } from '../bond';
 import { CampusMap, type Pin } from '../CampusMap';
 import { COMPANIONS, STORY } from '../lore';
-import { another, DESTS, destOf, gather, GATHER_LINE, giveUp, reset, sealDone, skipStop, solve, START, start, today, walkTo, type Adventure, type Stop, type StopKind } from '../mind/adventure';
+import { another, CURIOS, curioOf, DESTS, destOf, gather, GATHER_LINE, giveUp, reset, sealDone, skipStop, solve, START, start, today, walkTo, type Adventure, type Stop, type StopKind } from '../mind/adventure';
 import { along, type P } from '../mind/campus';
 import { now, useApp, useTr } from '../store';
 import { C, F } from '../theme';
 import { Btn, Card, Page, Pill, Sky, Stat, Tag, TopBar } from '../ui';
 
 type W2 = [string, string];
-const ICON: Record<StopKind, string> = { tree: '🌳', stone: '🪨', spark: '✨', rest: '🪑', goal: '🔒' };
-const KIND: Record<StopKind, W2> = { tree: ['木材', 'Wood'], stone: ['石头', 'Stone'], spark: ['以太', 'Aether'], rest: ['歇脚', 'A rest'], goal: ['终点', 'The end'] };
+const ICON: Record<StopKind, string> = { tree: '🌳', stone: '🪨', spark: '✨', curio: '❓', rest: '🪑', goal: '🔒' };
+const KIND: Record<StopKind, W2> = { tree: ['木材', 'Wood'], stone: ['石头', 'Stone'], spark: ['以太', 'Aether'], curio: ['特殊物品', 'Something odd'], rest: ['歇脚', 'A rest'], goal: ['终点', 'The end'] };
 const PUZZLE: Record<Adventure['puzzle'], W2> = { riddle: ['地点谜题', 'A riddle about the place'], echo: ['光点回声', 'Echo of lights'], seal: ['镜头里的封印', 'A seal through the lens'] };
 const REST: W2[] = [
   ['坐一会儿吧。走路不是比赛，歇够了再走，路又不会跑。', 'Sit a while. A walk is not a race. The road is not going anywhere.'],
@@ -69,7 +69,8 @@ function Echo({ onDone, zh }: { onDone: () => void; zh: boolean }) {
 export default function AdventureScreen() {
   const tr = useTr();
   const ins = useSafeAreaInsets();
-  const { lang, active, evolved, guardian, relics, adv: stored, mats } = useApp();
+  const { lang, active, evolved, guardian, relics, curios, adv: stored, mats } = useApp();
+  const [open, setOpen] = useState<'' | 'stops' | 'why'>('');
   const zh = lang === 'zh', L = zh ? 0 : 1;
   const c = COMPANIONS[active];
   const face = active === 'lumi' && !evolved ? TRACE_ART[guardian] : c.avatar;
@@ -129,7 +130,7 @@ export default function AdventureScreen() {
   const palGather = (st: Stop) => {
     const what = gather(st.id, 'pal');
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    const line = st.kind === 'rest' ? anyOf(REST)[L] : GATHER_LINE[active][st.kind as 'tree' | 'stone' | 'spark'][L];
+    const line = st.kind === 'rest' ? anyOf(REST)[L] : GATHER_LINE[active][st.kind as 'tree' | 'stone' | 'spark' | 'curio'][L];
     setSaid({ id: st.id, text: `${line}${st.kind === 'rest' ? '' : tr(`\n拿到了${what}。`, `\nGot ${what}.`)}` });
   };
   const openLens = (st: Stop) => {
@@ -140,6 +141,9 @@ export default function AdventureScreen() {
   const finish = () => { const r = solve(); setStory(r); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); };
   const night = (() => { const h = new Date(now()).getHours(); return h >= 19 || h < 6; })();
 
+  const by = (...ks: StopKind[]) => a.stops.filter((st) => ks.includes(st.kind));
+  const mat = by('tree', 'stone'), aeth = by('spark'), odd = by('curio'), rest = by('rest');
+
   // ---------------------------------------------------------------- the briefing
   if (a.phase === 'brief') {
     return (
@@ -148,7 +152,7 @@ export default function AdventureScreen() {
           <TopBar back={tr('返回', 'Back')} title={tr('今日冒险', "Today's adventure")} right={<Pill label={tr('想去再去', 'Only if you like')} />} />
           <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 28, gap: 14 }} showsVerticalScrollIndicator={false}>
             <View style={s.mapCard}>
-              <CampusMap style={{ height: 250 }} cx={fit.cx} cy={fit.cy} span={fit.span} route={a.line} pins={pins} labels={labels} />
+              <CampusMap style={{ height: 190 }} cx={fit.cx} cy={fit.cy} span={fit.span} route={a.line} pins={pins} labels={labels} />
               <Text style={s.credit}>© OpenStreetMap</Text>
             </View>
             <Card glow>
@@ -160,37 +164,11 @@ export default function AdventureScreen() {
                 </View>
               </View>
               <Text style={[F.body, { marginTop: 8 }]}>{d.about[L]}</Text>
-              <View style={s.stats}>
+              <View style={[s.stats, { marginTop: 10 }]}>
                 <Stat value={tr(`${Math.round(a.len)} 米`, `${Math.round(a.len)} m`)} label={tr('真实路线', 'Real route')} tone="green" />
                 <Stat value={tr(`${a.minutes} 分`, `${a.minutes} min`)} label={tr('慢慢走', 'At an easy pace')} tone="blue" />
                 <Stat value={`${a.stops.length - 1}`} label={tr('路上的发现', 'Discoveries')} tone="purple" />
               </View>
-            </Card>
-
-            <Card>
-              <Text style={s.h}>{tr('路上会遇到', 'On the way')}</Text>
-              {a.stops.filter((st) => st.kind !== 'goal').map((st) => (
-                <View key={st.id} style={s.item}>
-                  <Dot k={st.kind} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={F.h3}>{KIND[st.kind][L]} · <Text style={F.small}>{tr(`约 ${Math.round(st.at / 10) * 10} 米处`, `about ${Math.round(st.at / 10) * 10} m in`)}</Text></Text>
-                    <Text style={F.small}>{st.hint[L]}</Text>
-                  </View>
-                </View>
-              ))}
-              {a.stops.length === 1 ? <Text style={[F.small, { marginTop: 8 }]}>{tr('这条路很短，路上没有别的发现，直接到终点。', 'A short way with nothing else on it. Straight to the end.')}</Text> : null}
-              <View style={s.item}>
-                <Dot k="goal" />
-                <View style={{ flex: 1 }}>
-                  <Text style={F.h3}>{tr(`终点 · ${PUZZLE[a.puzzle][0]}`, `The end · ${PUZZLE[a.puzzle][1]}`)}</Text>
-                  <Text style={F.small}>{tr(`解开以后：${prizeText[0]}。提示：${d.spot[0]}。`, `Behind it: ${prizeText[1]}. Hint: ${d.spot[1]}.`)}</Text>
-                </View>
-              </View>
-            </Card>
-
-            <Card>
-              <Text style={s.h}>{tr('为什么是这条路', 'Why this way')}</Text>
-              {a.why.map((w, i) => <Text key={i} style={[F.small, { marginTop: 4 }]}>· {w[L]}</Text>)}
             </Card>
 
             <Btn label={tr(`带上${c.name[0]}出发`, `Set off with ${c.name[1]}`)} tone="yellow" onPress={() => { posRef.current = 0; setPos(0); setGoing(true); start(); }} />
@@ -198,8 +176,62 @@ export default function AdventureScreen() {
               <Btn small label={tr('换一个地方', 'Another place')} tone="white" style={{ flex: 1 }} onPress={() => another()} />
               <Btn small label={tr('今天不了', 'Not today')} tone="white" style={{ flex: 1 }} onPress={() => router.back()} />
             </View>
+            <Card style={{ paddingVertical: 12 }}>
+              <Pressable onPress={() => setOpen(open === 'stops' ? '' : 'stops')} style={s.fold}>
+                <Text style={s.h}>{tr('路上可能遇到', 'You may come across')}</Text>
+                <Text style={s.more}>{open === 'stops' ? tr('收起', 'Less') : tr('展开', 'More')}</Text>
+              </Pressable>
+              {open !== 'stops' ? (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                  {mat.length ? <Tag label={`${mat.map((st) => ICON[st.kind]).join('')} ${tr('基础材料', 'Materials')}`} color={C.leafPale} /> : null}
+                  {aeth.length ? <Tag label={`✨ ${tr('以太', 'Aether')}`} color={C.leafPale} /> : null}
+                  {odd.length ? <Tag label={`❓ ${tr('特殊物品', 'Something odd')}`} color={C.tag} /> : null}
+                  <Tag label={`🔒 ${PUZZLE[a.puzzle][L]}`} color={C.leafPale} />
+                </View>
+              ) : (
+                <>
+                  {([[tr('基础材料', 'Materials'), mat], [tr('以太', 'Aether'), aeth], [tr('特殊物品', 'Something odd'), odd], [tr('歇脚', 'A rest'), rest]] as [string, Stop[]][]).filter(([, l]) => l.length).map(([title, l]) => (
+                    <View key={title}>
+                      <Text style={s.group}>{title}</Text>
+                      {l.map((st) => (
+                        <View key={st.id} style={s.item}>
+                          <Dot k={st.kind} />
+                          <View style={{ flex: 1 }}>
+                            <Text style={F.h3}>{KIND[st.kind][L]} · <Text style={F.small}>{tr(`约 ${Math.round(st.at / 10) * 10} 米处`, `about ${Math.round(st.at / 10) * 10} m in`)}</Text></Text>
+                            <Text style={F.small}>{st.hint[L]}</Text>
+                          </View>
+                        </View>
+                      ))}
+                    </View>
+                  ))}
+                  <Text style={s.group}>{tr('终点', 'The end')}</Text>
+                  <View style={s.item}>
+                    <Dot k="goal" />
+                    <View style={{ flex: 1 }}>
+                      <Text style={F.h3}>{PUZZLE[a.puzzle][L]}</Text>
+                      <Text style={F.small}>{tr(`解开以后：${prizeText[0]}。提示：${d.spot[0]}。`, `Behind it: ${prizeText[1]}. Hint: ${d.spot[1]}.`)}</Text>
+                    </View>
+                  </View>
+                </>
+              )}
+            </Card>
+
+            <Card style={{ paddingVertical: 12 }}>
+              <Pressable onPress={() => setOpen(open === 'why' ? '' : 'why')} style={s.fold}>
+                <Text style={s.h}>{tr('为什么是这条路', 'Why this way')}</Text>
+                <Text style={s.more}>{open === 'why' ? tr('收起', 'Less') : tr(`展开 ${a.why.length} 条`, `All ${a.why.length}`)}</Text>
+              </Pressable>
+              {(open === 'why' ? a.why : a.why.slice(0, 1)).map((w, i) => <Text key={i} numberOfLines={open === 'why' ? undefined : 1} style={[F.small, { marginTop: 4 }]}>· {w[L]}</Text>)}
+            </Card>
+
             <Text style={[F.small, { textAlign: 'center' }]}>{tr('镜头只在你站稳以后才打开。走路的时候看路，手表上的伙伴会提醒你。', 'The lens only opens once you are standing still. Watch the road while you walk; the companion on your watch will tell you when.')}</Text>
 
+            <Card>
+              <Text style={s.h}>{tr(`特殊物品 ${curios.length}/${CURIOS.length}`, `Odd finds ${curios.length}/${CURIOS.length}`)}</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                {CURIOS.map((x) => <Tag key={x.id} label={curios.includes(x.id) ? `${x.icon} ${x.name[L]}` : '？？？'} color={curios.includes(x.id) ? C.tag : C.leafPale} />)}
+              </View>
+            </Card>
             <Card>
               <Text style={s.h}>{tr(`纪念品 ${relics.length}/${DESTS.length}`, `Keepsakes ${relics.length}/${DESTS.length}`)}</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
@@ -229,6 +261,7 @@ export default function AdventureScreen() {
           <View style={s.card}>
             <Text style={F.h2}>{a.solved ? tr(`到 ${d.name[0]} 了，谜也解开了`, `You reached ${d.name[1]} and solved it`) : tr('这次先到这里', 'That is it for this time')}</Text>
             <Text style={[F.body, { marginTop: 6 }]}>{tr(`带回去：木材 ${a.got.wood}、石头 ${a.got.stone}、Spark ${a.got.sparks}。`, `Bringing home: ${a.got.wood} wood, ${a.got.stone} stone, ${a.got.sparks} Spark.`)}</Text>
+            {a.got.curio ? <View style={s.prize}><Text style={{ fontSize: 22 }}>{curioOf(a.got.curio).icon}</Text><View style={{ flex: 1 }}><Text style={F.small}>{tr('特殊物品', 'An odd find')}</Text><Text style={F.h3}>{curioOf(a.got.curio).name[L]}</Text><Text style={F.small}>{curioOf(a.got.curio).note[L]}</Text></View></View> : null}
             <Text style={F.small}>{tr(`现在一共有木材 ${mats.wood}、石头 ${mats.stone}，可以回岛上的营火那里建造。`, `You now have ${mats.wood} wood and ${mats.stone} stone to build with at the island campfire.`)}</Text>
             {a.solved && a.prize.kind === 'relic' ? <View style={s.prize}><Text style={{ fontSize: 22 }}>🎁</Text><View style={{ flex: 1 }}><Text style={F.small}>{tr('纪念品', 'Keepsake')}</Text><Text style={F.h3}>{d.relic[L]}</Text></View></View> : null}
             {a.solved && a.prize.kind === 'trace' ? <View style={s.prize}><Text style={{ fontSize: 22 }}>📜</Text><View style={{ flex: 1 }}><Text style={F.small}>{story?.back ? tr('有人回来了', 'Someone is back') : tr(`踪迹 ${a.prize.ch + 1}/3`, `Trace ${a.prize.ch + 1}/3`)}</Text><Text style={F.h3}>{STORY[a.prize.g][a.prize.ch].title[L]}</Text></View></View> : null}
@@ -279,6 +312,7 @@ export default function AdventureScreen() {
                 ? tr(`${c.name[0]}：前面有张长椅。要不要坐一会儿？`, `${c.name[1]}: there is a bench ahead. Shall we sit a while?`)
                 : hereStop.kind === 'tree' ? tr(`${c.name[0]}：看，${hereStop.place[0]}。挑一棵，我去采点木材？`, `${c.name[1]}: look, ${hereStop.place[1].toLowerCase()}. Pick one and I will fetch some wood?`)
                 : hereStop.kind === 'stone' ? tr(`${c.name[0]}：这里有${hereStop.place[0]}。带两块回去盖房子？`, `${c.name[1]}: ${hereStop.place[1].toLowerCase()} here. Take a couple home to build with?`)
+                : hereStop.kind === 'curio' ? tr(`${c.name[0]}：等等，草丛里有个不属于这里的东西。我去看看？`, `${c.name[1]}: wait, something in the grass does not belong here. Shall I look?`)
                 : tr(`${c.name[0]}：${hereStop.place[0]}旁边有东西在发光，是以太！`, `${c.name[1]}: something glows beside ${hereStop.place[1]}. Aether!`)}</Text>
             </View>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
@@ -309,6 +343,9 @@ export default function AdventureScreen() {
 }
 
 const s = StyleSheet.create({
+  fold: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  more: { color: C.leaf, fontWeight: '800', fontSize: 13 },
+  group: { fontSize: 11.5, fontWeight: '800', color: C.inkMute, marginTop: 12 },
   mapCard: { borderRadius: 20, overflow: 'hidden', borderWidth: 1.5, borderColor: C.cardLine },
   credit: { position: 'absolute', right: 8, bottom: 4, fontSize: 9, color: '#9A8562' },
   face: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.white, borderWidth: 2, borderColor: C.cardLine },

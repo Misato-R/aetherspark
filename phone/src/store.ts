@@ -107,6 +107,8 @@ type State = {
   adv?: Adventure;
   advSkip?: string[];
   relics: string[];
+  /** Odd little things found on adventures (ids from mind/adventure CURIOS). */
+  curios: string[];
   tips: Record<string, boolean>;
   /** The help button in the corner (guide.tsx) can be switched off on the guide page. */
   helpOff: boolean;
@@ -175,6 +177,7 @@ const initial = {
   adv: undefined as Adventure | undefined,
   advSkip: [] as string[],
   relics: [] as string[],
+  curios: [] as string[],
   tips: {} as Record<string, boolean>,
   helpOff: false,
   chatH: 0,

@@ -349,8 +349,8 @@ fun SenseScreen(st: St, se: Sense, act: (String) -> Unit) {
 @Composable
 fun AdvScreen(st: St, a: Adv, act: (String) -> Unit) {
     val ctx = LocalContext.current
-    fun icon(k: String?) = when (k) { "tree" -> "🌳"; "stone" -> "🪨"; "spark" -> "✨"; "rest" -> "🪑"; else -> "🔒" }
-    fun word(k: String?) = when (k) { "tree" -> st.t("木材", "Wood"); "stone" -> st.t("石头", "Stone"); "spark" -> st.t("以太", "Aether"); "rest" -> st.t("歇脚", "A rest"); else -> st.t("终点", "The end") }
+    fun icon(k: String?) = when (k) { "tree" -> "🌳"; "stone" -> "🪨"; "spark" -> "✨"; "curio" -> "❓"; "rest" -> "🪑"; else -> "🔒" }
+    fun word(k: String?) = when (k) { "tree" -> st.t("木材", "Wood"); "stone" -> st.t("石头", "Stone"); "spark" -> st.t("以太", "Aether"); "curio" -> st.t("特殊物品", "Something odd"); "rest" -> st.t("歇脚", "A rest"); else -> st.t("终点", "The end") }
     Column(
         Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,

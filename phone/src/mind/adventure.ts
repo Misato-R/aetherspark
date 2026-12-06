@@ -19,15 +19,31 @@ import { onActivity, plan } from './quests';
 
 type W2 = [string, string];
 export type Theme = 'landmark' | 'green' | 'art' | 'water';
-export type StopKind = 'tree' | 'stone' | 'spark' | 'rest' | 'goal';
-export type Stop = { id: string; kind: StopKind; at: number; p: P; place: W2; hint: W2; done?: 'lens' | 'pal' | 'watch' | 'skip' };
+export type StopKind = 'tree' | 'stone' | 'spark' | 'curio' | 'rest' | 'goal';
+export type Stop = { id: string; kind: StopKind; at: number; p: P; place: W2; hint: W2; item?: string; done?: 'lens' | 'pal' | 'watch' | 'skip' };
 export type PuzzleKind = 'seal' | 'echo' | 'riddle';
 export type Prize = { kind: 'trace'; g: Guardian; ch: number } | { kind: 'relic'; id: string };
 export type Adventure = {
   day: string; dest: string; theme: Theme; line: P[]; len: number; minutes: number; stepsM: number; litM: number;
   stops: Stop[]; puzzle: PuzzleKind; prize: Prize; why: W2[];
-  phase: 'brief' | 'walk' | 'done'; pos: number; solved?: boolean; got: { wood: number; stone: number; sparks: number };
+  phase: 'brief' | 'walk' | 'done'; pos: number; solved?: boolean; got: { wood: number; stone: number; sparks: number; curio?: string };
 };
+
+/** Special finds: odd little things that have no business lying on a campus path. Collected, never spent. */
+export type Curio = { id: string; icon: string; name: W2; note: W2 };
+export const CURIOS: Curio[] = [
+  { id: 'kunai', icon: '🗡️', name: ['一把旧苦无', 'An old kunai'], note: ['柄上缠着褪色的布条，像是哪位忍者赶路时掉的。', 'Faded cloth around the grip. Some ninja in a hurry must have dropped it.'] },
+  { id: 'cap', icon: '🧢', name: ['核子可乐瓶盖', 'A Nuka-Cola bottle cap'], note: ['据说在某片废土上，这东西能当钱用。', 'They say that in a certain wasteland this passes for money.'] },
+  { id: 'candy', icon: '🍬', name: ['神奇糖果', 'A rare candy'], note: ['传说吃了能立刻升一级。伙伴盯着它看了很久。', 'Said to raise you one level on the spot. Your companion stared at it for a long time.'] },
+  { id: 'mushroom', icon: '🍄', name: ['红底白点的蘑菇', 'A red mushroom with white spots'], note: ['水管工见了会很高兴。别吃。', 'A plumber would be delighted. Do not eat it.'] },
+  { id: 'ring', icon: '💍', name: ['一枚金环', 'A golden ring'], note: ['转起来会叮的一声。跑得很快的蓝色家伙也许在找它。', 'It chimes when it spins. A very fast blue fellow may be looking for it.'] },
+  { id: 'heart', icon: '❤️', name: ['心之容器的碎片', 'A piece of a heart container'], note: ['集齐四片会有好事发生。', 'Collect four and something good happens.'] },
+  { id: 'ball', icon: '🔴', name: ['红白相间的小球', 'A small red and white ball'], note: ['中间有个按钮。里面是空的，大概。', 'There is a button in the middle. It is empty. Probably.'] },
+  { id: 'star', icon: '🟠', name: ['带星星的橙色珠子', 'An orange orb with stars on it'], note: ['上面有四颗星。集齐七颗可以许愿。', 'Four stars on it. Seven of these grant a wish.'] },
+  { id: 'towel', icon: '🧣', name: ['一条毛巾', 'A towel'], note: ['星际漫游者最有用的东西。不要恐慌。', 'The most useful thing a galactic hitchhiker can carry. Do not panic.'] },
+  { id: 'cube', icon: '🧊', name: ['印着爱心的方块', 'A cube with a heart on it'], note: ['它不会说话，也不会威胁要捅你。蛋糕是个谎言。', 'It does not speak and will never threaten to stab you. The cake is a lie.'] },
+];
+export const curioOf = (id?: string) => CURIOS.find((c) => c.id === id) ?? CURIOS[0];
 
 type Riddle = { q: W2; a: W2[]; ok: number };
 type Dest = { key: string; find: string; name: W2; theme: Theme; about: W2; relic: W2; spot: W2; riddle?: Riddle };
@@ -112,6 +128,13 @@ function makeStops(line: P[], len: number, d: Dest, o: { rest: boolean; noSteps:
     for (const q of MAP.benches) for (const s of samples) { const dd = dist(s.p, q); if (dd < 15 && s.at > len * 0.35 && free(s.at) && (!be || dd < be.d)) be = { at: s.at, p: s.p, d: dd }; }
     if (be) out.push({ id: 'rest', kind: 'rest', at: be.at, p: be.p, place: ['路边的长椅', 'A bench by the path'], hint: ['半路有一张长椅。想歇就歇，伙伴陪你坐一会儿。', 'There is a bench half way. Rest if you like. Your companion will sit with you.'] });
   }
+  // a special find: somewhere past the middle, one the user does not have yet if possible
+  const mid = [...samples].sort((x, y) => Math.abs(x.at - len * 0.62) - Math.abs(y.at - len * 0.62)).find((s) => free(s.at));
+  if (mid) {
+    const have = useApp.getState().curios ?? [], pool = CURIOS.filter((c) => !have.includes(c.id));
+    const from = pool.length ? pool : CURIOS, item = from[Math.floor(Math.random() * from.length)];
+    out.push({ id: 'curio', kind: 'curio', at: mid.at, p: mid.p, item: item.id, place: ['路边的草丛', 'The grass by the path'], hint: ['伙伴觉得这附近有不属于这里的东西。是什么，走到了才知道。', 'Your companion feels something here that does not belong. You only find out what when you get there.'] });
+  }
   out.sort((a, b) => a.at - b.at);
   out.push({ id: 'goal', kind: 'goal', at: len, p: line[line.length - 1], place: d.name, hint: [`${d.spot[0]}。`, `${d.spot[1]}.`] });
   return out;
@@ -189,11 +212,11 @@ export function here(a: Adventure | undefined = useApp.getState().adv): Stop | u
   return a.stops.find((st) => !st.done && a.pos >= st.at - 4);
 }
 
-export const GATHER_LINE: Record<CompanionId, Record<'tree' | 'stone' | 'spark', W2>> = {
-  lumi: { tree: ['我用火星烫下一小段枯枝，不伤树。', 'I singe off a dry twig with a spark. The tree is fine.'], stone: ['这块暖暖的，带上它！', 'This one is warm. Take it!'], spark: ['是以太！和我一样亮。', 'Aether! As bright as I am.'] },
-  kiri: { tree: ['看我的。唰唰两下，只取掉下来的枯枝。', 'Watch me. Two quick cuts, fallen branches only.'], stone: ['这种小事，我一只手就够了。', 'A small thing. One paw is enough.'], spark: ['哼，这点光还想躲过我？', 'Hmph. As if that little light could hide from me.'] },
-  van: { tree: ['我来搬。重的东西交给我。', 'I will carry it. Leave the heavy things to me.'], stone: ['结实的石头。适合打地基。', 'Solid stone. Good for a foundation.'], spark: ['像一盏很小的灯。我把它收好。', 'Like a very small lamp. I will keep it safe.'] },
-  dina: { tree: ['嘿！哈！……掉下来两根，够了吧？', 'Hey! Ha! …Two fell down. Is that enough?'], stone: ['好沉……我、我举得动！', 'So heavy… I, I can lift it!'], spark: ['亮晶晶的！我差点以为是梦。', 'So sparkly! I almost thought I was dreaming.'] },
+export const GATHER_LINE: Record<CompanionId, Record<'tree' | 'stone' | 'spark' | 'curio', W2>> = {
+  lumi: { tree: ['我用火星烫下一小段枯枝，不伤树。', 'I singe off a dry twig with a spark. The tree is fine.'], stone: ['这块暖暖的，带上它！', 'This one is warm. Take it!'], spark: ['是以太！和我一样亮。', 'Aether! As bright as I am.'], curio: ['咦，这是什么？亮亮的，不像这里的东西。', 'Oh, what is this? Shiny. It does not belong here.'] },
+  kiri: { tree: ['看我的。唰唰两下，只取掉下来的枯枝。', 'Watch me. Two quick cuts, fallen branches only.'], stone: ['这种小事，我一只手就够了。', 'A small thing. One paw is enough.'], spark: ['哼，这点光还想躲过我？', 'Hmph. As if that little light could hide from me.'], curio: ['哼，掉在这种地方……本小姐替你收着。', 'Hmph. Dropped in a place like this… I will keep it for you.'] },
+  van: { tree: ['我来搬。重的东西交给我。', 'I will carry it. Leave the heavy things to me.'], stone: ['结实的石头。适合打地基。', 'Solid stone. Good for a foundation.'], spark: ['像一盏很小的灯。我把它收好。', 'Like a very small lamp. I will keep it safe.'], curio: ['未登记物品。已收好，回去放进陈列架。', 'Unregistered item. Stored. It goes on the shelf at home.'] },
+  dina: { tree: ['嘿！哈！……掉下来两根，够了吧？', 'Hey! Ha! …Two fell down. Is that enough?'], stone: ['好沉……我、我举得动！', 'So heavy… I, I can lift it!'], spark: ['亮晶晶的！我差点以为是梦。', 'So sparkly! I almost thought I was dreaming.'], curio: ['哇！我在梦里见过这个！……大概。', 'Wow! I saw this in a dream! …I think.'] },
 };
 /** Gathers at a discovery. Returns what was gained, in words. */
 export function gather(id: string, via: 'lens' | 'pal' | 'watch'): string {
@@ -205,6 +228,7 @@ export function gather(id: string, via: 'lens' | 'pal' | 'watch'): string {
   if (st.kind === 'tree') { got.wood += 2; s.set({ mats: { ...s.mats, wood: s.mats.wood + 2 } }); what = zh ? '2 捆木材' : '2 bundles of wood'; }
   else if (st.kind === 'stone') { got.stone += 2; s.set({ mats: { ...s.mats, stone: s.mats.stone + 2 } }); what = zh ? '2 块石头' : '2 stones'; }
   else if (st.kind === 'spark') { got.sparks += 5; s.set({ sparks: s.sparks + 5 }); what = zh ? '一团以太（+5 Spark）' : 'a wisp of aether (+5 Spark)'; }
+  else if (st.kind === 'curio') { const c = curioOf(st.item); got.curio = c.id; if (!s.curios.includes(c.id)) s.set({ curios: [...s.curios, c.id] }); what = `${c.icon} ${c.name[zh ? 0 : 1]}`; }
   else { what = zh ? '歇了一会儿' : 'a short rest'; }
   addBond(s.active, 1, zh, via === 'watch' ? 'watch' : 'phone');
   set({ ...useApp.getState().adv!, got, stops: a.stops.map((x) => (x.id === id ? { ...x, done: via } : x)) });
