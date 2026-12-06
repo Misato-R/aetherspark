@@ -74,6 +74,7 @@ export function KiriRig({ size, face, drive, hidden }: { size: number; face: Fac
   const fy = useSharedValue(0); const fyV = useSharedValue(0);
   const flick = useSharedValue(1);
   const shiftX = useSharedValue(0); const shiftY = useSharedValue(0);
+  const clock = useSharedValue(0); // her own clock: the frame timer starts over whenever the screen comes back
   const { lookX, lookY, vx, kick, held } = drive;
 
   useEffect(() => { fi.set(FACES.indexOf(face)); }, [face, fi]);
@@ -81,7 +82,8 @@ export function KiriRig({ size, face, drive, hidden }: { size: number; face: Fac
   useFrameCallback((f) => {
     'worklet';
     const dt = Math.min(0.05, (f.timeSincePreviousFrame ?? 16) / 1000);
-    const t = f.timeSinceFirstFrame / 1000;
+    const t = clock.get() + dt;
+    clock.set(t);
     // blinking, sometimes twice
     if (t > blinkAt.get()) {
       blinkEnd.set(t + 0.12);
@@ -209,7 +211,7 @@ function Dust({ i, t, k }: { i: number; t: SharedValue<number>; k: number }) {
 export function KiriAction({ name, size }: { name: Special; size: number }) {
   const k = size / CH;
   const t = useSharedValue(0);
-  useFrameCallback((f) => { 'worklet'; t.set(f.timeSinceFirstFrame); });
+  useFrameCallback((f) => { 'worklet'; t.set(t.get() + Math.min(50, f.timeSincePreviousFrame ?? 16)); });
 
   const body = useAnimatedStyle(() => {
     const ms = t.get();

@@ -23,7 +23,7 @@ const MANY = 5; // this many taps within a few seconds is too many
 const SPECIALS: Special[] = ['meditate', 'throw', 'run'];
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
-function Heart({ x, delay }: { x: number; delay: number }) {
+export function Heart({ x, delay }: { x: number; delay: number }) {
   const p = useSharedValue(0);
   useEffect(() => { p.set(withDelay(delay, withTiming(1, { duration: 1100, easing: Easing.out(Easing.quad) }))); }, [p, delay]);
   const st = useAnimatedStyle(() => ({ opacity: p.get() === 0 ? 0 : 1 - p.get() * p.get(), transform: [{ translateY: -70 * p.get() }, { scale: 0.6 + 0.6 * p.get() }] }));

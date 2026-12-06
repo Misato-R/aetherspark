@@ -27,3 +27,11 @@ export function moodOf(user: string, reply: string): Mood {
 
 /** How long a mood is held before the companion settles again (ms). */
 export const HOLD: Partial<Record<Mood, number>> = { point: 3000, care: 4000, happy: 2500, cheer: 2500, shy: 2500 };
+
+/** Things said in chat that Kiri answers with one of her own moves (KiriRig.tsx). */
+export function trickOf(user: string, reply: string): 'meditate' | 'throw' | 'run' | undefined {
+  if (has(user + ' ' + reply, /冥想|打坐|静心|深呼吸|meditat|breathe (in|out|slowly)|deep breath/i)) return 'meditate';
+  if (has(user, /苦无|飞镖|手里剑|忍术|kunai|shuriken|ninja (trick|skill)/i)) return 'throw';
+  if (has(user, /忍者跑|跑一个|跑给我看|跑两步|ninja run|show me (your|a|how you) run/i)) return 'run';
+  return undefined;
+}

@@ -4,7 +4,8 @@ import { FlatList, Keyboard, KeyboardAvoidingView, PanResponder, Pressable, Styl
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { chatted, TRACE_ART } from '../bond';
 import { learnFrom } from '../mind/extract';
-import { BRIGHT, EMOTE, HOLD, moodOf, type Mood } from '../mind/mood';
+import { BRIGHT, EMOTE, HOLD, moodOf, trickOf, type Mood } from '../mind/mood';
+import { KiriAction, SPECIAL_MS, type Special } from '../KiriRig';
 import { aiOnline, askCompanion, careLine, scripted, type Turn } from '../ai';
 import { COMPANIONS } from '../lore';
 import { DESK, DeskStage, deskLine } from '../DeskStage';
@@ -42,12 +43,21 @@ export default function ChatScreen() {
   const [typing, setTyping] = useState(false);
   const list = useRef<FlatList<Turn>>(null);
   const calm = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Kiri's own moves (meditating, the kunai, the ninja run): asked for in words or with a double tap. She climbs onto the table for them.
+  const [trick, setTrick] = useState<{ k: Special; n: number } | null>(null);
+  const trickEnd = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const turn = useRef(0);
+  const perform = (k: Special, ms = SPECIAL_MS[k]) => {
+    clearTimeout(trickEnd.current);
+    setTrick((x) => ({ k, n: (x?.n ?? 0) + 1 }));
+    trickEnd.current = setTimeout(() => setTrick(null), ms);
+  };
 
   useEffect(() => { aiOnline().then(setOnline); }, []);
   useEffect(() => {
     const a = Keyboard.addListener('keyboardDidShow', () => setTyping(true));
     const b = Keyboard.addListener('keyboardDidHide', () => setTyping(false));
-    return () => { a.remove(); b.remove(); clearTimeout(calm.current); };
+    return () => { a.remove(); b.remove(); clearTimeout(calm.current); clearTimeout(trickEnd.current); };
   }, []);
 
   /** Act a mood out, then settle (thinking lasts until the answer comes). */
@@ -75,7 +85,8 @@ export default function ChatScreen() {
     const reply = (online ? await askCompanion(active, next.slice(1), zh) : null) ?? scripted(active, msg, zh);
     setTurns([...next, { role: 'assistant', content: reply }]);
     setBusy(false);
-    act(moodOf(msg, reply));
+    const tk = active === 'kiri' ? trickOf(msg, reply) : undefined;
+    if (tk) { act('nod'); perform(tk, tk === 'meditate' ? 9000 : undefined); } else act(moodOf(msg, reply));
     // Lasting facts from what they said become memories (forgettable on the memory page).
     const learned = await learnFrom(msg);
     if (learned.length) setMemo(learned.map((f) => (zh ? f.zh : f.en)).join(zh ? '、' : ', '));
@@ -103,6 +114,7 @@ export default function ChatScreen() {
   // Companions with desk poses lean on the table themselves (drawn in front of it, after the table).
   const unit = Math.min(H / deskLine(1), (win.width - 6) / 480);
   const size = Math.min(H / (1 - sink), win.width * 0.86);
+  const trickSize = Math.min(H * 1.05, win.width * 0.8);
   const paw = trace || desk ? undefined : PAW[active];
   // Paws leave the table while the companion jumps or waves.
   const up = BRIGHT.includes(mood.k);
@@ -174,7 +186,13 @@ export default function ChatScreen() {
             </Raised>
           </View>
           </View>
-          {desk ? <DeskStage art={desk} unit={unit} top={H - deskLine(unit)} mood={mood} typing={typing || text.length > 0}>{bubble}</DeskStage> : null}
+          {desk ? <DeskStage art={desk} unit={unit} top={H - deskLine(unit)} mood={mood} typing={typing || text.length > 0} hidden={!!trick}
+            onTrick={active === 'kiri' ? () => { perform((['meditate', 'throw', 'run'] as Special[])[turn.current % 3]); turn.current += 1; } : undefined}>{bubble}</DeskStage> : null}
+          {trick && desk ? (
+            <View pointerEvents="none" style={{ position: 'absolute', left: (win.width - trickSize) / 2, top: H + 8 - trickSize * 0.905, width: trickSize, height: trickSize }}>
+              <KiriAction key={trick.n} name={trick.k} size={trickSize} />
+            </View>
+          ) : null}
         </KeyboardAvoidingView>
       </Page>
     </Sky>
