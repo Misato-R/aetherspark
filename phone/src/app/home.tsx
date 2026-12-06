@@ -41,6 +41,7 @@ const REPAIR_LINE: Record<HomeId, W2> = {
   van: ['屋顶不漏了。今晚的岗，我站得更安心。', 'The roof no longer leaks. I will stand tonight’s watch with an easier mind.'],
   dina: ['哇，新家亮晶晶的！我要在这里睡个好觉……啊不对，是练拳！', 'Wow, the new home sparkles! I shall have a good sleep here… no wait, boxing practice!'],
 };
+const anyOf = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 const TRADES = [
   { k: 'wood' as const, cost: 10, zh: '木材', en: 'wood' },
   { k: 'stone' as const, cost: 15, zh: '石头', en: 'stone' },
@@ -72,7 +73,7 @@ export default function HomeScreen() {
   const onPick = (p: HomePick) => {
     if (busy) return;
     if (room) {
-      if (p?.kind === 'host') { const lines = night ? HI[p.id].night : HI[p.id].day; island.current?.say(p.id, lines[Math.floor(Math.random() * lines.length)][L]); setPick(null); }
+      if (p?.kind === 'host') { const lines = night ? HI[p.id].night : HI[p.id].day; island.current?.say(p.id, anyOf(lines)[L]); setPick(null); }
       else if (p?.kind === 'prop') { const it = ROOM_PROPS[p.id].find((x) => x.id === p.prop); if (it) island.current?.say(p.id, it.line[L]); setPick(p); }
       return;
     }
@@ -86,7 +87,7 @@ export default function HomeScreen() {
     setPick(p);
     if (!p) return;
     island.current?.focus(p);
-    if (p.kind === 'pal') { const lines = night ? HI[p.id].night : HI[p.id].day; island.current?.say(p.id, lines[Math.floor(Math.random() * lines.length)][L]); }
+    if (p.kind === 'pal') { const lines = night ? HI[p.id].night : HI[p.id].day; island.current?.say(p.id, anyOf(lines)[L]); }
     if (p.kind === 'lumi') island.current?.say('lumi', night ? tr('火我看着呢。你也早点休息。', 'I am minding the fire. You rest early too.') : tr('营火一直烧着。攒了 Spark 就来换材料吧。', 'The fire is always lit. Bring your Spark and trade for materials.'));
   };
   const trade = (t: (typeof TRADES)[number]) => {
