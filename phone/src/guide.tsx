@@ -1,7 +1,8 @@
 import { router, usePathname } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Image, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import * as Haptics from 'expo-haptics';
+import { Image, KeyboardAvoidingView, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { askGuide, careLine } from './ai';
 import { COMPANIONS } from './lore';
@@ -255,6 +256,7 @@ export function manual(L: 0 | 1): string {
 const TABS = ['/', '/plan', '/start', '/data', '/me'];
 
 /** Mounted once at the root: the companion's face with a "?" in the corner of every page that has a guide. */
+const DOT = 56;
 export function HelpDot() {
   const tr = useTr();
   const ins = useSafeAreaInsets();
@@ -275,13 +277,59 @@ export function HelpDot() {
     const id = setTimeout(() => setQuiet(page), 9000);
     return () => clearTimeout(id);
   }, [fresh, page, bob]);
-  const lift = useAnimatedStyle(() => ({ transform: [{ translateY: bob.get() }] }));
+  // Hold the button, then drag it anywhere; it settles on the nearer side edge and stays there (store: helpPos).
+  const { width: W, height: H } = useWindowDimensions();
+  const pos = useApp((s) => s.helpPos);
+  const tx = useSharedValue(pos?.x ?? 0), ty = useSharedValue(pos?.y ?? 0), grab = useSharedValue(0);
+  const top = page === 'chat'; // the bottom-right corner of the chat is the Send button
+  const base = (TABS.includes(path) ? 92 : 18) + Math.max(ins.bottom, 8);
+  const lim = useRef({ W, H, base, top: ins.top });
+  useEffect(() => { lim.current = { W, H, base, top: ins.top }; });
+  const drag = useRef({ armed: false, moved: false, timer: undefined as ReturnType<typeof setTimeout> | undefined, x0: 0, y0: 0 });
+  // eslint-disable-next-line react-hooks/refs
+  const [pan] = useState(() => {
+    const d = drag.current;
+    const end = () => {
+      clearTimeout(d.timer);
+      if (d.moved) {
+        const { W: w } = lim.current;
+        const x = tx.get() < -(w - 28 - DOT) / 2 ? -(w - 28 - DOT) : 0;
+        tx.set(withSpring(x, { damping: 18 }));
+        useApp.getState().set({ helpPos: { x, y: ty.get() } });
+      }
+      grab.set(withTiming(0, { duration: 150 }));
+      setTimeout(() => { d.armed = false; d.moved = false; }, 0);
+    };
+    return PanResponder.create({
+      onStartShouldSetPanResponderCapture: () => {
+        d.armed = false; d.moved = false;
+        clearTimeout(d.timer);
+        d.timer = setTimeout(() => { d.armed = true; grab.set(withTiming(1, { duration: 120 })); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {}); }, 350);
+        return false;
+      },
+      onMoveShouldSetPanResponderCapture: (_, g) => {
+        if (!d.armed && Math.abs(g.dx) + Math.abs(g.dy) > 10) clearTimeout(d.timer);
+        return d.armed;
+      },
+      onPanResponderGrant: () => { d.x0 = tx.get(); d.y0 = ty.get(); },
+      onPanResponderMove: (_, g) => {
+        const { W: w, H: h, base: b, top: tp } = lim.current;
+        d.moved = true;
+        tx.set(Math.min(0, Math.max(-(w - 28 - DOT), d.x0 + g.dx)));
+        ty.set(Math.min(0, Math.max(-(h - b - DOT - tp - 70), d.y0 + g.dy)));
+      },
+      onPanResponderRelease: end,
+      onPanResponderTerminate: end,
+      onPanResponderTerminationRequest: () => false,
+    });
+  });
+  const lift = useAnimatedStyle(() => ({ transform: [{ translateX: top ? 0 : tx.get() }, { translateY: bob.get() + (top ? 0 : ty.get()) }, { scale: 1 + grab.get() * 0.14 }] }));
 
   if (!awakened || off || !page) return null;
-  const top = page === 'chat'; // the bottom-right corner of the chat is the Send button
-  const place = top ? { top: ins.top + 6, right: 74 } : { bottom: (TABS.includes(path) ? 92 : 18) + Math.max(ins.bottom, 8), right: 14 };
+  const place = top ? { top: ins.top + 6, right: 74 } : { bottom: base, right: 14 };
+  const onRight = !pos || pos.x > -40;
   // The first-run tour on the companion page plays by itself; every other page only invites.
-  const invite = fresh && !top && !tour.active && quiet !== page && page !== 'home';
+  const invite = fresh && !top && onRight && !tour.active && quiet !== page && page !== 'home';
   return (
     <>
       <Animated.View style={[s.dotWrap, place, lift]} pointerEvents={tour.active ? 'none' : 'box-none'}>
@@ -292,8 +340,8 @@ export function HelpDot() {
             </Pressable>
           </Animated.View>
         ) : null}
-        <View {...t}>
-          <Raised bg={C.white} edge={TONE.yellow.deep} radius={top ? 18 : 26} depth={4} shine={false} onPress={() => setOpen(true)} face={top ? s.dotTop : s.dot}>
+        <View {...t} {...(top ? {} : pan.panHandlers)} onTouchEnd={() => { clearTimeout(drag.current.timer); if (drag.current.armed && !drag.current.moved) { grab.set(withTiming(0, { duration: 150 })); setTimeout(() => { drag.current.armed = false; }, 0); } }}>
+          <Raised bg={C.white} edge={TONE.yellow.deep} radius={top ? 18 : 26} depth={4} shine={false} onPress={() => { if (!drag.current.armed) setOpen(true); }} face={top ? s.dotTop : s.dot}>
             <Image source={COMPANIONS[active].avatar} style={top ? s.dotAvaTop : s.dotAva} />
           </Raised>
           <View pointerEvents="none" style={[s.q, fresh && { backgroundColor: C.tag }]}><Text style={[s.qText, fresh && { color: C.ink }]}>?</Text></View>

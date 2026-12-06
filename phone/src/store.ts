@@ -102,6 +102,8 @@ type State = {
   tips: Record<string, boolean>;
   /** The help button in the corner (guide.tsx) can be switched off on the guide page. */
   helpOff: boolean;
+  /** Where the user dragged the help button to (offset from its corner; x is 0 or the left edge). */
+  helpPos?: { x: number; y: number };
   /** Height of the companion's area above the chat panel (0 = default); the user drags the panel edge to change it. */
   chatH: number;
   /** The week plan (mind/plan.ts), activities the user added, and the cached weather for their city. */
