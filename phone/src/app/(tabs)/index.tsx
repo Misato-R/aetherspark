@@ -7,6 +7,8 @@ import { AWAKE_MAX, demoNextDay, level, levelProgress, poke, say, TRACE_ART } fr
 import { COMPANIONS, ORDER, STORY } from '../../lore';
 import { growth, STAGES } from '../../mind/growth';
 import { plan } from '../../mind/quests';
+import { setBusy } from '../../mind/act';
+import { destOf } from '../../mind/adventure';
 import { Stage, type Show, type StageRef } from '../../Stage';
 import { acts as allActs, getWeek, loadWeather, todayIdx, wxWord } from '../../mind/plan';
 import { WeatherDetail, WxIcon, wxSign } from '../../Weather';
@@ -22,7 +24,9 @@ import { GUIDES } from '../../guide';
 export default function CompanionScreen() {
   const tr = useTr();
   const scroll = useTourScroll();
-  const { active, companions, lang, account, features, sessions, guardian, evolved, awake, awakeDay, bond, line, pendingStory, traceDay, sense, events, memories, know, clockShift, week, wx, acts: myActs } = useApp();
+  const { active, companions, lang, account, features, sessions, guardian, evolved, awake, awakeDay, bond, line, pendingStory, traceDay, sense, events, memories, know, clockShift, week, wx, acts: myActs, busyUntil, adv } = useApp();
+  const busyOn = busyUntil > now();
+  const hm = (t: number) => { const d = new Date(t); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
   const done = todayMinutes(sessions);
   // Today's small goal follows the week plan (plan page) when something is planned for today.
   const planned = getWeek(week).days[todayIdx()];
@@ -184,6 +188,11 @@ export default function CompanionScreen() {
               <Btn label={tr('和它聊天', 'Chat')} tone="blue" icon={<IconChat size={18} color={C.white} />} style={{ flex: 1 }} small onPress={() => router.push('/chat')} />
               <Btn label={tr('记一笔', 'Log')} tone="green" icon={<IconPen size={18} color={C.leafDeep} />} style={{ flex: 1 }} small onPress={() => setLogOpen(true)} />
             </View>
+            <Pressable onPress={() => { Haptics.selectionAsync().catch(() => {}); setBusy(busyOn ? 0 : 2); }} style={[s.busy, busyOn && s.busyOn]}>
+              <Text style={{ fontSize: 15 }}>{busyOn ? '🔕' : '🔔'}</Text>
+              <Text style={[F.small, { flex: 1, fontWeight: '700', color: busyOn ? C.ink : C.inkSoft }]}>{busyOn ? tr(`忙碌模式开着，到 ${hm(busyUntil)} 前我不来打扰`, `Busy mode on. I stay away until ${hm(busyUntil)}`) : tr('我现在在忙：2 小时内先别提醒我', 'I am busy: no nudges for 2 hours')}</Text>
+              <Text style={[F.small, { color: C.leaf, fontWeight: '800' }]}>{busyOn ? tr('结束', 'End') : tr('打开', 'Turn on')}</Text>
+            </Pressable>
           </Card></View>
 
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -205,6 +214,17 @@ export default function CompanionScreen() {
             <Pressable onPress={() => router.push('/story')} style={s.story}>
               <Text style={{ color: '#FFE3A3', fontWeight: '800', fontSize: 13 }}>{tr('路上捡到了一缕踪迹', 'You picked up a trace on the way')}</Text>
               <Text style={{ color: C.white, fontWeight: '800', fontSize: 16, marginTop: 2 }}>{STORY[pendingStory.g][pendingStory.ch].title[L]}  ›</Text>
+            </Pressable>
+          )}
+          {features.explore && (
+            <Pressable onPress={() => router.push('/adventure')} style={s.adv}>
+              <Text style={{ fontSize: 30 }}>🗺️</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#FFE3A3', fontWeight: '800', fontSize: 13 }}>{adv?.phase === 'walk' ? tr('冒险进行中', 'Adventure in progress') : adv?.phase === 'done' ? tr('今天的冒险走完了', "Today's adventure is done") : tr('今日冒险 · 任务', "Today's adventure · Quest")}</Text>
+                <Text style={{ color: C.white, fontWeight: '800', fontSize: 16, marginTop: 2 }}>{adv ? tr(`${adv.phase === 'walk' ? '继续去' : adv.phase === 'done' ? '看看带回了什么 · ' : '去'} ${destOf(adv.dest).name[0]}`, `${adv.phase === 'walk' ? 'Carry on to' : adv.phase === 'done' ? 'See what came back · ' : 'To'} ${destOf(adv.dest).name[1]}`) : tr(`和${c.name[0]}走一条真实路线`, `Walk a real route with ${c.name[1]}`)}</Text>
+                <Text style={{ color: '#D9DCF5', fontSize: 12, marginTop: 2 }}>{tr('路上采木材、捡石头，终点解一道谜', 'Gather wood and stone on the way, solve a puzzle at the end')}</Text>
+              </View>
+              <Text style={{ color: '#FFE3A3', fontWeight: '800', fontSize: 20 }}>›</Text>
             </Pressable>
           )}
           {features.explore && (
@@ -254,4 +274,7 @@ const s = StyleSheet.create({
   },
   findIcon: { width: 42, height: 42, borderRadius: 12, backgroundColor: C.leafPale, alignItems: 'center', justifyContent: 'center' },
   actions: { flexDirection: 'row', gap: 8, marginTop: 14 },
+  busy: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.04)' },
+  busyOn: { backgroundColor: '#FFE9B8' },
+  adv: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, backgroundColor: '#2B2F5A', borderWidth: 1.5, borderColor: '#FFE3A3', marginBottom: 10 },
 });

@@ -9,7 +9,7 @@ import { C, F, TONE } from '../../theme';
 import { Card, Page, Raised, Sky, Tag } from '../../ui';
 import { Hint, SparkFlow, Mark, useTourScroll } from '../../tour';
 
-type Opt = { key: string; kind: 'walk' | 'stretch' | 'explore' | 'free'; minutes: number; zh: string; en: string; whyZh: string; whyEn: string };
+type Opt = { key: string; kind: 'walk' | 'stretch' | 'explore' | 'adventure' | 'free'; minutes: number; zh: string; en: string; whyZh: string; whyEn: string };
 
 /**
  * 开始运动 (the centre button). Test: one tester loved a direct start, another found the classic workout list old-fashioned and
@@ -41,6 +41,7 @@ function suggestions(hour: number, explore: boolean, p: Profile): Opt[] {
   const mine = list.find((o) => o.key === 'mine');
   const out = mine ? list.filter((o) => o.key === 'mine' || !(o.kind === mine.kind && o.minutes === mine.minutes)).slice(0, 2) : [...list];
   if (explore && !late) {
+    out.push({ key: 'adventure', kind: 'adventure', minutes: 10, zh: '今日冒险：带伙伴走一条真实路线', en: 'Today’s adventure: a real route with your companion', whyZh: '路上采木材和石头，终点有一道谜，带回去建家园', whyEn: 'Wood and stone on the way, a puzzle at the end, all for the island' });
     out.push({ key: 'explore', kind: 'explore', minutes: 8, zh: '顺路看看今日发现', en: 'Check today’s find on your way', whyZh: '有一缕踪迹在你附近', whyEn: 'There is a trace near you' });
   }
   return out;
@@ -56,7 +57,8 @@ export default function StartScreen() {
   const done = todayMinutes(sessions);
 
   const go = (o: Opt) => {
-    if (o.kind === 'explore') router.push('/explore');
+    if (o.kind === 'adventure') router.push('/adventure');
+    else if (o.kind === 'explore') router.push('/explore');
     else router.push({ pathname: '/session', params: { kind: o.kind, minutes: String(o.minutes) } });
   };
 
@@ -84,7 +86,7 @@ export default function StartScreen() {
           {opts.map((o, i) => (
             <Raised key={o.key} onPress={() => go(o)} bg={i === 0 ? C.leafBtn : C.white} edge={i === 0 ? TONE.yellow.deep : TONE.white.deep} radius={20} depth={i === 0 ? 7 : 5} face={s.opt}>
               <View style={[s.optIcon, i === 0 && { backgroundColor: C.white }]}>
-                {o.kind === 'explore' ? <IconQuest color={C.leaf} /> : <IconRun size={24} color={C.leaf} />}
+                {o.kind === 'explore' || o.kind === 'adventure' ? <IconQuest color={C.leaf} /> : <IconRun size={24} color={C.leaf} />}
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={[F.h3, i === 0 && { color: C.white }]}>{tr(o.zh, o.en)}</Text>
