@@ -2,7 +2,8 @@ import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { Image, PanResponder, StyleSheet, Text, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
-import { hex, type Built, type V3 } from './home3d/kit';
+import { hex, MeshKit, type Built, type V3 } from './home3d/kit';
+import { buildRoom, HOST, type Room } from './home3d/room';
 import { buildWorld, height, HOMES, walkable, type HomeId, type World } from './home3d/world';
 import { COMPANIONS } from './lore';
 import { C } from './theme';
@@ -13,8 +14,14 @@ import { C } from './theme';
  * night. Companions stay 2D paper cut-outs: they are ordinary images laid over the view at the projected position
  * of their feet, so they keep the crisp art of the rest of the app. Drag to move, pinch to zoom, tap to pick.
  */
-export type HomePick = { kind: 'pal' | 'house' | 'plot'; id: HomeId } | { kind: 'fire' } | { kind: 'lumi' } | null;
-export type Home3DRef = { turn: (deg: number) => void; overview: () => void; focus: (p: HomePick) => void; say: (who: HomeId | 'lumi', text: string) => void };
+export type HomePick = { kind: 'pal' | 'house' | 'plot' | 'host'; id: HomeId } | { kind: 'prop'; id: HomeId; prop: string } | { kind: 'fire' } | { kind: 'lumi' } | null;
+export type Home3DRef = { turn: (deg: number) => void; overview: () => void; focus: (p: HomePick) => void; say: (who: HomeId | 'lumi', text: string) => void;
+  /** Stir the campfire: the camera goes to it, it flares and smokes, Lumi speaks, then `done` runs. */
+  fire: (line: string, done: () => void) => void;
+  /** Walk in through the door of a home; the companion greets you inside. */
+  enter: (id: HomeId, greet: string) => void;
+  leave: () => void;
+};
 type Props = {
   residents: HomeId[]; night: boolean; paused?: boolean; labels: Partial<Record<HomeId | 'camp', string>>;
   onPick: (p: HomePick) => void; onReady?: () => void; ref?: Ref<Home3DRef>; style?: StyleProp<ViewStyle>;
@@ -77,6 +84,8 @@ const LABELS = ['kiri', 'van', 'dina', 'camp'] as const;
 type Pal = { pos: V3; target: V3; wait: number; hop: number; mode: 'idle' | 'walk' | 'nap'; face: number; jump: number };
 /** x, y of the feet on screen, height in px, opacity, facing, depth. */
 type Spot = [number, number, number, number, number, number];
+type Puff = { p: V3; v: V3; age: number; life: number; size: number; i: number };
+const ROOM_PIVOT: V3 = [0, 0.9, -0.2];
 let cached: World | undefined;
 
 function Cutout({ who, sv, say }: { who: Who; sv: SharedValue<Spot>; say?: string }) {
@@ -109,6 +118,7 @@ export function Home3D({ residents, night, paused, labels, onPick, onReady, ref,
     residents, night, paused, onPick, size, sv, lv,
     pivot: [0, 0, 0.5] as V3, pivotGoal: [0, 0, 0.5] as V3, yaw: 0, yawGoal: 0, zoom: 21, zoomGoal: 21,
     pals: {} as Partial<Record<HomeId, Pal>>, vp: new Float32Array(16) as Mat, eye: [0, 0, 0] as V3, stop: false, world: cached, sayTimer: {} as Partial<Record<Who, ReturnType<typeof setTimeout>>>,
+    room: null as HomeId | null, roomData: undefined as Room | undefined, flare: 0, puffs: [] as Puff[], puffQueue: 0, puffClock: 0, puffN: 0,
   });
   useEffect(() => { Object.assign(live.current, { residents, night, paused, onPick, size }); });
   useEffect(() => { const L = live.current; L.stop = false; return () => { L.stop = true; }; }, []);
@@ -122,7 +132,7 @@ export function Home3D({ residents, night, paused, labels, onPick, onReady, ref,
   };
   const focus = (p: HomePick) => {
     const L = live.current, w = L.world;
-    if (!w || !p) return;
+    if (!w || !p || L.room || p.kind === 'prop' || p.kind === 'host') return;
     if (p.kind === 'fire') { L.pivotGoal = [w.fire[0], 0, w.fire[2] + 0.6]; L.zoomGoal = 9; }
     else if (p.kind === 'lumi') { L.pivotGoal = [w.lumiSeat[0], 0.6, w.lumiSeat[2]]; L.zoomGoal = 6.5; }
     else if (p.kind === 'pal' && L.pals[p.id]) { const q = L.pals[p.id]!.pos; L.pivotGoal = [q[0], q[1] + 0.9, q[2]]; L.zoomGoal = 7; }
@@ -135,6 +145,35 @@ export function Home3D({ residents, night, paused, labels, onPick, onReady, ref,
     turn: (deg) => { live.current.yawGoal += deg; },
     overview: () => { const L = live.current; L.pivotGoal = [0, 0, 0.5]; L.zoomGoal = 21; },
     focus, say,
+    fire: (line, done) => {
+      const L = live.current;
+      focus({ kind: 'fire' });
+      setTimeout(() => {
+        if (L.stop) return;
+        L.flare = 1; L.puffQueue = 16; L.puffClock = 0;
+        say('lumi', line);
+        setTimeout(() => { if (!L.stop) done(); }, 700);
+      }, 550);
+    },
+    enter: (id, greet) => {
+      const L = live.current, w = L.world;
+      if (!w || L.room) return;
+      const d = w.at[id].door;
+      L.pivotGoal = [d[0], d[1] + 1, d[2]]; L.zoomGoal = 4.5;
+      setTimeout(() => {
+        if (L.stop) return;
+        L.room = id; L.yaw = L.yawGoal = 0; L.pivot = [...ROOM_PIVOT]; L.pivotGoal = [...ROOM_PIVOT]; L.zoom = 5; L.zoomGoal = 7.6;
+        setTimeout(() => { if (!L.stop && L.room === id) say(id, greet); }, 600);
+      }, 700);
+    },
+    leave: () => {
+      const L = live.current, w = L.world, id = L.room;
+      if (!w || !id) return;
+      const d = w.at[id].door;
+      L.room = null; L.pivot = [d[0], d[1] + 1, d[2]]; L.zoom = 4.5;
+      clearTimeout(L.sayTimer[id]); setSays((x) => ({ ...x, [id]: undefined }));
+      focus({ kind: 'house', id });
+    },
   }));
 
   /** Unity-layout point to screen: [x, y, px per metre, depth]. */
@@ -148,6 +187,13 @@ export function Home3D({ residents, night, paused, labels, onPick, onReady, ref,
     const L = live.current, w = L.world;
     if (!w) return;
     let best: HomePick = null, bd = 1e9;
+    if (L.room) {
+      const id = L.room, [hx, hy, hh, ho] = L.sv[id].get();
+      if (ho > 0 && Math.abs(x - hx) < hh * 0.3 && y < hy + 6 && y > hy - hh) { L.onPick({ kind: 'host', id }); return; }
+      for (const p of L.roomData?.props ?? []) { const [px, py, k] = project([p.pos[0], p.h, p.pos[1]]); const d = Math.hypot(x - px, (y - py) * 0.8) / k; if (d < Math.max(p.r, p.h) * 0.9 && d < bd) { bd = d; best = { kind: 'prop', id, prop: p.id }; } }
+      L.onPick(best);
+      return;
+    }
     const tryPal = (who: Who, pick: HomePick) => { const [px, py, h, o] = L.sv[who].get(); if (o > 0 && Math.abs(x - px) < h * 0.32 && y < py + 6 && y > py - h) { const d = Math.hypot(x - px, y - (py - h / 2)) - 500; if (d < bd) { bd = d; best = pick; } } };
     tryPal('lumi', { kind: 'lumi' });
     for (const id of L.residents) tryPal(id, { kind: 'pal', id });
@@ -169,7 +215,7 @@ export function Home3D({ residents, night, paused, labels, onPick, onReady, ref,
         const L = live.current, t = e.nativeEvent.touches;
         if (t.length >= 2) {
           const d = dist(t);
-          if (two && last.d > 1) L.zoomGoal = Math.max(3.5, Math.min(30, (L.zoomGoal * last.d) / d));
+          if (two && last.d > 1) L.zoomGoal = L.room ? Math.max(4, Math.min(10, (L.zoomGoal * last.d) / d)) : Math.max(3.5, Math.min(30, (L.zoomGoal * last.d) / d));
           last.d = d; two = true; moved = true;
           return;
         }
@@ -177,7 +223,7 @@ export function Home3D({ residents, night, paused, labels, onPick, onReady, ref,
         const dx = e.nativeEvent.pageX - last.x, dy = e.nativeEvent.pageY - last.y;
         last = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY, d: 0 };
         if (Math.hypot(g.dx, g.dy) > 10) moved = true;
-        if (!moved) return;
+        if (!moved || L.room) return;
         const k = L.zoom / Math.max(1, L.size.w), cy = Math.cos(L.yaw), sy = Math.sin(L.yaw);
         const px = L.pivotGoal[0] - (cy * dx - sy * dy * 1.3) * k, pz = L.pivotGoal[2] - (-sy * dx - cy * dy * 1.3) * k;
         L.pivotGoal = [Math.max(-11, Math.min(11, px)), L.pivotGoal[1], Math.max(-12, Math.min(11, pz))];
@@ -200,6 +246,10 @@ export function Home3D({ residents, night, paused, labels, onPick, onReady, ref,
       terrain: buf(w.terrain), sea: buf(w.sea), props: buf(w.props), flat: buf(w.flat), glow: buf(w.glow), flame: buf(w.flame),
       house: Object.fromEntries(HOMES.map((id) => [id, { body: buf(w.house[id].body), glow: buf(w.house[id].glow) }])), plot: Object.fromEntries(HOMES.map((id) => [id, buf(w.plot[id])])),
     };
+    const puffKit = new MeshKit(); puffKit.blob([0, 0, 0], 1, hex('dcd6e6'), 0.14, 3);
+    const puffMesh = buf(puffKit.build());
+    type Buf = { o: WebGLBuffer; n: number };
+    let R: { id: HomeId; shell: Buf; winDay: Buf; winNight: Buf; things: Buf; glow: Buf; detail: Buf } | undefined;
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.frontFace(gl.CW);
     const s3 = Math.hypot(0.5, 0.78, 0.42);
     gl.uniform3f(u.sun, -0.5 / s3, 0.78 / s3, 0.42 / s3);
@@ -266,6 +316,36 @@ export function Home3D({ residents, night, paused, labels, onPick, onReady, ref,
       L.eye = [L.pivot[0] - f[0] * dist, L.pivot[1] - f[1] * dist, L.pivot[2] - f[2] * dist];
       L.vp = mul4(perspective(FOV, aspect, 0.3, 200), lookAt([L.eye[0], L.eye[1], -L.eye[2]], [L.pivot[0], L.pivot[1], -L.pivot[2]]));
 
+      // inside a home: only the room is drawn, and only its host is shown
+      if (R && R.id !== L.room) { for (const b of [R.shell, R.winDay, R.winNight, R.things, R.glow, R.detail]) gl.deleteBuffer(b.o); R = undefined; L.roomData = undefined; }
+      if (L.room && !R) { const d = (L.roomData = buildRoom(L.room)); R = { id: L.room, shell: buf(d.shell), winDay: buf(d.windowDay), winNight: buf(d.windowNight), things: buf(d.things), glow: buf(d.glow), detail: buf(d.detail) }; }
+      if (R) {
+        const n = L.night, bg = hex('2b2238');
+        gl.viewport(0, 0, W, H); gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.uniformMatrix4fv(u.vp, false, L.vp); gl.uniform1f(u.time, t); gl.uniform1f(u.night, 0); gl.uniform3f(u.fog, bg[0], bg[1], bg[2]);
+        if (n) { gl.uniform3f(u.sunCol, 0.3, 0.3, 0.36); gl.uniform3f(u.amb, 0.42, 0.42, 0.56); } else { gl.uniform3f(u.sunCol, 0.5, 0.47, 0.4); gl.uniform3f(u.amb, 0.56, 0.58, 0.66); }
+        draw(R.shell, { outline: 0.03 }); draw(n ? R.winNight : R.winDay, { em: n ? 0.2 : 0.5 });
+        draw(R.things, { outline: 0.03 }); draw(R.glow, { outline: 0.03, em: n ? 0.9 : 0.35 }); draw(R.detail, { outline: 0.008 });
+        gl.flush(); gl.endFrameEXP();
+        const [x, y, k, z] = project(HOST);
+        for (const who of WHO) { if (who === R.id) L.sv[who].set([x, y, TALL[who] * 0.95 * k * (1 + Math.sin(t * 2.2) * 0.012), 1, 1, z]); else if (L.sv[who].get()[3] !== 0) L.sv[who].set([0, 0, 0, 0, 1, 0]); }
+        for (const q of LABELS) if (L.lv[q].get()[3] !== 0) L.lv[q].set([0, 0, 0, 0, 1, 0]);
+        return;
+      }
+
+      // campfire smoke
+      if (L.flare > 0) L.flare = Math.max(0, L.flare - dt * 0.7);
+      if (L.puffQueue > 0) {
+        L.puffClock -= dt;
+        while (L.puffClock <= 0 && L.puffQueue > 0) {
+          const r = () => Math.random() * 2 - 1;
+          L.puffs.push({ p: [w.fire[0] + r() * 0.3, w.fire[1] + 0.9, w.fire[2] + r() * 0.3], v: [r() * 0.2, 1.1 + Math.random() * 0.6, r() * 0.2], age: 0, life: 1.8 + Math.random() * 0.8, size: 0.28 + Math.random() * 0.22, i: L.puffN++ });
+          L.puffQueue--; L.puffClock += 0.06;
+        }
+      }
+      for (const p of L.puffs) { p.age += dt; p.p = [p.p[0] + (p.v[0] + Math.sin(p.age * 2 + p.i) * 0.3) * dt, p.p[1] + p.v[1] * dt, p.p[2] + p.v[2] * dt]; }
+      if (L.puffs.length && L.puffs[0].age >= L.puffs[0].life) L.puffs = L.puffs.filter((p) => p.age < p.life);
+
       // who lives here
       for (const id of HOMES) {
         if (L.residents.includes(id) && !L.pals[id]) { const d = w.at[id].door; L.pals[id] = { pos: [d[0], height(d[0], d[2]), d[2]], target: d, wait: 1 + Math.random() * 2, hop: 0, mode: 'idle', face: 1, jump: 0 }; }
@@ -283,7 +363,8 @@ export function Home3D({ residents, night, paused, labels, onPick, onReady, ref,
         if (L.residents.includes(id)) { draw(M.house[id].body, { outline: 0.035 }); draw(M.house[id].glow, { em: n ? 1.1 : 0.12 }); }
         else draw(M.plot[id], { outline: 0.035 });
       }
-      draw(M.flame, { em: 0.95, off: w.fire, scale: 1.3 * (1 + Math.sin(t * 9) * 0.08 + Math.sin(t * 13.7) * 0.05) });
+      draw(M.flame, { em: 0.95 + L.flare, off: w.fire, scale: 1.3 * (1 + L.flare * 0.7) * (1 + Math.sin(t * 9) * 0.08 + Math.sin(t * 13.7) * 0.05) });
+      for (const p of L.puffs) { const q = p.age / p.life; if (q < 1) draw(puffMesh, { off: p.p, scale: p.size * Math.sin(q * Math.PI) * (0.6 + q), em: 0.06, outline: 0.02 }); }
       draw(M.sea, { wave: true, em: n ? 0.02 : 0.08 });
       gl.flush(); gl.endFrameEXP();
 

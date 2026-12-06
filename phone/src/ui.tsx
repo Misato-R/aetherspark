@@ -28,9 +28,9 @@ export function Page({ children, tabs = true }: { children: ReactNode; tabs?: bo
  * One back/close bar for every pushed screen (test: a tester closed a dialog and left the app, "where is back?").
  * Same place, same look everywhere; the label says where it goes.
  */
-export function TopBar({ title, back, close, right, dark }: { title?: string; back?: string; close?: boolean; right?: ReactNode; dark?: boolean }) {
+export function TopBar({ title, back, close, right, dark, onBack }: { title?: string; back?: string; close?: boolean; right?: ReactNode; dark?: boolean; onBack?: () => void }) {
   const ink = dark ? C.white : C.ink;
-  const go = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const go = () => (onBack ? onBack() : router.canGoBack() ? router.back() : router.replace('/'));
   return (
     <View style={s.top}>
       {dark ? (

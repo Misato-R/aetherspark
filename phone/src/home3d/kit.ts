@@ -128,6 +128,14 @@ export class MeshKit {
     this.triOut(f, r0, a, inside, gable); this.triOut(b, r1, e, inside, gable);
     this.triOut(a, b, e, inside, gable); this.triOut(a, e, f, inside, gable);
   }
+  quadOut(a: V3, b: V3, d: V3, e: V3, inside: V3, col: Col) { this.triOut(a, b, d, inside, col); this.triOut(a, d, e, inside, col); }
+  /** A ring round the y axis (turned by Unity euler degrees `e`): ring radius R, tube radius r. */
+  torus(ctr: V3, e: V3, R: number, r: number, nu: number, nv: number, col: Col) {
+    const P = (u: number, w: number): V3 => { const a = (u * Math.PI * 2) / nu, b = (w * Math.PI * 2) / nv, rr = R + Math.cos(b) * r; return [Math.cos(a) * rr, Math.sin(b) * r, Math.sin(a) * rr]; };
+    this.with(trs(ctr, e), () => {
+      for (let u = 0; u < nu; u++) for (let w = 0; w < nv; w++) { const am = ((u + 0.5) * Math.PI * 2) / nu; this.quadOut(P(u, w), P(u + 1, w), P(u + 1, w + 1), P(u, w + 1), [Math.cos(am) * R, 0, Math.sin(am) * R], col); }
+    });
+  }
   /** Adds everything from another kit's authoring calls placed by `m`. */
   with(m: M4, fn: () => void) { const keep = this.M; this.M = mmul(keep, m); fn(); this.M = keep; }
 
