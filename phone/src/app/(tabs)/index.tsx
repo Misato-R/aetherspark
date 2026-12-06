@@ -8,6 +8,7 @@ import { COMPANIONS, ORDER, STORY } from '../../lore';
 import { growth, STAGES } from '../../mind/growth';
 import { plan } from '../../mind/quests';
 import { Stage, type Show, type StageRef } from '../../Stage';
+import { acts as allActs, getWeek, loadWeather, todayIdx, wxWord } from '../../mind/plan';
 import { now, nowDate, todayMinutes, useApp, useTr } from '../../store';
 import { C, F } from '../../theme';
 import { Bar, Btn, Card, Dots, Page, Pill, Sky, Tag } from '../../ui';
@@ -20,8 +21,13 @@ import { GUIDES } from '../../guide';
 export default function CompanionScreen() {
   const tr = useTr();
   const scroll = useTourScroll();
-  const { active, companions, lang, account, features, sessions, guardian, evolved, awake, awakeDay, bond, line, pendingStory, traceDay, sense, events, memories, know, clockShift } = useApp();
+  const { active, companions, lang, account, features, sessions, guardian, evolved, awake, awakeDay, bond, line, pendingStory, traceDay, sense, events, memories, know, clockShift, week, wx, acts: myActs } = useApp();
   const done = todayMinutes(sessions);
+  // Today's small goal follows the week plan (plan page) when something is planned for today.
+  const planned = getWeek(week).days[todayIdx()];
+  const goalMin = planned.kind === 'move' || planned.kind === 'light' ? planned.mins : 10;
+  const goalAct = planned.kind === 'move' || planned.kind === 'light' ? (allActs(myActs)[planned.act] ?? allActs(myActs)[0]) : (['散步', 'walk'] as [string, string]);
+  useFocusEffect(useCallback(() => { loadWeather(); }, []));
   const c = COMPANIONS[active];
   const L = lang === 'zh' ? 0 : 1;
   const pl = features.explore ? plan() : undefined;
@@ -89,7 +95,7 @@ export default function CompanionScreen() {
             <Text style={F.h2}>Aetherspark</Text>
             <View style={{ flexDirection: 'row', gap: 6 }}>
               <View {...T.watch}><Pill label={linked ? tr('⌚ 手表已连接', '⌚ Watch linked') : tr('⌚ 未连接', '⌚ No watch')} /></View>
-              <Pill label={tr('☀ 18°C', '☀ 18°C')} />
+              <Pill label={wx ? `${wxWord(wx.code)[L]} ${wx.temp}°C` : '--°C'} />
             </View>
           </View>
 
@@ -155,9 +161,9 @@ export default function CompanionScreen() {
               <View style={s.bolt}><IconBolt /></View>
               <View style={{ flex: 1, gap: 4 }}>
                 <Text style={F.small}>{tr('今天的小目标', "Today's small goal")}</Text>
-                <Text style={F.h3}>{tr('一次 10 分钟的散步', 'A 10-minute walk')}</Text>
-                <Text style={F.small}>{done >= 10 ? tr(`完成了！今天动了 ${done} 分钟`, `Done! ${done} minutes today`) : done > 0 ? tr(`已经 ${done} 分钟了`, `${done} minutes so far`) : tr('还没开始，不着急', 'Not started yet. No rush')}</Text>
-                <Bar value={Math.max(0.05, Math.min(1, done / 10))} color={C.leafBtn} />
+                <Text style={F.h3}>{planned.kind === 'rest' ? tr('今天休息，休息也算数', 'Rest today. Rest counts too') : tr(`一次 ${goalMin} 分钟的${goalAct[0]}`, `${goalMin} minutes of ${goalAct[1].toLowerCase()}`)}</Text>
+                <Text style={F.small}>{done >= goalMin ? tr(`完成了！今天动了 ${done} 分钟`, `Done! ${done} minutes today`) : done > 0 ? tr(`已经 ${done} 分钟了`, `${done} minutes so far`) : tr('还没开始，不着急', 'Not started yet. No rush')}</Text>
+                <Bar value={Math.max(0.05, Math.min(1, done / goalMin))} color={C.leafBtn} />
               </View>
             </View>
 

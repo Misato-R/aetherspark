@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { CompanionId } from './lore';
+import type { Week, Wx } from './mind/plan';
 
 export type Lang = 'zh' | 'en';
 export type Account = { nickname: string; email?: string; guest: boolean; createdAt: string };
@@ -102,6 +103,10 @@ type State = {
   helpOff: boolean;
   /** Height of the companion's area above the chat panel (0 = default); the user drags the panel edge to change it. */
   chatH: number;
+  /** The week plan (mind/plan.ts), activities the user added, and the cached weather for their city. */
+  week?: Week;
+  acts: string[];
+  wx?: Wx;
   /** Story quests (mind/quests.ts): traces found per guardian, the day of the last find, a day the user said not today, and a chapter waiting to be read. */
   traces: Partial<Record<Guardian, number>>;
   traceDay: string;
@@ -153,6 +158,9 @@ const initial = {
   tips: {} as Record<string, boolean>,
   helpOff: false,
   chatH: 0,
+  week: undefined as Week | undefined,
+  acts: [] as string[],
+  wx: undefined as Wx | undefined,
   traces: {} as Partial<Record<Guardian, number>>,
   traceDay: '',
   traceSkip: '',
