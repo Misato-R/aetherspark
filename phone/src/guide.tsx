@@ -281,7 +281,7 @@ export function HelpDot() {
   const { width: W, height: H } = useWindowDimensions();
   const pos = useApp((s) => s.helpPos);
   const tx = useSharedValue(pos?.x ?? 0), ty = useSharedValue(pos?.y ?? 0), grab = useSharedValue(0);
-  const top = page === 'chat'; // the bottom-right corner of the chat is the Send button
+  const top = page === 'chat' || page === 'island'; // the bottom-right corner of the chat is the Send button; on the island the panels fill the bottom
   const base = (TABS.includes(path) ? 92 : 18) + Math.max(ins.bottom, 8);
   const lim = useRef({ W, H, base, top: ins.top });
   useEffect(() => { lim.current = { W, H, base, top: ins.top }; });
@@ -326,7 +326,7 @@ export function HelpDot() {
   const lift = useAnimatedStyle(() => ({ transform: [{ translateX: top ? 0 : tx.get() }, { translateY: bob.get() + (top ? 0 : ty.get()) }, { scale: 1 + grab.get() * 0.14 }] }));
 
   if (!awakened || off || !page) return null;
-  const place = top ? { top: ins.top + 6, right: 74 } : { bottom: base, right: 14 };
+  const place = page === 'island' ? { top: ins.top + 66, left: 14 } : top ? { top: ins.top + 6, right: 74 } : { bottom: base, right: 14 };
   const onRight = !pos || pos.x > -40;
   // The first-run tour on the companion page plays by itself; every other page only invites.
   const invite = fresh && !top && onRight && !tour.active && quiet !== page && page !== 'home';
