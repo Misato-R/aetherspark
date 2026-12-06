@@ -88,8 +88,8 @@ export const GUIDES: Record<PageKey, Guide> = {
     path: '/data', title: ['数据', 'Data'],
     about: ['你动了多少。只和你自己比，不排名。', 'How much you moved. Only compared with yourself, never ranked.'],
     steps: () => [
-      st('data.week', '这周动了几次、多少分钟，还有好好休息了几天。**休息也算在好的那一栏里**。', 'How many times and minutes you moved this week, and how many good rest days. **Rest counts as a good thing**.'),
-      st('data.chart', '每天的步数。数字只是参考，**你的感受更重要**。', 'Steps per day. Numbers are only a hint; **how you feel matters more**.'),
+      st('data.week', '这 7 天动了多久、动了几次，都来自你自己的记录。**休息也算在好的那一栏里**。点卡片能看每天的变化。', 'Minutes and sessions over the last 7 days, from your own records. **Rest counts as a good thing**. Tap a tile for the day-by-day view.'),
+      st('data.chart', '每天活动了多少分钟，点柱子看当天。数字只是参考，**你的感受更重要**。', 'Minutes moved each day; tap a bar for that day. Numbers are only a hint; **how you feel matters more**.'),
       st(undefined, '想听我解读，就到聊天里问「**分析一下我这周**」。', 'Want me to explain it? Ask in chat: **how was my week**.', 'ask'),
     ],
     faq: [

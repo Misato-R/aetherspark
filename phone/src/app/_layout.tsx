@@ -47,6 +47,7 @@ export default function Root() {
             <Stack.Screen name="friends" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="visit" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="evolve" options={{ animation: 'fade', gestureEnabled: false }} />
+            <Stack.Screen name="metric/[key]" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="companion/[id]" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="dev/wear" options={{ animation: 'slide_from_right' }} />
           </Stack.Protected>
