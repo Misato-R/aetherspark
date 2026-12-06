@@ -12,7 +12,7 @@ import { C, F } from '../../theme';
 import { Hint, Mark, useTourScroll } from '../../tour';
 import { Btn, Card, Page, Pill, Sky, Tag } from '../../ui';
 import { Meals } from '../../Meals';
-import { WeatherDetail, wxSign } from '../../Weather';
+import { WeatherDetail, WxIcon } from '../../Weather';
 
 type W2 = [string, string];
 const TONE_OF: Record<string, { bg: string; ink: string }> = {
@@ -146,10 +146,11 @@ export default function PlanScreen() {
           <Hint id="plan" zh="这是这周的计划。可以自己点某一天来排，也可以让我看着你的数据排一份建议，你点采用才算数。" en="This is the week's plan. Tap a day to plan it yourself, or let me propose a week from your data. Nothing counts until you accept." />
 
           <Card>
-            <Pressable onPress={() => setWxOpen(!wxOpen)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Pressable onPress={() => setWxOpen(!wxOpen)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              {wx ? <WxIcon code={wx.code} size={34} /> : null}
               <Text style={s.temp}>{wx ? `${wx.temp}°` : '--'}</Text>
               <View style={{ flex: 1 }}>
-                <Text style={F.h3}>{wx ? `${wxSign(wx.code)} ${wx.city} · ${wxWord(wx.code)[L]}` : tr('天气', 'Weather')}</Text>
+                <Text style={F.h3}>{wx ? `${wx.city} · ${wxWord(wx.code)[L]}` : tr('天气', 'Weather')}</Text>
                 <Text style={F.small}>{wx?.daily[0] ? tr(`今天 ${wx.daily[0].min}° 到 ${wx.daily[0].max}°`, `Today ${wx.daily[0].min}° to ${wx.daily[0].max}°`) : tr('正在获取', 'Loading')}</Text>
               </View>
               <Chip label={tr('换城市', 'City')} onPress={() => { setCityMiss(false); setCityText(cityText === null ? '' : null); }} />
