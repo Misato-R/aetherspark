@@ -11,6 +11,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import kotlinx.coroutines.delay
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -181,21 +185,66 @@ fun WatchApp() {
     }
 }
 
+/**
+ * What the companion is doing. Each pose names the pictures to use (tried as "<art>_<name>"; a companion without
+ * that picture keeps its standing art) and how fast to flip through them. The motion comes on top of the pictures.
+ */
+val POSES: Map<String, Pair<List<String>, Int>> = mapOf(
+    "greet" to (listOf("greet1", "greet2") to 280), "run" to (listOf("run1", "run2", "run3", "run4") to 110),
+    "gather" to (listOf("throw1", "throw2") to 240), "found" to (listOf("startle") to 0), "cheer" to (listOf("wave", "tap") to 0),
+    "rest" to (listOf("hips") to 0), "breathe" to (listOf("meditate", "sleepy") to 0), "sleepy" to (listOf("yawn", "sleepy", "night") to 0),
+    "sleep" to (listOf("curl", "sleepy", "night") to 0),
+    "r0" to (listOf("tap") to 0), "r1" to (listOf("shy") to 0), "r2" to (listOf("hips") to 0), "r3" to (listOf("crossed") to 0), "r4" to (listOf("wave") to 0),
+)
+
 @Composable
-fun Companion(st: St, size: Int, onTap: (() -> Unit)? = null) {
+fun Companion(st: St, size: Int, pose: String = "idle", onTap: (() -> Unit)? = null) {
     val ctx = LocalContext.current
-    val id = remember(st.art) { ctx.resources.getIdentifier(st.art, "drawable", ctx.packageName).takeIf { it != 0 } ?: R.drawable.lumi }
+    fun res(n: String) = ctx.resources.getIdentifier(n, "drawable", ctx.packageName)
+    val base = remember(st.art) { res(st.art).takeIf { it != 0 } ?: R.drawable.lumi }
+    var react by remember { mutableStateOf<String?>(null) }
+    var taps by remember { mutableStateOf(0) }
+    val p = react ?: pose
+    val (ids, ms) = remember(st.art, p) {
+        val (names, ms) = POSES[p] ?: (emptyList<String>() to 0)
+        val found = names.map { res("${st.art}_$it") }.filter { it != 0 }
+        // a pose with frames flips through all it finds; a still pose uses the first picture that exists
+        (if (found.isEmpty()) listOf(base) else if (ms > 0) found else found.take(1)) to ms
+    }
+    var f by remember(p, st.art) { mutableStateOf(0) }
+    LaunchedEffect(p, st.art) { if (ids.size > 1 && ms > 0) while (true) { delay(ms.toLong()); f = (f + 1) % ids.size } }
+    LaunchedEffect(taps) { if (react != null) { delay(1500); react = null } }
     val squash = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
+    val period = when (p) { "run" -> 440; "greet", "cheer", "gather" -> 560; "found" -> 380; "rest", "breathe", "sleepy", "sleep" -> 3200; "idle" -> 1900; else -> 700 }
+    val loop = rememberInfiniteTransition(label = "pal")
+    val ph by key(period) { loop.animateFloat(0f, 1f, infiniteRepeatable(tween(period, easing = LinearEasing)), label = "ph") }
+    val wave = kotlin.math.sin(ph * 2f * Math.PI.toFloat())
+    val hop = kotlin.math.abs(wave)
+    val dy = when (p) { "run" -> -hop * 3f; "greet", "cheer" -> -hop * 6f; "found" -> -hop * 5f; "idle" -> wave * 1.5f; "rest", "breathe", "sleepy", "sleep", "gather" -> 0f; else -> -hop * 4f }
+    val sc = when (p) { "rest", "breathe", "sleepy", "sleep" -> 1f + wave * 0.025f; "idle" -> 1f + wave * 0.012f; else -> 1f }
+    val rot = when (p) { "gather" -> wave * 4f; "cheer" -> wave * 3f; else -> 0f }
     Image(
-        painter = painterResource(id), contentDescription = st.name,
-        modifier = Modifier.size(size.dp).scale(squash.value)
+        painter = painterResource(ids[f % ids.size]), contentDescription = st.name, contentScale = ContentScale.FillHeight,
+        modifier = Modifier.height(size.dp)
+            .graphicsLayer { translationY = dy.dp.toPx(); scaleX = sc * squash.value; scaleY = (2f - sc) * squash.value; rotationZ = rot }
             .then(if (onTap != null) Modifier.clickable(remember { MutableInteractionSource() }, null) {
                 scope.launch { squash.snapTo(0.82f); squash.animateTo(1f, spring(dampingRatio = Spring.DampingRatioHighBouncy)) }
+                react = "r${taps % 5}"; taps++
                 onTap()
             } else Modifier),
     )
 }
+
+/** A pose that lasts a moment and then gives way to the usual one. `key` restarts it. */
+@Composable
+fun brief(key: Any?, pose: String, ms: Long, skipFirst: Boolean = false): String? {
+    var on by remember { mutableStateOf(!skipFirst) }
+    var first by remember { mutableStateOf(true) }
+    LaunchedEffect(key) { if (first && skipFirst) { first = false; return@LaunchedEffect }; first = false; on = true; delay(ms); on = false }
+    return if (on) pose else null
+}
+fun sleepyHour(): Boolean { val h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY); return h >= 23 || h < 6 }
 
 @Composable
 fun Dots(n: Int, of: Int, color: Color) {
@@ -217,7 +266,9 @@ fun Face(st: St, linked: Boolean, cmd: (String) -> Unit) {
         )
         Spacer(Modifier.height(3.dp))
         if (st.evolved || st.id != "lumi") Dots(st.lvl, 5, Btn) else Dots(st.awake, st.awakeMax, Tag)
-        Companion(st, 70) { buzz(ctx); cmd("poke") }
+        val hello = brief(Unit, "greet", 2200)
+        val news = brief(st.lineAt, "cheer", 1600, skipFirst = true)
+        Companion(st, 70, hello ?: news ?: if (sleepyHour()) "sleepy" else "idle") { buzz(ctx); cmd("poke") }
         Text(
             if (st.ready) st.t("攒够光了！去手机看我进化", "Enough light! Evolve on the phone") else st.line.ifEmpty { st.t("戳戳我。", "Tap me.") },
             color = Ink, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 14.sp,
@@ -249,7 +300,8 @@ fun Move(st: St, live: Live, cmd: (String) -> Unit) {
             drawArc(Btn, -90f, 360f * ring.value, false, Offset(inset, inset), Size(size.width - sw, size.height - sw), style = Stroke(sw, cap = StrokeCap.Round))
         }
         Column(Modifier.padding(horizontal = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Companion(st, 62)
+            val stage = brief(live.stage, "cheer", 1500, skipFirst = true)
+            Companion(st, 62, stage ?: if (!live.running) "rest" else if (live.kind == "stretch") "breathe" else "run") { buzz(ctx) }
             Text("%d:%02d".format(live.sec / 60, live.sec % 60), color = Leaf, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
             Text(st.line, color = Ink, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 14.sp)
             Spacer(Modifier.height(6.dp))
@@ -275,7 +327,7 @@ fun Done(st: St, live: Live, ok: () -> Unit) {
         Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-        Companion(st, 64)
+        Companion(st, 64, "greet")
         Text(st.t("${live.doneMin} 分钟，辛苦啦", "${live.doneMin} min, nicely done"), color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(4.dp))
         Text("✦ +${live.doneSparks} Spark", color = Leaf, fontSize = 12.sp, fontWeight = FontWeight.Bold,
@@ -300,7 +352,7 @@ fun NudgeScreen(st: St, n: Nudge, answer: (String) -> Unit) {
         Modifier.fillMaxSize().background(Mint).padding(horizontal = 28.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-        Companion(st, 54)
+        Companion(st, 54, "cheer")
         Text(n.text, color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 3,
             overflow = TextOverflow.Ellipsis, lineHeight = 15.sp)
         if (n.why.isNotEmpty()) Text(st.t("因为", "Because ") + n.why, color = Leaf, fontSize = 10.sp, textAlign = TextAlign.Center, maxLines = 1,
@@ -356,17 +408,27 @@ fun AdvScreen(st: St, a: Adv, act: (String) -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Text("${st.t("去", "To")} ${a.dest} · ${a.left} ${st.t("米", "m")}", color = Leaf, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (a.stopId == null) {
-            Companion(st, 66) { buzz(ctx); act("poke") }
+        // just came away from a discovery: the companion is still busy with it for a moment
+        var lastStop by remember { mutableStateOf(a.stopId) }
+        var busy by remember { mutableStateOf(false) }
+        LaunchedEffect(a.stopId) { if (a.stopId == null && lastStop != null) { busy = true; delay(2600); busy = false }; lastStop = a.stopId }
+        if (a.stopId == null && busy) {
+            Companion(st, 66, "gather")
+            Text(st.line, color = Ink, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 14.sp)
+        } else if (a.stopId == null) {
+            Companion(st, 66, "run") { buzz(ctx); act("poke") }
             Text(if (a.nextKind != null) "${icon(a.nextKind)} ${word(a.nextKind)} · ${a.nextDist} ${st.t("米", "m")}" else st.t("快到了", "Almost there"),
                 color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Text(st.t("走路看路，到了我震你一下", "Eyes on the path. I buzz when we get there"), color = Soft, fontSize = 10.sp, textAlign = TextAlign.Center, lineHeight = 13.sp)
         } else if (a.stopKind == "goal") {
-            Companion(st, 60)
+            Companion(st, 60, "greet")
             Text(st.t("到了！", "We are here!"), color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Text(st.t("站稳，谜题在手机上", "Stand still. The puzzle is on the phone"), color = Soft, fontSize = 11.sp, textAlign = TextAlign.Center, lineHeight = 14.sp)
         } else {
-            Text("${icon(a.stopKind)} ${word(a.stopKind)}", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Companion(st, 40, if (a.stopKind == "rest") "breathe" else "found")
+                Text("${icon(a.stopKind)} ${word(a.stopKind)}", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            }
             Text(a.stopText, color = Soft, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(5.dp))
             Button(onClick = { buzz(ctx); act("adv:gather") }, colors = ButtonDefaults.buttonColors(containerColor = Btn, contentColor = Color.White),
