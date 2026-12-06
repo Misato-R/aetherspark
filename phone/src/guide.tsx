@@ -45,6 +45,7 @@ export const GUIDES: Record<PageKey, Guide> = {
       ];
     },
     faq: [
+      { q: ['能和伙伴怎么互动？', 'How can I play with my companion?'], a: ['**点一下**会回应，点太多次会生气；**长按**是摸头；**按住左右拖**能把它拎起来；**连点两下**它会表演一个小动作；放着不管它会打哈欠，再久一点就趴下睡了。小雾还会**跟着你的手指转头**，碰尾巴会吓一跳。', '**Tap** for a reaction (too many and it gets cross); **press and hold** to stroke its head; **hold and drag sideways** to pick it up; **double tap** for a trick; leave it alone and it yawns, then naps. Kiri also **turns her head toward your finger**, and jumps if you touch her tail.'] },
       { q: ['觉醒是什么？', 'What is awakening?'], a: ['一开始陪你的是借着走散伙伴样子的 Lumi。每天动一动，或者回答一次提醒，觉醒就亮一格，**一天最多一格**。**亮满 7 格**，借来的样子就变成真正的守护者回来。', 'At first Lumi walks with you in a lost companion’s shape. Move a little or answer one nudge and awakening gains a dot, **at most one a day**. **At 7** the borrowed shape becomes the real guardian.'] },
       { q: ['羁绊怎么涨？', 'How does bond grow?'], a: ['一起运动的分钟数、聊天、戳戳我都会涨，聊天和戳**每天各算前 5 次**。羁绊代表我们在一起的时间。', 'Minutes moved together, chats and taps all count; chats and taps count for **the first 5 a day each**. Bond is our time together.'] },
       { q: ['小目标没做到会怎样？', 'What if I miss the small goal?'], a: ['**什么都不会发生**。没有连续打卡，也不会扣任何东西。目标故意定得很小，做一点就算。', '**Nothing happens**. There are no streaks and nothing is taken away. The goal is small on purpose; a little counts.'] },
@@ -148,6 +149,7 @@ export const GUIDES: Record<PageKey, Guide> = {
       st(undefined, '右上角的 AI 亮着，说明我在用**智能回复**；连不上的时候我也会用准备好的话回答你。身体不舒服的紧急情况，我会直接请你**休息并联系身边的人**。', 'AI at the top right means **smart replies are on**; offline I still answer with prepared lines. For urgent body trouble I will simply ask you to **rest and contact someone**.'),
     ],
     faq: [
+      { q: ['伙伴被聊天框挡住了？', 'The chat covers my companion?'], a: ['**按住聊天框最上面那条边上下拖**，就能调它的高度。往下拖伙伴更大，往上拖聊天记录更多，下次进来还是你调好的样子。', '**Drag the top edge of the chat panel** up or down to resize it. Lower gives the companion more room, higher shows more of the chat; it stays the way you left it.'] },
       { q: ['聊天内容会被保存吗？', 'Are chats stored?'], a: ['聊天记录**只在这台手机上**。只有你明确说过的长期信息（喜好、固定安排、身体情况）会变成一条记忆，而且**可以删**。', 'The conversation **stays on this phone**. Only lasting things you clearly said (likes, routine, body limits) become a memory, and **you can delete them**.'] },
       { q: ['伙伴会给医疗建议吗？', 'Does it give medical advice?'], a: ['不会。我**不做诊断**，不推荐药物，也不定体重和热量目标。持续的疼痛**请找专业的人看**。', 'No. I **do not diagnose**, suggest medicine or set weight or calorie targets. For lasting pain **please see a professional**.'] },
       { q: ['为什么它说话的方式会变？', 'Why does its tone change?'], a: ['我们**越熟，我说话越放得开**。成长阶段从初识到知己，每个阶段我的语气都不太一样。', 'The better we know each other, **the more open I am**. From new to kindred, my tone differs at each stage.'] },

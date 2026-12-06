@@ -100,6 +100,8 @@ type State = {
   tips: Record<string, boolean>;
   /** The help button in the corner (guide.tsx) can be switched off on the guide page. */
   helpOff: boolean;
+  /** Height of the companion's area above the chat panel (0 = default); the user drags the panel edge to change it. */
+  chatH: number;
   /** Story quests (mind/quests.ts): traces found per guardian, the day of the last find, a day the user said not today, and a chapter waiting to be read. */
   traces: Partial<Record<Guardian, number>>;
   traceDay: string;
@@ -150,6 +152,7 @@ const initial = {
   mats: { wood: 0, stone: 0 },
   tips: {} as Record<string, boolean>,
   helpOff: false,
+  chatH: 0,
   traces: {} as Partial<Record<Guardian, number>>,
   traceDay: '',
   traceSkip: '',

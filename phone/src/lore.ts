@@ -15,9 +15,9 @@ export type Companion = {
   tap: ImageSourcePropType;
   avatar: ImageSourcePropType;
   /** Full-body art for idle life and touch (Stage.tsx); companions without it only move. */
-  poses?: Partial<Record<'angry' | 'pet' | 'yawn' | 'sleep' | 'startle' | 'greet' | 'proud' | 'sad', ImageSourcePropType>>;
+  poses?: Partial<Record<'angry' | 'pet' | 'yawn' | 'sleep' | 'startle' | 'greet' | 'proud' | 'sad' | 'scared', ImageSourcePropType>>;
   /** What they say when stroked, poked too much, yawning, falling asleep, and woken. */
-  acts: Record<'pet' | 'angry' | 'yawn' | 'sleep' | 'wake', [string, string]>;
+  acts: Record<'pet' | 'angry' | 'yawn' | 'sleep' | 'wake', [string, string]> & Partial<Record<'tail' | 'drop', [string, string]>>;
   origin: [string, string];
   lost: [string, string]; // what they lost, found again on walks
   hello: [string, string];
@@ -31,7 +31,7 @@ export const COMPANIONS: Record<CompanionId, Companion> = {
     tag: C.tagLumi,
     art: require('../assets/companions/lumi.png'),
     tap: require('../assets/companions/lumi.png'),
-    acts: { pet: ['暖暖的……谢谢你。', 'So warm… thank you.'], angry: ['慢一点慢一点，我要被戳散了。', 'Slower, slower, I am coming apart.'], yawn: ['呼……有点困了。', 'Hff… getting sleepy.'], sleep: ['我眯一会儿，你叫我就醒。', 'I will doze a little; call me and I wake.'], wake: ['啊，你来了！', 'Oh, you are here!'] },
+    acts: { drop: ['哇，飞起来了。', 'Whoa, I am flying.'], pet: ['暖暖的……谢谢你。', 'So warm… thank you.'], angry: ['慢一点慢一点，我要被戳散了。', 'Slower, slower, I am coming apart.'], yawn: ['呼……有点困了。', 'Hff… getting sleepy.'], sleep: ['我眯一会儿，你叫我就醒。', 'I will doze a little; call me and I wake.'], wake: ['啊，你来了！', 'Oh, you are here!'] },
     avatar: require('../assets/companions/lumi-avatar.png'),
     origin: [
       '以太凝成的一点生命火花。它从你身边醒来，会记住你的节奏，也会借走散伙伴的样子陪你出门。',
@@ -51,9 +51,9 @@ export const COMPANIONS: Record<CompanionId, Companion> = {
     tag: C.tagKiri,
     art: require('../assets/companions/kiri.png'),
     tap: require('../assets/companions/kiri-tap.png'),
-    poses: { angry: require('../assets/companions/kiri/crossed.png'), pet: require('../assets/companions/kiri/shy.png'), yawn: require('../assets/companions/kiri/yawn.png'), sleep: require('../assets/companions/kiri/curl.png'), startle: require('../assets/companions/kiri/startle.png'),
+    poses: { scared: require('../assets/companions/kiri/scared.png'), angry: require('../assets/companions/kiri/crossed.png'), pet: require('../assets/companions/kiri/shy.png'), yawn: require('../assets/companions/kiri/yawn.png'), sleep: require('../assets/companions/kiri/curl.png'), startle: require('../assets/companions/kiri/startle.png'),
       greet: require('../assets/companions/kiri/wave.png'), proud: require('../assets/companions/kiri/hips.png'), sad: require('../assets/companions/kiri/sad.png') },
-    acts: { pet: ['呜……才、才不是喜欢被摸头。', 'Mm… it is n-not like I enjoy this.'], angry: ['够了够了！再戳我要生气了！', 'Enough! One more poke and I get cross!'], yawn: ['哈啊……才不是困了。', 'Haah… I am not sleepy.'], sleep: ['就躺一小会儿……不许偷看。', 'Just lying down a moment… no peeking.'], wake: ['哇！我、我没睡着！', 'Wah! I w-was not asleep!'] },
+    acts: { tail: ['呀！尾、尾巴不许碰！', 'Eek! N-not the tail!'], drop: ['放、放我下来啦……', 'P-put me down…'], pet: ['呜……才、才不是喜欢被摸头。', 'Mm… it is n-not like I enjoy this.'], angry: ['够了够了！再戳我要生气了！', 'Enough! One more poke and I get cross!'], yawn: ['哈啊……才不是困了。', 'Haah… I am not sleepy.'], sleep: ['就躺一小会儿……不许偷看。', 'Just lying down a moment… no peeking.'], wake: ['哇！我、我没睡着！', 'Wah! I w-was not asleep!'] },
     avatar: require('../assets/companions/kiri-avatar.png'),
     origin: [
       '守着狐火神社的雾之狐。一次追着狐火跑出了以太的边界，苦无掉在了路上，也把回家的路一起弄丢了。',
@@ -72,7 +72,7 @@ export const COMPANIONS: Record<CompanionId, Companion> = {
     tag: C.tagVan,
     art: require('../assets/companions/van.png'),
     tap: require('../assets/companions/van-tap.png'),
-    acts: { pet: ['哎，头盔擦亮点也好。', 'Ah well, the helmet could use a polish.'], angry: ['年轻人，手轻点，老零件了。', 'Easy, youngster, these are old parts.'], yawn: ['呼……该上点油了。', 'Hff… time for some oil.'], sleep: ['我待机一会儿，有事叫我。', 'Going on standby; call me if needed.'], wake: ['嗯？开机了开机了。', 'Hm? Booting, booting.'] },
+    acts: { drop: ['稳住，稳住，老骨头经不起晃。', 'Steady now, these old joints rattle.'], pet: ['哎，头盔擦亮点也好。', 'Ah well, the helmet could use a polish.'], angry: ['年轻人，手轻点，老零件了。', 'Easy, youngster, these are old parts.'], yawn: ['呼……该上点油了。', 'Hff… time for some oil.'], sleep: ['我待机一会儿，有事叫我。', 'Going on standby; call me if needed.'], wake: ['嗯？开机了开机了。', 'Hm? Booting, booting.'] },
     avatar: require('../assets/companions/van-avatar.png'),
     origin: [
       '守夜塔的老守卫机器人，锈了也不肯停下巡逻。他头上的光环走丢了，找回来的时候，会变成一圈小花。',
@@ -92,7 +92,7 @@ export const COMPANIONS: Record<CompanionId, Companion> = {
     art: require('../assets/companions/dina.png'),
     tap: require('../assets/companions/dina-tap.png'),
     poses: { yawn: require('../assets/companions/dina-sleepy.png'), sleep: require('../assets/companions/dina-sleepy.png') },
-    acts: { pet: ['嘿嘿……再摸一下。', 'Hehe… once more.'], angry: ['呜，别戳啦，头晕。', 'Oof, stop poking, I am dizzy.'], yawn: ['哈——欠——', 'Yaaawn…'], sleep: ['Zzz……五分钟就好……', 'Zzz… five more minutes…'], wake: ['唔？天亮了吗？', 'Mm? Is it morning?'] },
+    acts: { drop: ['呜哇，好高……', 'Whoa, so high…'], pet: ['嘿嘿……再摸一下。', 'Hehe… once more.'], angry: ['呜，别戳啦，头晕。', 'Oof, stop poking, I am dizzy.'], yawn: ['哈——欠——', 'Yaaawn…'], sleep: ['Zzz……五分钟就好……', 'Zzz… five more minutes…'], wake: ['唔？天亮了吗？', 'Mm? Is it morning?'] },
     avatar: require('../assets/companions/dina-avatar.png'),
     origin: [
       '总在站着打瞌睡的小恐龙。跟着你跑得越多，就长得越快。她的彩虹头巾被风吹走了，一直想把它找回来。',

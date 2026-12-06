@@ -46,8 +46,8 @@ function Layer({ on, children }: { on: boolean; children: ReactNode }) {
 }
 
 export function DeskStage({
-  art, unit, mood, typing, onPoke, children,
-}: { art: DeskArt; unit: number; mood: { k: Mood; n: number }; typing?: boolean; onPoke?: () => void; children?: ReactNode }) {
+  art, unit, top = 0, mood, typing, onPoke, children,
+}: { art: DeskArt; unit: number; top?: number; mood: { k: Mood; n: number }; typing?: boolean; onPoke?: () => void; children?: ReactNode }) {
   const breathe = useSharedValue(0);
   const press = useSharedValue(1);
   const lean = useSharedValue(1);
@@ -90,7 +90,7 @@ export function DeskStage({
   const u = unit;
   const standing = pose === 'wave' || pose === 'shy';
   return (
-    <View pointerEvents="box-none" style={[s.root, { height: LINE * u }]}>
+    <View pointerEvents="box-none" style={[s.root, { top, height: LINE * u }]}>
       <View pointerEvents="box-none" style={s.axis}>
         {/* Standing poses: cut off at the table line, so a jump rises from behind the table. */}
         <View pointerEvents="none" style={{ position: 'absolute', left: -CX * u, top: -HEAD, width: SW * u, height: LINE * u + HEAD, overflow: 'hidden' }}>

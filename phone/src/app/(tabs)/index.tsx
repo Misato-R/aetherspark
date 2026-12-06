@@ -7,7 +7,7 @@ import { AWAKE_MAX, demoNextDay, level, levelProgress, poke, say, TRACE_ART } fr
 import { COMPANIONS, ORDER, STORY } from '../../lore';
 import { growth, STAGES } from '../../mind/growth';
 import { plan } from '../../mind/quests';
-import { Stage, type Show } from '../../Stage';
+import { Stage, type Show, type StageRef } from '../../Stage';
 import { now, nowDate, todayMinutes, useApp, useTr } from '../../store';
 import { C, F } from '../../theme';
 import { Bar, Btn, Card, Dots, Page, Pill, Sky, Tag } from '../../ui';
@@ -42,6 +42,9 @@ export default function CompanionScreen() {
   const [logOpen, setLogOpen] = useState(false);
   // The companion waves when you arrive, and stands proud when you come back having moved.
   const [show, setShow] = useState<Show | undefined>();
+  // Her head follows a finger anywhere on the page; the page stops scrolling while she is carried.
+  const stage = useRef<StageRef>(null);
+  const [carrying, setCarrying] = useState(false);
   const seenMin = useRef<number | undefined>(undefined);
   useFocusEffect(useCallback(() => {
     const m = todayMinutes(useApp.getState().sessions);
@@ -79,7 +82,9 @@ export default function CompanionScreen() {
   return (
     <Sky>
       <Page>
-        <ScrollView {...scroll} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 56 }} showsVerticalScrollIndicator={false}>
+        <ScrollView {...scroll} scrollEnabled={!carrying}
+          onTouchStart={(e) => stage.current?.lookAt(e.nativeEvent.pageX, e.nativeEvent.pageY)} onTouchMove={(e) => stage.current?.lookAt(e.nativeEvent.pageX, e.nativeEvent.pageY)} onTouchEnd={() => stage.current?.lookAt()}
+          contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 56 }} showsVerticalScrollIndicator={false}>
           <View style={s.head}>
             <Text style={F.h2}>Aetherspark</Text>
             <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -110,7 +115,8 @@ export default function CompanionScreen() {
           </View>
 
           <View {...T.stage}><Stage key={`${active}-${evolved}`} art={art} tap={tap} size={250} onPoke={() => poke(L === 0)}
-            alive show={show} poses={active === 'lumi' && !evolved ? undefined : c.poses} onAct={(a) => say(c.acts[a][L])} /></View>
+            alive show={show} poses={active === 'lumi' && !evolved ? undefined : c.poses} onAct={(a) => { const l = c.acts[a]; if (l) say(l[L]); }}
+            ref={stage} rig={active === 'kiri'} onDrag={setCarrying} /></View>
 
           <MindCard />
           <View {...T.card}><Card style={{ marginTop: 12 }}>

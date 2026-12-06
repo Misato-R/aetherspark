@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, Keyboard, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Keyboard, KeyboardAvoidingView, PanResponder, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { chatted, TRACE_ART } from '../bond';
 import { learnFrom } from '../mind/extract';
@@ -16,6 +16,8 @@ import { Hint, Mark } from '../tour';
 
 /** How much of the companion is hidden behind the table edge, and the colour of the paws resting on it. */
 const SINK: Partial<Record<string, number>> = { lumi: 0.07 };
+/** The smallest the companion's area gets (also its size while the keyboard is up). */
+const MIN_ROOM = 120;
 const PAW: Partial<Record<string, string>> = { kiri: '#FDEBD6', van: '#93A5B4', dina: '#C5D2CB' };
 
 /**
@@ -24,7 +26,8 @@ const PAW: Partial<Record<string, string>> = { kiri: '#FDEBD6', van: '#93A5B4', 
  */
 export default function ChatScreen() {
   const tr = useTr();
-  const { active, lang, guardian, evolved } = useApp();
+  const { active, lang, guardian, evolved, chatH } = useApp();
+  const win = useWindowDimensions();
   const zh = lang === 'zh';
   const c = COMPANIONS[active];
   const trace = active === 'lumi' && !evolved;
@@ -78,12 +81,29 @@ export default function ChatScreen() {
     if (learned.length) setMemo(learned.map((f) => (zh ? f.zh : f.en)).join(zh ? '、' : ', '));
   };
 
-  const size = typing ? 120 : 210;
-  // Companions with desk poses lean on the table themselves (drawn in front of it, after the table).
+  // The companion's area above the chat panel. It starts roomy so the companion is easy to see, and the user can
+  // drag the panel's top edge to give more room to either side. The companion grows with the room it has.
   const desk = trace ? undefined : DESK[active];
-  const unit = typing ? 0.3 : 0.5;
-  const paw = trace || desk ? undefined : PAW[active];
   const sink = trace ? 0.2 : SINK[active] ?? 0.25;
+  const maxH = Math.round(win.height * 0.56);
+  const [room, setRoom] = useState(() => (chatH > 0 ? chatH : Math.round(Math.min(maxH, win.height * 0.34))));
+  const [grip] = useState(() => {
+    let from = 0, cur = room;
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: () => { from = cur; },
+      onPanResponderMove: (_, gs) => { const v = Math.round(Math.max(MIN_ROOM, Math.min(maxH, from + gs.dy))); cur = v; setRoom(v); },
+      onPanResponderRelease: () => useApp.getState().set({ chatH: cur }),
+      onPanResponderTerminate: () => useApp.getState().set({ chatH: cur }),
+    });
+  });
+  const H = typing ? Math.min(room, MIN_ROOM) : room;
+  // Companions with desk poses lean on the table themselves (drawn in front of it, after the table).
+  const unit = Math.min(H / deskLine(1), (win.width - 6) / 480);
+  const size = Math.min(H / (1 - sink), win.width * 0.86);
+  const paw = trace || desk ? undefined : PAW[active];
   // Paws leave the table while the companion jumps or waves.
   const up = BRIGHT.includes(mood.k);
   const emote = EMOTE[mood.k];
@@ -104,16 +124,16 @@ export default function ChatScreen() {
         } />
         <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
           {/* The companion stands behind the "table" the conversation lies on: its legs are hidden by the table edge. */}
-          {desk ? <View style={{ height: deskLine(unit) }} /> : (
-          <View style={[s.stage, { height: size * (1 - sink) }]}>
-            <View style={{ width: size, height: size, position: 'absolute', top: 0 }}>
+          {desk ? <View style={{ height: H }} /> : (
+          <View style={[s.stage, { height: H }]}>
+            <View style={{ width: size, height: size, position: 'absolute', top: H - size * (1 - sink) }}>
               <Stage key={`${active}-${evolved}`} art={art} tap={tap} size={size} mood={mood} />
               {bubble}
             </View>
           </View>
           )}
           <View style={s.desk}>
-            <View style={s.lip} />
+            <View {...grip.panHandlers} hitSlop={{ top: 14, bottom: 12 }} style={s.lip}><View style={[s.grip, { right: undefined, left: 26 }]} /><View style={s.grip} /></View>
             {paw && !up ? (
               <>
                 <View style={[s.paw, { backgroundColor: paw, left: '50%', marginLeft: -size * 0.27 - 15 }]} />
@@ -154,7 +174,7 @@ export default function ChatScreen() {
             </Raised>
           </View>
           </View>
-          {desk ? <DeskStage art={desk} unit={unit} mood={mood} typing={typing || text.length > 0}>{bubble}</DeskStage> : null}
+          {desk ? <DeskStage art={desk} unit={unit} top={H - deskLine(unit)} mood={mood} typing={typing || text.length > 0}>{bubble}</DeskStage> : null}
         </KeyboardAvoidingView>
       </Page>
     </Sky>
@@ -167,7 +187,8 @@ const s = StyleSheet.create({
     flex: 1, marginHorizontal: 10, backgroundColor: C.cream, borderTopLeftRadius: 26, borderTopRightRadius: 26,
     borderBottomLeftRadius: 22, borderBottomRightRadius: 22, borderWidth: 2, borderBottomWidth: 5, borderColor: '#DDBE94', paddingBottom: 4,
   },
-  lip: { height: 16, backgroundColor: '#EBD3B3', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderBottomWidth: 4, borderBottomColor: '#DDBE94' },
+  grip: { position: 'absolute', right: 26, top: 5, width: 44, height: 6, borderRadius: 3, backgroundColor: '#C9A678' },
+  lip: { height: 18, backgroundColor: '#EBD3B3', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderBottomWidth: 4, borderBottomColor: '#DDBE94' },
   paw: { position: 'absolute', top: -13, width: 30, height: 24, borderRadius: 12, borderWidth: 3, borderColor: '#43283F' },
   emote: {
     position: 'absolute', right: -6, top: 4, minWidth: 44, height: 44, paddingHorizontal: 10, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
