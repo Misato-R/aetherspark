@@ -29,6 +29,18 @@ const GREET: Record<HomeId, W2> = {
   van: ['欢迎。地方小，你随便坐。', 'Welcome. It is a small place. Sit wherever you like.'],
   dina: ['欢迎来我家！……我刚刚没在睡觉。', 'Welcome to my home! …I was not asleep just now.'],
 };
+/** Building at the campfire. Spark comes from moving, wood and stone from adventures (or a trade); both are needed. */
+type Cost = { sparks: number; wood: number; stone: number };
+const ISLET: { name: W2; about: W2; line: W2; cost: Cost }[] = [
+  { name: ['花田小岛', 'Flower-field islet'], about: ['从东边的海里升起一座开满花的小岛，有风车和长椅。', 'An islet full of flowers rises from the sea to the east, with a windmill and a bench.'], line: ['东边的海里冒出了一座开满花的小岛！', 'An islet full of flowers has risen from the sea to the east!'], cost: { sparks: 10, wood: 4, stone: 2 } },
+  { name: ['观星小岛', 'Star-watching islet'], about: ['北边的观星小岛，有望远镜和野餐垫，晚上能看星星。', 'A star-watching islet to the north, with a telescope and a picnic blanket for the night sky.'], line: ['北边多了一座观星小岛，今晚可以一起看星星了。', 'There is a star-watching islet to the north now. We can watch the stars together tonight.'], cost: { sparks: 20, wood: 6, stone: 4 } },
+];
+const REPAIR: Cost = { sparks: 5, wood: 2, stone: 1 };
+const REPAIR_LINE: Record<HomeId, W2> = {
+  kiri: ['……修得还不错嘛。哼，谢谢你。', '…Not bad at all. Hmph, thank you.'],
+  van: ['屋顶不漏了。今晚的岗，我站得更安心。', 'The roof no longer leaks. I will stand tonight’s watch with an easier mind.'],
+  dina: ['哇，新家亮晶晶的！我要在这里睡个好觉……啊不对，是练拳！', 'Wow, the new home sparkles! I shall have a good sleep here… no wait, boxing practice!'],
+};
 const TRADES = [
   { k: 'wood' as const, cost: 10, zh: '木材', en: 'wood' },
   { k: 'stone' as const, cost: 15, zh: '石头', en: 'stone' },
@@ -39,7 +51,7 @@ export default function HomeScreen() {
   useEffect(() => { record('home'); }, []);
   const tr = useTr();
   const ins = useSafeAreaInsets();
-  const { sparks, lang, mats, companions, traces } = useApp();
+  const { sparks, lang, mats, companions, traces, islets, repaired } = useApp();
   const L = lang === 'zh' ? 0 : 1;
   const island = useRef<Home3DRef>(null);
   const [pick, setPick] = useState<HomePick>(null);
@@ -47,6 +59,8 @@ export default function HomeScreen() {
   const [last, setLast] = useState('');
   const [shown, setShown] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState<'trade' | 'build'>('trade');
+  const [note, setNote] = useState('');
   const [room, setRoom] = useState<HomeId | null>(null);
   useFocusEffect(useCallback(() => { setShown(true); return () => setShown(false); }, []));
   const hour = nowDate().getHours();
@@ -62,7 +76,7 @@ export default function HomeScreen() {
       else if (p?.kind === 'prop') { const it = ROOM_PROPS[p.id].find((x) => x.id === p.prop); if (it) island.current?.say(p.id, it.line[L]); setPick(p); }
       return;
     }
-    setLast('');
+    setLast(''); setNote('');
     if (p?.kind === 'fire') {
       if (pick?.kind === 'fire') return;
       setPick(null); setBusy(true);
@@ -83,6 +97,22 @@ export default function HomeScreen() {
       `Spent ${t.cost} Spark (${st.sparks} → ${st.sparks - t.cost}), got 1 ${t.en} (${st.mats[t.k]} → ${st.mats[t.k] + 1}).`));
   };
   const close = () => { setPick(null); island.current?.overview(); };
+  const can = (c: Cost) => sparks >= c.sparks && mats.wood >= c.wood && mats.stone >= c.stone;
+  const costText = (c: Cost) => tr(`${c.sparks} Spark · 木材 ${c.wood} · 石头 ${c.stone}`, `${c.sparks} Spark · ${c.wood} wood · ${c.stone} stone`);
+  const pay = (c: Cost) => { const st = useApp.getState(); return { sparks: st.sparks - c.sparks, mats: { wood: st.mats.wood - c.wood, stone: st.mats.stone - c.stone } }; };
+  const expand = () => {
+    const it = ISLET[islets];
+    if (!it || !can(it.cost)) return;
+    setPick(null); setBusy(true);
+    island.current?.raise(islets, () => { setBusy(false); setNote(it.line[L]); });
+    useApp.getState().set({ ...pay(it.cost), islets: islets + 1 });
+  };
+  const repair = (id: HomeId) => {
+    if (repaired.includes(id) || !can(REPAIR)) return;
+    setPick(null); setBusy(true);
+    island.current?.repair(id, REPAIR_LINE[id][L], () => { setBusy(false); setNote(tr(`${HOUSE[id].name[0]}修好了，门口多了花盆和小旗子。`, `${HOUSE[id].name[1]} is repaired: planters and a little flag by the door.`)); });
+    useApp.getState().set({ ...pay(REPAIR), repaired: [...repaired, id] });
+  };
   const enter = (id: HomeId) => { setPick(null); setRoom(id); island.current?.enter(id, GREET[id][L]); };
   const leave = useCallback(() => { if (!room) return; island.current?.leave(); setPick({ kind: 'house', id: room }); setRoom(null); }, [room]);
   useEffect(() => {
@@ -94,7 +124,7 @@ export default function HomeScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: night ? '#1c2547' : '#bfe9f5' }}>
-      <Home3D ref={island} style={StyleSheet.absoluteFill} residents={residents} night={night} paused={!shown} labels={labels} onPick={onPick} />
+      <Home3D ref={island} style={StyleSheet.absoluteFill} residents={residents} night={night} paused={!shown} islets={islets} repaired={repaired as HomeId[]} labels={labels} onPick={onPick} />
       <View style={{ paddingTop: ins.top + 8 }} pointerEvents="box-none">
         <TopBar back={room ? tr('出门', 'Leave') : tr('返回', 'Back')} onBack={room ? leave : undefined} right={<Pill label={`✦ ${sparks} Spark`} />} />
       </View>
@@ -116,15 +146,46 @@ export default function HomeScreen() {
           </View>
         ) : pick?.kind === 'fire' ? (
           <View style={s.card}>
-            <View style={s.row}><Tag label={tr('营火兑换', 'Campfire trade')} color={C.tag} /><Pressable onPress={close} hitSlop={10}><Text style={s.x}>{tr('关闭', 'Close')}</Text></Pressable></View>
-            <Text style={[F.small, { marginTop: 6 }]}>{tr('用运动攒的 Spark 换建小岛的材料。每次都写清楚花了多少、得到什么。', 'Trade the Spark you earned by moving for building materials. Every trade shows what it costs and what you get.')}</Text>
-            {TRADES.map((t) => (
-              <View key={t.k} style={s.trade}>
-                <Text style={[F.body, { flex: 1 }]}>{tr(`${t.cost} Spark → 1 ${t.zh}`, `${t.cost} Spark → 1 ${t.en}`)}<Text style={F.small}>{tr(`   已有 ${mats[t.k]}`, `   have ${mats[t.k]}`)}</Text></Text>
-                <Btn small label={tr('换', 'Trade')} tone={sparks >= t.cost ? 'yellow' : 'white'} disabled={sparks < t.cost} onPress={() => trade(t)} />
+            <View style={s.row}>
+              <View style={s.tabs}>
+                {(['trade', 'build'] as const).map((k) => (
+                  <Pressable key={k} onPress={() => setTab(k)} style={[s.tab, tab === k && s.tabOn]}><Text style={[s.tabText, tab === k && { color: C.ink }]}>{k === 'trade' ? tr('兑换', 'Trade') : tr('建造', 'Build')}</Text></Pressable>
+                ))}
               </View>
-            ))}
-            {last ? <Text style={[F.small, { marginTop: 8, color: C.leaf, fontWeight: '700' }]}>{last}</Text> : null}
+              <Pressable onPress={close} hitSlop={10}><Text style={s.x}>{tr('关闭', 'Close')}</Text></Pressable>
+            </View>
+            <Text style={[F.small, { marginTop: 8, color: C.inkSoft, fontWeight: '700' }]}>{tr(`你有 ${sparks} Spark · 木材 ${mats.wood} · 石头 ${mats.stone}`, `You have ${sparks} Spark · ${mats.wood} wood · ${mats.stone} stone`)}</Text>
+            {tab === 'trade' ? <>
+              <Text style={[F.small, { marginTop: 6 }]}>{tr('材料主要在冒险路上收集；不够的时候可以用运动攒的 Spark 换。每次都写清楚花了多少、得到什么。', 'Materials mostly come from adventures; when short, trade the Spark you earned by moving. Every trade shows what it costs and what you get.')}</Text>
+              {TRADES.map((t) => (
+                <View key={t.k} style={s.trade}>
+                  <Text style={[F.body, { flex: 1 }]}>{tr(`${t.cost} Spark → 1 ${t.zh}`, `${t.cost} Spark → 1 ${t.en}`)}</Text>
+                  <Btn small label={tr('换', 'Trade')} tone={sparks >= t.cost ? 'yellow' : 'white'} disabled={sparks < t.cost} onPress={() => trade(t)} />
+                </View>
+              ))}
+              {last ? <Text style={[F.small, { marginTop: 8, color: C.leaf, fontWeight: '700' }]}>{last}</Text> : null}
+            </> : <>
+              <View style={s.trade}>
+                {ISLET[islets] ? <>
+                  <View style={{ flex: 1 }}>
+                    <Text style={F.body}>{tr(`扩建：${ISLET[islets].name[0]}`, `Expand: ${ISLET[islets].name[1]}`)}</Text>
+                    <Text style={F.small}>{ISLET[islets].about[L]}</Text>
+                    <Text style={[F.small, s.cost]}>{costText(ISLET[islets].cost)}</Text>
+                  </View>
+                  <Btn small label={tr('扩建', 'Expand')} tone={can(ISLET[islets].cost) ? 'yellow' : 'white'} disabled={!can(ISLET[islets].cost)} onPress={expand} />
+                </> : <Text style={[F.small, { flex: 1 }]}>{tr('附近的海域都开发完了。', 'The nearby waters are all built on.')}</Text>}
+              </View>
+              {residents.map((id) => (
+                <View key={id} style={s.trade}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={F.body}>{tr(`修缮：${HOUSE[id].name[0]}`, `Repair: ${HOUSE[id].name[1]}`)}</Text>
+                    <Text style={F.small}>{repaired.includes(id) ? tr('已经修好了，门口多了花盆和小旗子。', 'Repaired: planters and a little flag by the door.') : tr('刚搬来，墙上还钉着木板。', 'Just moved in. There are still boards nailed to the wall.')}</Text>
+                    {repaired.includes(id) ? null : <Text style={[F.small, s.cost]}>{costText(REPAIR)}</Text>}
+                  </View>
+                  <Btn small label={repaired.includes(id) ? tr('已修缮', 'Done') : tr('修缮', 'Repair')} tone={!repaired.includes(id) && can(REPAIR) ? 'yellow' : 'white'} disabled={repaired.includes(id) || !can(REPAIR)} onPress={() => repair(id)} />
+                </View>
+              ))}
+            </>}
           </View>
         ) : pick?.kind === 'house' ? (
           <View style={s.card}>
@@ -150,6 +211,7 @@ export default function HomeScreen() {
           </View>
         ) : (
           <View style={s.card}>
+            {note ? <Text style={[F.body, { marginBottom: 8, color: C.leaf, fontWeight: '700' }]}>{note}</Text> : null}
             <Text style={F.small}>{tr('拖动可以移动视角，双指缩放。点一下伙伴、房子或营火看看。', 'Drag to move around, pinch to zoom. Tap a companion, a house or the campfire.')}</Text>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
               <Mark id="island.trade" style={{ flex: 1 }}><Btn small label={tr('营火兑换', 'Campfire trade')} tone="yellow" onPress={() => onPick({ kind: 'fire' })} /></Mark>
@@ -171,4 +233,9 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   x: { fontSize: 13, fontWeight: '800', color: C.leaf },
   trade: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
+  tabs: { flexDirection: 'row', backgroundColor: C.leafPale, borderRadius: 12, padding: 3 },
+  tab: { paddingHorizontal: 16, paddingVertical: 6, borderRadius: 10 },
+  tabOn: { backgroundColor: C.white },
+  tabText: { fontSize: 14, fontWeight: '800', color: C.inkSoft },
+  cost: { marginTop: 2, color: C.ink, fontWeight: '700' },
 });

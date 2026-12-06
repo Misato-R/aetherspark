@@ -99,6 +99,9 @@ type State = {
   tourDone: boolean;
   /** Materials traded at the island campfire. */
   mats: { wood: number; stone: number };
+  /** Building at the campfire: how many islets are raised (0 to 2), and which homes are repaired. */
+  islets: number;
+  repaired: string[];
   tips: Record<string, boolean>;
   /** The help button in the corner (guide.tsx) can be switched off on the guide page. */
   helpOff: boolean;
@@ -162,6 +165,8 @@ const initial = {
   pendingNudge: undefined,
   tourDone: false,
   mats: { wood: 0, stone: 0 },
+  islets: 0,
+  repaired: [] as string[],
   tips: {} as Record<string, boolean>,
   helpOff: false,
   chatH: 0,

@@ -4,7 +4,7 @@ import { Image, PanResponder, StyleSheet, Text, View, type ImageSourcePropType, 
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { hex, MeshKit, type Built, type V3 } from './home3d/kit';
 import { buildRoom, HOST, type Room } from './home3d/room';
-import { buildWorld, height, HOMES, walkable, type HomeId, type World } from './home3d/world';
+import { buildDeco, buildIslet, buildWorld, height, HOMES, ISLETS, walkable, type HomeId, type World } from './home3d/world';
 import { COMPANIONS } from './lore';
 import { C } from './theme';
 
@@ -21,27 +21,32 @@ export type Home3DRef = { turn: (deg: number) => void; overview: () => void; foc
   /** Walk in through the door of a home; the companion greets you inside. */
   enter: (id: HomeId, greet: string) => void;
   leave: () => void;
+  /** Raise islet `i` out of the sea (call before the level in `islets` goes up), then `done` runs. */
+  raise: (i: number, done: () => void) => void;
+  /** Play the repair of a house (call before it joins `repaired`): dust, then the new look and the companion's thanks. */
+  repair: (id: HomeId, line: string, done: () => void) => void;
 };
 type Props = {
-  residents: HomeId[]; night: boolean; paused?: boolean; labels: Partial<Record<HomeId | 'camp', string>>;
+  residents: HomeId[]; night: boolean; paused?: boolean; islets?: number; repaired?: HomeId[]; labels: Partial<Record<HomeId | 'camp', string>>;
   onPick: (p: HomePick) => void; onReady?: () => void; ref?: Ref<Home3DRef>; style?: StyleProp<ViewStyle>;
 };
 
 const VS = `
 attribute vec3 aPos; attribute vec3 aCol; attribute vec3 aNrm; attribute vec3 aSm;
-uniform mat4 uVP; uniform vec3 uOff; uniform float uScale; uniform float uOutline; uniform float uWave; uniform float uTime;
+uniform mat4 uVP; uniform vec3 uOff; uniform float uScale; uniform float uOutline; uniform float uWave; uniform float uTime; uniform vec2 uSpin;
 varying vec3 vCol; varying vec3 vN; varying vec3 vWp;
 void main() {
-  vec3 p = aPos * uScale + uOff;
+  mat2 r = mat2(uSpin.x, uSpin.y, -uSpin.y, uSpin.x);
+  vec3 p = vec3(r * aPos.xy, aPos.z) * uScale + uOff;
   if (uWave > 0.5) p.y += sin(p.x * 0.55 + uTime * 1.3) * 0.07 + cos(p.z * 0.45 + uTime) * 0.06;
-  p += aSm * uOutline;
-  vCol = aCol; vN = aNrm; vWp = p;
+  p += vec3(r * aSm.xy, aSm.z) * uOutline;
+  vCol = aCol; vN = vec3(r * aNrm.xy, aNrm.z); vWp = p;
   gl_Position = uVP * vec4(p, 1.0);
 }`;
 const FS = `
 precision mediump float;
 uniform vec3 uSun; uniform vec3 uSunCol; uniform vec3 uAmb; uniform vec3 uFog; uniform vec3 uInk;
-uniform float uEmission; uniform float uIsInk; uniform float uNight;
+uniform float uEmission; uniform float uIsInk; uniform float uNight; uniform vec3 uTint;
 varying vec3 vCol; varying vec3 vN; varying vec3 vWp;
 void main() {
   vec3 c;
@@ -49,9 +54,10 @@ void main() {
   else {
     float ndl = dot(normalize(vN), uSun);
     float lit = smoothstep(-0.05, 0.35, ndl) * 0.75 + 0.25 * clamp(ndl, 0.0, 1.0);
-    c = vCol * (uAmb + uSunCol * lit) + vCol * uEmission;
+    vec3 k = vCol * uTint;
+    c = k * (uAmb + uSunCol * lit) + k * uEmission;
   }
-  float d = clamp((length(vWp.xz) - 20.0) / 30.0, 0.0, 1.0);
+  float d = clamp((length(vWp.xz) - 28.0) / 30.0, 0.0, 1.0);
   gl_FragColor = vec4(mix(c, uFog, d * 0.85), 1.0);
 }`;
 
@@ -107,7 +113,7 @@ function Sign({ sv, text }: { sv: SharedValue<Spot>; text?: string }) {
   return <Animated.View pointerEvents="none" style={[s.sign, st]}><Text style={s.signText} numberOfLines={1}>{text ?? ''}</Text></Animated.View>;
 }
 
-export function Home3D({ residents, night, paused, labels, onPick, onReady, ref, style }: Props) {
+export function Home3D({ residents, night, paused, islets = 0, repaired = [], labels, onPick, onReady, ref, style }: Props) {
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [ready, setReady] = useState(false);
   const [says, setSays] = useState<Partial<Record<Who, string>>>({});
@@ -115,12 +121,13 @@ export function Home3D({ residents, night, paused, labels, onPick, onReady, ref,
   const lv = { kiri: useSharedValue<Spot>([0, 0, 0, 0, 1, 0]), van: useSharedValue<Spot>([0, 0, 0, 0, 1, 0]), dina: useSharedValue<Spot>([0, 0, 0, 0, 1, 0]), camp: useSharedValue<Spot>([0, 0, 0, 0, 1, 0]) };
   // Everything the frame loop reads lives in one mutable object, so the loop never needs to be restarted.
   const live = useRef({
-    residents, night, paused, onPick, size, sv, lv,
+    residents, night, paused, islets, repaired, onPick, size, sv, lv,
+    rise: undefined as { i: number; t: number; done: () => void } | undefined, hold: null as HomeId | null,
     pivot: [0, 0, 0.5] as V3, pivotGoal: [0, 0, 0.5] as V3, yaw: 0, yawGoal: 0, zoom: 21, zoomGoal: 21,
     pals: {} as Partial<Record<HomeId, Pal>>, vp: new Float32Array(16) as Mat, eye: [0, 0, 0] as V3, stop: false, world: cached, sayTimer: {} as Partial<Record<Who, ReturnType<typeof setTimeout>>>,
     room: null as HomeId | null, roomData: undefined as Room | undefined, flare: 0, puffs: [] as Puff[], puffQueue: 0, puffClock: 0, puffN: 0,
   });
-  useEffect(() => { Object.assign(live.current, { residents, night, paused, onPick, size }); });
+  useEffect(() => { Object.assign(live.current, { residents, night, paused, islets, repaired, onPick, size }); });
   useEffect(() => { const L = live.current; L.stop = false; return () => { L.stop = true; }; }, []);
 
   const say = (who: Who, text: string) => {
@@ -165,6 +172,23 @@ export function Home3D({ residents, night, paused, labels, onPick, onReady, ref,
         L.room = id; L.yaw = L.yawGoal = 0; L.pivot = [...ROOM_PIVOT]; L.pivotGoal = [...ROOM_PIVOT]; L.zoom = 5; L.zoomGoal = 7.6;
         setTimeout(() => { if (!L.stop && L.room === id) say(id, greet); }, 600);
       }, 700);
+    },
+    raise: (i, done) => {
+      const L = live.current, c = ISLETS[i].c, l = Math.hypot(c[0], c[1]);
+      L.rise = { i, t: -1, done };
+      L.pivotGoal = [c[0] - (c[0] / l) * 5, 0, c[1] - (c[1] / l) * 5]; L.zoomGoal = 26;
+    },
+    repair: (id, line, done) => {
+      const L = live.current, w = L.world;
+      if (!w) { done(); return; }
+      const q = w.at[id].pos;
+      L.hold = id; L.pivotGoal = [q[0], q[1] + 1.2, q[2] - 2.2]; L.zoomGoal = 12;
+      setTimeout(() => {
+        if (L.stop) return;
+        for (let n = 0; n < 12; n++) { const r = () => Math.random() * 2 - 1; L.puffs.push({ p: [q[0] + r() * 1.6, q[1] + 0.6 + Math.random() * 1.6, q[2] - 1 + r() * 1.2], v: [r() * 0.5, 0.5 + Math.random() * 0.6, r() * 0.5], age: 0, life: 1 + Math.random() * 0.6, size: 0.35 + Math.random() * 0.3, i: L.puffN++ }); }
+        setTimeout(() => { if (L.stop) return; L.hold = null; if (L.residents.includes(id)) say(id, line); }, 450);
+        setTimeout(() => { if (!L.stop) done(); }, 3200);
+      }, 900);
     },
     leave: () => {
       const L = live.current, w = L.world, id = L.room;
@@ -226,7 +250,7 @@ export function Home3D({ residents, night, paused, labels, onPick, onReady, ref,
         if (!moved || L.room) return;
         const k = L.zoom / Math.max(1, L.size.w), cy = Math.cos(L.yaw), sy = Math.sin(L.yaw);
         const px = L.pivotGoal[0] - (cy * dx - sy * dy * 1.3) * k, pz = L.pivotGoal[2] - (-sy * dx - cy * dy * 1.3) * k;
-        L.pivotGoal = [Math.max(-11, Math.min(11, px)), L.pivotGoal[1], Math.max(-12, Math.min(11, pz))];
+        L.pivotGoal = [Math.max(-11, Math.min(L.islets > 0 ? 24 : 11, px)), L.pivotGoal[1], Math.max(-12, Math.min(L.islets > 1 ? 24 : 11, pz))];
       },
       onPanResponderRelease: (e) => { if (!moved) tap(e.nativeEvent.locationX, e.nativeEvent.locationY); },
     });
@@ -239,7 +263,7 @@ export function Home3D({ residents, night, paused, labels, onPick, onReady, ref,
     const prog = gl.createProgram()!;
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
     const U = (n: string) => gl.getUniformLocation(prog, n);
-    const u = { vp: U('uVP'), off: U('uOff'), scale: U('uScale'), outline: U('uOutline'), wave: U('uWave'), time: U('uTime'), sun: U('uSun'), sunCol: U('uSunCol'), amb: U('uAmb'), fog: U('uFog'), ink: U('uInk'), em: U('uEmission'), isInk: U('uIsInk'), night: U('uNight') };
+    const u = { vp: U('uVP'), off: U('uOff'), scale: U('uScale'), outline: U('uOutline'), wave: U('uWave'), time: U('uTime'), sun: U('uSun'), sunCol: U('uSunCol'), amb: U('uAmb'), fog: U('uFog'), ink: U('uInk'), em: U('uEmission'), isInk: U('uIsInk'), night: U('uNight'), spin: U('uSpin'), tint: U('uTint') };
     const attrs = ['aPos', 'aCol', 'aNrm', 'aSm'].map((n) => gl.getAttribLocation(prog, n));
     const buf = (b: Built) => { const o = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, o); gl.bufferData(gl.ARRAY_BUFFER, b.data, gl.STATIC_DRAW); return { o, n: b.count }; };
     const M = {
@@ -249,12 +273,16 @@ export function Home3D({ residents, night, paused, labels, onPick, onReady, ref,
     const puffKit = new MeshKit(); puffKit.blob([0, 0, 0], 1, hex('dcd6e6'), 0.14, 3);
     const puffMesh = buf(puffKit.build());
     type Buf = { o: WebGLBuffer; n: number };
+    const deco = Object.fromEntries(HOMES.map((id) => { const d = buildDeco(id); return [id, { worn: buf(d.worn), cozy: buf(d.cozy) }]; })) as Record<HomeId, { worn: Buf; cozy: Buf }>;
+    const isl: { terrain: Buf; props: Buf; flat: Buf; glow: Buf; bridge: Buf; blades?: Buf; bladesAt?: V3; centre: V3 }[] = [];
     let R: { id: HomeId; shell: Buf; winDay: Buf; winNight: Buf; things: Buf; glow: Buf; detail: Buf } | undefined;
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.frontFace(gl.CW);
     const s3 = Math.hypot(0.5, 0.78, 0.42);
     gl.uniform3f(u.sun, -0.5 / s3, 0.78 / s3, 0.42 / s3);
     const ink = hex('3b2a4a'); gl.uniform3f(u.ink, ink[0], ink[1], ink[2]);
-    const draw = (m: { o: WebGLBuffer; n: number }, o: { outline?: number; em?: number; wave?: boolean; off?: V3; scale?: number } = {}) => {
+    const draw = (m: { o: WebGLBuffer; n: number }, o: { outline?: number; em?: number; wave?: boolean; off?: V3; scale?: number; spin?: number; tint?: V3 } = {}) => {
+      if (!m.n) return;
+      gl.uniform2f(u.spin, Math.cos(o.spin ?? 0), Math.sin(o.spin ?? 0)); const tn = o.tint ?? [1, 1, 1]; gl.uniform3f(u.tint, tn[0], tn[1], tn[2]);
       gl.bindBuffer(gl.ARRAY_BUFFER, m.o);
       attrs.forEach((a, i) => { if (a >= 0) { gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 3, gl.FLOAT, false, 48, i * 12); } });
       const off = o.off ?? [0, 0, 0];
@@ -333,6 +361,15 @@ export function Home3D({ residents, night, paused, labels, onPick, onReady, ref,
         return;
       }
 
+      // islets: built the first time they are needed; one may be rising out of the sea
+      const want = Math.max(L.islets, L.rise ? L.rise.i + 1 : 0);
+      while (isl.length < Math.min(want, ISLETS.length)) { const d = buildIslet(isl.length); isl.push({ terrain: buf(d.terrain), props: buf(d.props), flat: buf(d.flat), glow: buf(d.glow), bridge: buf(d.bridge), blades: d.blades ? buf(d.blades) : undefined, bladesAt: d.bladesAt, centre: d.centre }); }
+      if (L.rise) {
+        const rs = L.rise, c = ISLETS[rs.i].c; rs.t += dt;
+        if (rs.t > 0 && rs.t < 2.2 && Math.random() < 0.3) { const r = () => Math.random() * 2 - 1; L.puffs.push({ p: [c[0] + r() * 5, -0.7, c[1] + r() * 4], v: [r() * 0.3, 0.8 + Math.random() * 0.5, r() * 0.3], age: 0, life: 1 + Math.random() * 0.6, size: 0.4 + Math.random() * 0.4, i: L.puffN++ }); }
+        if (rs.t > 3.6) { L.rise = undefined; rs.done(); }
+      }
+
       // campfire smoke
       if (L.flare > 0) L.flare = Math.max(0, L.flare - dt * 0.7);
       if (L.puffQueue > 0) {
@@ -360,11 +397,24 @@ export function Home3D({ residents, night, paused, labels, onPick, onReady, ref,
       if (n) { gl.uniform3f(u.sunCol, 0.2, 0.24, 0.38); gl.uniform3f(u.amb, 0.27, 0.3, 0.5); } else { gl.uniform3f(u.sunCol, 0.5, 0.47, 0.4); gl.uniform3f(u.amb, 0.56, 0.58, 0.66); }
       draw(M.terrain); draw(M.flat); draw(M.props, { outline: 0.035 }); draw(M.glow, { em: n ? 1.0 : 0.2 });
       for (const id of HOMES) {
-        if (L.residents.includes(id)) { draw(M.house[id].body, { outline: 0.035 }); draw(M.house[id].glow, { em: n ? 1.1 : 0.12 }); }
+        if (L.residents.includes(id)) {
+          const worn = !L.repaired.includes(id) || L.hold === id;
+          draw(M.house[id].body, { outline: 0.035, tint: worn ? [0.86, 0.83, 0.8] : undefined }); draw(M.house[id].glow, { em: n ? 1.1 : 0.12 });
+          draw(worn ? deco[id].worn : deco[id].cozy, { outline: 0.035 });
+        }
         else draw(M.plot[id], { outline: 0.035 });
       }
       draw(M.flame, { em: 0.95 + L.flare, off: w.fire, scale: 1.3 * (1 + L.flare * 0.7) * (1 + Math.sin(t * 9) * 0.08 + Math.sin(t * 13.7) * 0.05) });
       for (const p of L.puffs) { const q = p.age / p.life; if (q < 1) draw(puffMesh, { off: p.p, scale: p.size * Math.sin(q * Math.PI) * (0.6 + q), em: 0.06, outline: 0.02 }); }
+      isl.forEach((m, i) => {
+        const rs = L.rise?.i === i ? L.rise : undefined;
+        if (!rs && i >= L.islets) return;
+        if (rs && rs.t < 0) return;
+        const q = rs ? Math.min(1, rs.t / 2.2) : 1, off: V3 = [q < 1 ? Math.sin(rs!.t * 40) * 0.04 * (1 - q) : 0, -3.2 * (1 - q) * (1 - q) + Math.sin(q * Math.PI) * 0.2 * (1 - q), 0];
+        draw(m.terrain, { off }); draw(m.flat, { off }); draw(m.props, { outline: 0.035, off }); draw(m.glow, { em: n ? 1.0 : 0.2, off });
+        if (m.blades && m.bladesAt) draw(m.blades, { outline: 0.035, off: [m.bladesAt[0] + off[0], m.bladesAt[1] + off[1], m.bladesAt[2]], spin: t * 0.9 });
+        if (!rs || rs.t > 2.5) draw(m.bridge, { outline: 0.035 });
+      });
       draw(M.sea, { wave: true, em: n ? 0.02 : 0.08 });
       gl.flush(); gl.endFrameEXP();
 

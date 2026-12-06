@@ -362,3 +362,108 @@ export function walkable(w: World, id: HomeId, x: number, z: number) {
   return !w.blockers.some((b) => Math.hypot(b[0] - x, b[1] - z) < b[2] + 0.15);
 }
 
+
+// ---------------------------------------------------------------- building: islets raised from the sea, and house repairs
+export const ISLETS: { c: P2; half: P2; r: number }[] = [
+  { c: [22, 0.5], half: [7, 6.2], r: 3.5 },   // flower-field islet to the east
+  { c: [-6.5, 22.5], half: [7.2, 5.6], r: 3.5 }, // star-watching islet to the north
+];
+export const isletEdge = (i: number, x: number, z: number) => { const s = ISLETS[i]; return roundRect(x - s.c[0], z - s.c[1], s.half[0], s.half[1], s.r) + noise(x + 40 * (i + 1), z, 0.25) * 1.4; };
+const isletHeight = (i: number, x: number, z: number) => (isletEdge(i, x, z) < -2.2 ? 0 : -2.2);
+
+function bridge(k: MeshKit, len: number) {
+  const n = Math.max(2, Math.round(len / 0.45));
+  for (let i = 0; i < n; i++) k.box([0, -0.04 + Math.sin((Math.PI * (i + 0.5)) / n) * 0.35, ((i + 0.5) * len) / n], [1.4, 0.09, len / n - 0.05], i % 2 === 0 ? Pal.Wood : mix(Pal.Wood, Pal.WoodDark, 0.3));
+  const posts = Math.max(2, Math.round(len / 1.6) + 1);
+  for (let i = 0; i < posts; i++) {
+    const z = (len * i) / (posts - 1), y = Math.sin((Math.PI * z) / len) * 0.35;
+    for (const x of [-0.66, 0.66]) { k.box([x, y + 0.3, z], [0.1, 0.65, 0.1], Pal.WoodDark); k.box([x, y - 1.2, z], [0.14, 2.2, 0.14], Pal.WoodDark); }
+    if (i > 0) {
+      const zp = (len * (i - 1)) / (posts - 1), yp = Math.sin((Math.PI * zp) / len) * 0.35, dy = y - yp, dz = z - zp;
+      for (const x of [-0.66, 0.66]) k.with(trs([x, (y + yp) / 2 + 0.58, (z + zp) / 2], [(-Math.atan2(dy, dz) * 180) / Math.PI, 0, 0]), () => k.box([0, 0, 0], [0.07, 0.07, Math.hypot(dy, dz)], Pal.Cream));
+    }
+  }
+}
+function windmill(k: MeshKit) {
+  k.cyl(v(0, 0, 0), 8, 1.0, 0.65, 0, 3.0, Pal.Cream, undefined, 0.2);
+  k.cyl(v(0, 3.0, 0), 8, 0.85, 0, 0, 0.9, Pal.Coral, undefined, 0.2, true);
+  k.box(v(0, 0.6, -0.86), [0.6, 1.1, 0.2], Pal.WoodDark); k.box(v(0, 1.9, -0.72), [0.35, 0.35, 0.1], Pal.Sky);
+}
+/** The sails, round the origin in the x-y plane (they are spun in the shader). */
+function blades(k: MeshKit) {
+  k.with(trs([0, 0, 0], [90, 0, 0]), () => {
+    k.cyl(v(0, 0, 0), 6, 0.14, 0.14, -0.2, 0.05, Pal.WoodDark, undefined, 0, true);
+    for (let i = 0; i < 4; i++) k.with(trs([0, 0, 0], [0, i * 90, 0]), () => { k.box(v(0.9, 0, 0), [1.6, 0.05, 0.08], Pal.WoodDark); k.box(v(1.0, 0, 0.17), [1.3, 0.03, 0.3], Pal.White); });
+  });
+}
+function telescope(k: MeshKit) {
+  for (const a of [0, 120, 240]) k.with(trs([0, 0, 0], [0, a, 0]), () => k.with(trs([0.35, 0.6, 0], [0, 0, 17]), () => k.box(v(0, 0, 0), [0.06, 1.25, 0.06], Pal.WoodDark)));
+  k.with(trs([0, 1.25, 0], [-35, 0, 0]), () => { k.cyl(v(0, -0.15, 0), 8, 0.13, 0.11, 0, 1.1, hex('e2c46a'), undefined, 0, true); k.cyl(v(0, 0.95, 0), 8, 0.15, 0.15, 0, 0.12, Pal.Steel, undefined, 0, true); });
+}
+function picnic(k: MeshKit) {
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) k.box([-0.75 + i * 0.5, 0.02, -0.75 + j * 0.5], [0.5, 0.03, 0.5], (i + j) % 2 === 0 ? Pal.Coral : Pal.Cream);
+  k.cyl(v(0.4, 0.03, 0.3), 7, 0.25, 0.28, 0, 0.22, hex('d9bf7c')); k.blob(v(-0.4, 0.12, -0.3), [0.14, 0.1, 0.14], Pal.Coral, 0.1, 3);
+}
+
+export type IsletMesh = { terrain: Built; props: Built; flat: Built; glow: Built; bridge: Built; blades?: Built; bladesAt?: V3; centre: V3; dir: P2 };
+/** One islet with its things and the bridge to it, in world coordinates (drawn lifted from below while it rises). */
+export function buildIslet(i: number): IsletMesh {
+  const s = ISLETS[i], S = 0.5, ex = s.half[0] + 3.5, ez = s.half[1] + 3.5, X0 = s.c[0] - ex, Z0 = s.c[1] - ez, nx = Math.round((2 * ex) / S), nz = Math.round((2 * ez) / S);
+  const tk = new MeshKit(0.035);
+  const hgt = (a: number, b: number) => isletHeight(i, X0 + a * S, Z0 + b * S);
+  for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) {
+    const x0 = X0 + a * S, z0 = Z0 + b * S, x1 = x0 + S, z1 = z0 + S;
+    const p = v(x0, hgt(a, b), z0), q = v(x0, hgt(a, b + 1), z1), r = v(x1, hgt(a + 1, b + 1), z1), d = v(x1, hgt(a + 1, b), z0);
+    if (p[1] < -2.1 && q[1] < -2.1 && r[1] < -2.1 && d[1] < -2.1) continue;
+    if (((a + b) & 1) === 0) { tk.tri(p, q, r, terrainCol(p, q, r)); tk.tri(p, r, d, terrainCol(p, r, d)); }
+    else { tk.tri(p, q, d, terrainCol(p, q, d)); tk.tri(q, r, d, terrainCol(q, r, d)); }
+  }
+  const props = new MeshKit(0.035), flat = new MeshKit(), glow = new MeshKit(), rnd = new Rnd(100 + i);
+  const at = (dx: number, dz: number): V3 => [s.c[0] + dx, 0, s.c[1] + dz];
+  const put = (k: MeshKit, pos: V3, yaw: number, fn: () => void) => k.with(trs(pos, [0, yaw, 0]), fn);
+  let bl: Built | undefined, bladesAt: V3 | undefined;
+  if (i === 0) {
+    put(props, at(1.6, 1.2), 0, () => windmill(props));
+    const bk = new MeshKit(); blades(bk); bl = bk.build(); bladesAt = [s.c[0] + 1.6, 2.75, s.c[1] + 1.2 - 0.92];
+    for (let n = 0; n < 24; n++) { const dx = rnd.f() * 8 - 4.5, dz = rnd.f() * 6.5 - 3.8; if (Math.hypot(dx - 1.6, dz - 1.2) < 1.6) continue; put(flat, at(dx, dz), 0, () => flowers(flat, 500 + n)); }
+    put(props, at(-2.6, 2.2), 30, () => roundTree(props, 77));
+    put(props, at(-0.8, -1.6), 0, () => bench(props));
+  } else {
+    put(props, at(-1.2, 0.8), 200, () => telescope(props));
+    put(props, at(1.2, -0.6), 10, () => picnic(props));
+    const lm = trs(at(2.6, 0.4)); props.with(lm, () => glow.with(lm, () => lamp(props, glow)));
+    for (const p of [[2.8, 1.8], [-3.4, -1.4], [3.4, -1.9], [0.4, 2.6]]) put(props, at(p[0], p[1]), rnd.int(360), () => pineTree(props, 900 + Math.round(p[0] * 10)));
+    for (let n = 0; n < 5; n++) put(flat, at(rnd.f() * 5 - 2.5, rnd.f() * 3 - 2.8), 0, () => flowers(flat, 700 + n));
+  }
+  // the bridge: from the main island's shore to the islet's shore, along the line from the middle of the island
+  const l = Math.hypot(s.c[0], s.c[1]), dir: P2 = [s.c[0] / l, s.c[1] / l];
+  let a: P2 = [0, 0], b: P2 = s.c;
+  for (let t = 0; t < 30; t += 0.25) { const p: P2 = [dir[0] * t, dir[1] * t]; if (edge(p[0], p[1]) > -2.0) { a = [p[0] - dir[0] * 0.6, p[1] - dir[1] * 0.6]; break; } }
+  for (let t = 0; t < 30; t += 0.25) { const p: P2 = [a[0] + dir[0] * t, a[1] + dir[1] * t]; if (isletEdge(i, p[0], p[1]) < -2.3) { b = [p[0] + dir[0] * 0.6, p[1] + dir[1] * 0.6]; break; } }
+  const bk = new MeshKit(0.04);
+  bk.with(trs([a[0], 0, a[1]], [0, (Math.atan2(dir[0], dir[1]) * 180) / Math.PI, 0]), () => bridge(bk, Math.hypot(b[0] - a[0], b[1] - a[1])));
+  return { terrain: tk.build(), props: props.build(), flat: flat.build(), glow: glow.build(), bridge: bk.build(), blades: bl, bladesAt, centre: [s.c[0], 0, s.c[1]], dir };
+}
+
+const WALL_Z: Record<HomeId, number> = { kiri: -0.98, van: -1.33, dina: -1.55 }, DOOR_Z: Record<HomeId, number> = { kiri: -1.9, van: -2.05, dina: -2.15 };
+/** What a house shows before it is repaired (boards nailed on, a plank pile, a bucket) and after (planters, a door mat, a little flag). */
+export function buildDeco(id: HomeId): { worn: Built; cozy: Built } {
+  const pos = ground(PLOT[id][0], PLOT[id][1]), wz = WALL_Z[id], dz = DOOR_Z[id];
+  const w = new MeshKit(0.05), c = new MeshKit(0.03);
+  w.with(trs(pos), () => {
+    for (const r of [24, -18]) w.with(trs([-0.95, 1.15, wz - 0.06], [0, 0, r]), () => w.box(v(0, 0, 0), [0.75, 0.13, 0.04], hex('b5895f')));
+    for (let i = 0; i < 4; i++) w.box([-2.15, 0.06 + i * 0.09, -0.5 + (i & 1) * 0.08], [0.18, 0.08, 1.1], i % 2 === 0 ? Pal.Wood : hex('b5895f'));
+    w.cyl(v(-2.1, 0, -1.3), 6, 0.2, 0.24, 0, 0.35, hex('9aa3b5'));
+  });
+  c.with(trs(pos), () => {
+    for (const x of [-1.05, 1.05]) {
+      c.box([x, 0.2, dz + 0.25], [0.5, 0.4, 0.35], Pal.Coral, hex('8e6446'));
+      for (let i = 0; i < 3; i++) c.blob([x - 0.15 + i * 0.15, 0.5, dz + 0.25], 0.1, i === 1 ? Pal.Gold : hex('ffb3c7'), 0.1, i);
+      c.blob([x, 0.44, dz + 0.3], [0.24, 0.1, 0.15], Pal.Leaf2, 0.1, 2);
+    }
+    c.box([0, 0.02, dz - 0.1], [0.9, 0.03, 0.5], hex('ffd27a'));
+    c.box([1.9, 0.75, dz + 0.4], [0.07, 1.5, 0.07], Pal.WoodDark);
+    c.tri([1.93, 1.5, dz + 0.4], [1.93, 1.2, dz + 0.4], [2.4, 1.35, dz + 0.4], Pal.Gold); c.tri([1.93, 1.2, dz + 0.4], [1.93, 1.5, dz + 0.4], [2.4, 1.35, dz + 0.4], Pal.Gold);
+  });
+  return { worn: w.build(), cozy: c.build() };
+}
