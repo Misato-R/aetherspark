@@ -26,7 +26,8 @@ export default function CompanionScreen() {
   const scroll = useTourScroll();
   const { active, companions, lang, account, features, sessions, guardian, evolved, awake, awakeDay, bond, line, pendingStory, traceDay, sense, events, memories, know, clockShift, week, wx, acts: myActs, busyUntil, adv } = useApp();
   const busyOn = busyUntil > now();
-  const hm = (t: number) => { const d = new Date(t); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const [busyPick, setBusyPick] = useState(false);
+  const hm = (t: number) => { const d = new Date(t), tm = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`, n = nowDate(), days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime()) / 86400e3); return days === 0 ? tm : days >= 2 ? tr(`后天 ${tm}`, `${tm} in 2 days`) : tr(`明天 ${tm}`, `${tm} tomorrow`); };
   const done = todayMinutes(sessions);
   // Today's small goal follows the week plan (plan page) when something is planned for today.
   const planned = getWeek(week).days[todayIdx()];
@@ -188,11 +189,18 @@ export default function CompanionScreen() {
               <Btn label={tr('和它聊天', 'Chat')} tone="blue" icon={<IconChat size={18} color={C.white} />} style={{ flex: 1 }} small onPress={() => router.push('/chat')} />
               <Btn label={tr('记一笔', 'Log')} tone="green" icon={<IconPen size={18} color={C.leafDeep} />} style={{ flex: 1 }} small onPress={() => setLogOpen(true)} />
             </View>
-            <Pressable onPress={() => { Haptics.selectionAsync().catch(() => {}); setBusy(busyOn ? 0 : 2); }} style={[s.busy, busyOn && s.busyOn]}>
+            <Pressable onPress={() => { Haptics.selectionAsync().catch(() => {}); if (busyOn) setBusy(0); else setBusyPick(!busyPick); }} style={[s.busy, busyOn && s.busyOn]}>
               <Text style={{ fontSize: 15 }}>{busyOn ? '🔕' : '🔔'}</Text>
-              <Text style={[F.small, { flex: 1, fontWeight: '700', color: busyOn ? C.ink : C.inkSoft }]}>{busyOn ? tr(`忙碌模式开着，到 ${hm(busyUntil)} 前我不来打扰`, `Busy mode on. I stay away until ${hm(busyUntil)}`) : tr('我现在在忙：2 小时内先别提醒我', 'I am busy: no nudges for 2 hours')}</Text>
-              <Text style={[F.small, { color: C.leaf, fontWeight: '800' }]}>{busyOn ? tr('结束', 'End') : tr('打开', 'Turn on')}</Text>
+              <Text style={[F.small, { flex: 1, fontWeight: '700', color: busyOn ? C.ink : C.inkSoft }]}>{busyOn ? tr(`忙碌模式开着，到 ${hm(busyUntil)} 前我不来打扰`, `Busy mode on. I stay away until ${hm(busyUntil)}`) : tr('我现在在忙：先别提醒我', 'I am busy: hold the nudges')}</Text>
+              <Text style={[F.small, { color: C.leaf, fontWeight: '800' }]}>{busyOn ? tr('结束', 'End') : busyPick ? tr('收起', 'Close') : tr('选时长', 'How long')}</Text>
             </Pressable>
+            {busyPick && !busyOn ? (
+              <View style={{ flexDirection: 'row', gap: 6, marginTop: 8, marginRight: 58 }}>
+                {([[2, '2小时', '2 h'], [6, '半天', '6 h'], [24, '1 天', '1 day'], [48, '2 天', '2 days']] as const).map(([h, zh, en]) => (
+                  <Btn key={h} small tone="white" style={{ flex: 1 }} label={tr(zh, en)} onPress={() => { setBusy(h); setBusyPick(false); say(tr(`好，接下来 ${zh.replace(' ', '')}我安静点，你先忙。`, `Okay. I will keep quiet for ${en}. Go do your thing.`)); }} />
+                ))}
+              </View>
+            ) : null}
           </Card></View>
 
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
