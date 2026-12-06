@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { Chart, Spark } from '../../Chart';
 import { LogSheet } from '../../LogSheet';
-import { COMPANIONS } from '../../lore';
+import { COMPANIONS, type CompanionId } from '../../lore';
 import { agg, badges, dayLabel, fmt, KIND_NAME, METRICS, series, weekWords, type Metric } from '../../mind/stats';
 import { nowDate, useApp, useTr } from '../../store';
 import { C, F } from '../../theme';
@@ -17,7 +17,16 @@ const BADGE_ALL: { icon: keyof typeof BADGE_SIGN; tone: string; how: [string, st
   { icon: 'bolt', tone: C.leafBtn, how: ['动一次', 'Move once'] }, { icon: 'star', tone: C.tag, how: ['最多的一天', 'Your best day'] },
   { icon: 'flame', tone: C.coralDeep, how: ['连着 2 天', '2 days in a row'] }, { icon: 'clock', tone: C.blue, how: ['满 150 分钟', '150 minutes'] },
 ];
-const KIND_ICON = { walk: '🚶', stretch: '🧘', explore: '🧭', free: '✨' } as const;
+const KIND_ICON = { walk: 1, stretch: 1, explore: 1, free: 1 } as const;
+/** The companion doing each kind of activity. A companion without a picture for it shows its face instead. */
+const POSE: Partial<Record<CompanionId, Partial<Record<keyof typeof KIND_ICON | 'rest', ImageSourcePropType>>>> = {
+  kiri: {
+    walk: require('../../../assets/companions/kiri/run2.png'), stretch: require('../../../assets/companions/kiri/meditate.png'),
+    explore: require('../../../assets/companions/kiri/wave.png'), free: require('../../../assets/companions/kiri/hips.png'), rest: require('../../../assets/companions/kiri/curl.png'),
+  },
+  dina: { rest: require('../../../assets/companions/dina-sleepy.png') },
+  lumi: { rest: require('../../../assets/companions/lumi-night.png') },
+};
 const TILE_ICON: Record<string, string> = { steps: '👟', kcal: '🔥', heart: '❤️', hr: '❤️', sleep: '🌙' };
 const WEEK_GOAL = 70; // seven small goals of ten minutes: a reference, never a pass mark
 const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
@@ -146,7 +155,7 @@ export default function DataScreen() {
             <Text style={F.h3}>{tr('最近记录', 'Recent records')}</Text>
             {sessions.length ? diary.map((x, i) => (
               <View key={i} style={[s.rec, i === diary.length - 1 && { borderBottomWidth: 0 }]}>
-                <View style={[s.recIcon, x.rest && { backgroundColor: C.cream }]}><Text style={{ fontSize: 16 }}>{x.rest ? '🌙' : KIND_ICON[x.kind]}</Text></View>
+                <View style={[s.recIcon, x.rest && { backgroundColor: C.cream }]}><Image source={POSE[active]?.[x.rest ? 'rest' : x.kind] ?? c.avatar} style={{ width: 52, height: 52 }} resizeMode="contain" /></View>
                 <View style={{ flex: 1 }}>
                   <Text style={[s.rn, x.rest && { color: C.inkSoft }]}>{x.rest ? tr('休息日', 'Rest day') : KIND_NAME[x.kind][L]}</Text>
                   <Text style={s.rd}>{sameDay(x.d, nowDate()) ? tr('今天', 'Today') : tr(`${x.d.getMonth() + 1}/${x.d.getDate()}`, `${x.d.getDate()}/${x.d.getMonth() + 1}`)}</Text>
@@ -176,7 +185,7 @@ const s = StyleSheet.create({
   bubNum: { color: C.white, fontWeight: '900', fontSize: 14 },
   dayLab: { fontSize: 11, color: C.inkMute, fontWeight: '600' },
   says: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginTop: 12, backgroundColor: C.cream, borderRadius: 14, padding: 10 },
-  recIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: C.leafPale, alignItems: 'center', justifyContent: 'center' },
+  recIcon: { width: 56, height: 56, borderRadius: 16, overflow: 'hidden', backgroundColor: C.leafPale, alignItems: 'center', justifyContent: 'center' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 10 },
   tile: { width: '47%', flexGrow: 1, backgroundColor: C.cream, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14 },
   dot: { width: 8, height: 8, borderRadius: 4 },
