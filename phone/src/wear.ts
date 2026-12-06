@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { AWAKE_MAX, level, levelProgress, poke, ready } from './bond';
 import { answer } from './mind/act';
+import { forWatch, gather, here, skipStop } from './mind/adventure';
 import { dismissSense } from './mind/sense';
 import { COMPANIONS } from './lore';
 import { now, todayMinutes, useApp } from './store';
@@ -33,6 +34,7 @@ export function watchState() {
     today: todayMinutes(s.sessions), goal: 10, sparks: s.sparks,
     live: s.live ?? null,
     sense: s.sense && !s.sense.opened ? { at: s.sense.at, seal: !!s.sense.seal } : null,
+    adv: forWatch(),
     nudge: s.pendingNudge && !s.live ? { text: s.pendingNudge.text[zh ? 0 : 1], why: s.pendingNudge.why[0]?.[zh ? 0 : 1] ?? '', at: s.pendingNudge.at } : null,
   };
 }
@@ -65,6 +67,9 @@ export function useWearSync() {
       else if (cmd === 'poke') poke(zh, 'watch');
       else if (cmd === 'ar') { if (s.awakened && s.sense) router.push('/ar'); }
       else if (cmd === 'sense:no') dismissSense();
+      else if (cmd === 'adv:gather') { const at = here(); if (at) gather(at.id, 'watch'); }
+      else if (cmd === 'adv:skip') { const at = here(); if (at && at.kind !== 'goal') skipStop(at.id); }
+      else if (cmd === 'adv:lens') { const at = here(); if (at && at.kind !== 'goal' && at.kind !== 'rest') router.push({ pathname: '/gather', params: { id: at.id } }); }
       else if (cmd.startsWith('answer:')) {
         const v = cmd.slice(7) as 'yes' | 'later' | 'no';
         const n = s.pendingNudge;

@@ -72,12 +72,14 @@ data class Live(val kind: String, val goal: Int, val sec: Int, val running: Bool
 data class Nudge(val text: String, val why: String, val at: Long)
 
 data class Sense(val at: Long, val seal: Boolean)
+/** An adventure in progress on the phone: where to, what comes next, and the discovery the user is standing at (if any). */
+data class Adv(val dest: String, val left: Int, val nextKind: String?, val nextDist: Int, val stopId: String?, val stopKind: String?, val stopText: String)
 
 data class St(
     val id: String = "lumi", val name: String = "Lumi", val art: String = "lumi", val zh: Boolean = true,
     val awake: Int = 0, val awakeMax: Int = 7, val evolved: Boolean = false, val ready: Boolean = false,
     val lvl: Int = 1, val lvlP: Float = 0f, val line: String = "", val lineFrom: String = "phone", val lineAt: Long = 0,
-    val today: Int = 0, val goal: Int = 10, val sparks: Int = 0, val live: Live? = null, val nudge: Nudge? = null, val sense: Sense? = null, val known: Boolean = false,
+    val today: Int = 0, val goal: Int = 10, val sparks: Int = 0, val live: Live? = null, val nudge: Nudge? = null, val sense: Sense? = null, val adv: Adv? = null, val known: Boolean = false,
 ) {
     fun t(zh: String, en: String) = if (this.zh) zh else en
 
@@ -88,6 +90,9 @@ data class St(
             val d = l?.optJSONObject("done")
             val n = j.optJSONObject("nudge")
             val se = j.optJSONObject("sense")
+            val ad = j.optJSONObject("adv")
+            val an = ad?.optJSONObject("next")
+            val ast = ad?.optJSONObject("stop")
             St(
                 id = j.optString("id", "lumi"), name = j.optString("name", "Lumi"), art = j.optString("art", "lumi"),
                 zh = j.optBoolean("zh", true), awake = j.optInt("awake"), awakeMax = j.optInt("awakeMax", 7),
@@ -101,6 +106,7 @@ data class St(
                 },
                 nudge = n?.let { Nudge(it.optString("text"), it.optString("why"), it.optLong("at")) },
                 sense = se?.let { Sense(it.optLong("at"), it.optBoolean("seal")) },
+                adv = ad?.let { Adv(it.optString("dest"), it.optInt("left"), an?.optString("kind"), an?.optInt("dist") ?: 0, ast?.optString("id"), ast?.optString("kind"), ast?.optString("text") ?: "") },
                 known = true,
             )
         } catch (e: Exception) { St() }
@@ -145,6 +151,7 @@ fun WatchApp() {
                 if (next.lineAt != prev.lineAt && next.lineFrom == "phone" && prev.known) buzz(ctx, next.live?.doneMin != null || next.evolved != prev.evolved)
                 if (next.nudge != null && next.nudge.at != prev.nudge?.at) buzz(ctx, true) // a nudge: the tap on the wrist
                 if (next.sense != null && next.sense.at != prev.sense?.at) buzz(ctx, true) // something nearby: lift the phone
+                if (next.adv?.stopId != null && next.adv.stopId != prev.adv?.stopId) buzz(ctx, true) // walked up to a discovery
                 st = next; linked = true
                 prefs.edit().putString("state", text).apply()
             }
@@ -165,6 +172,7 @@ fun WatchApp() {
     ) {
         when {
             st.sense != null && live?.doneMin == null -> SenseScreen(st, st.sense!!) { a -> send(ctx, a) }
+            st.adv != null && live == null -> AdvScreen(st, st.adv!!) { a -> send(ctx, a) }
             live == null && st.nudge != null -> NudgeScreen(st, st.nudge!!) { a -> send(ctx, "answer:$a") }
             live == null -> Face(st, linked) { cmd -> send(ctx, cmd) { linked = false } }
             live.doneMin != null -> Done(st, live) { send(ctx, "end") }
@@ -334,5 +342,42 @@ fun SenseScreen(st: St, se: Sense, act: (String) -> Unit) {
         Spacer(Modifier.height(4.dp))
         Button(onClick = { act("sense:no") }, colors = ButtonDefaults.buttonColors(containerColor = Color(0x33FFFFFF), contentColor = Color.White),
             modifier = Modifier.height(28.dp)) { Text(st.t("先不了", "Not now"), fontSize = 11.sp) }
+    }
+}
+
+/** The wrist during an adventure: how far to the next discovery, and at a discovery, one button to let the companion gather. */
+@Composable
+fun AdvScreen(st: St, a: Adv, act: (String) -> Unit) {
+    val ctx = LocalContext.current
+    fun icon(k: String?) = when (k) { "tree" -> "🌳"; "stone" -> "🪨"; "spark" -> "✨"; "rest" -> "🪑"; else -> "🔒" }
+    fun word(k: String?) = when (k) { "tree" -> st.t("木材", "Wood"); "stone" -> st.t("石头", "Stone"); "spark" -> st.t("以太", "Aether"); "rest" -> st.t("歇脚", "A rest"); else -> st.t("终点", "The end") }
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Text("${st.t("去", "To")} ${a.dest} · ${a.left} ${st.t("米", "m")}", color = Leaf, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (a.stopId == null) {
+            Companion(st, 66) { buzz(ctx); act("poke") }
+            Text(if (a.nextKind != null) "${icon(a.nextKind)} ${word(a.nextKind)} · ${a.nextDist} ${st.t("米", "m")}" else st.t("快到了", "Almost there"),
+                color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(st.t("走路看路，到了我震你一下", "Eyes on the path. I buzz when we get there"), color = Soft, fontSize = 10.sp, textAlign = TextAlign.Center, lineHeight = 13.sp)
+        } else if (a.stopKind == "goal") {
+            Companion(st, 60)
+            Text(st.t("到了！", "We are here!"), color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(st.t("站稳，谜题在手机上", "Stand still. The puzzle is on the phone"), color = Soft, fontSize = 11.sp, textAlign = TextAlign.Center, lineHeight = 14.sp)
+        } else {
+            Text("${icon(a.stopKind)} ${word(a.stopKind)}", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(a.stopText, color = Soft, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(5.dp))
+            Button(onClick = { buzz(ctx); act("adv:gather") }, colors = ButtonDefaults.buttonColors(containerColor = Btn, contentColor = Color.White),
+                modifier = Modifier.height(34.dp).fillMaxWidth(0.86f)) { Text(if (a.stopKind == "rest") st.t("坐一会儿", "Sit a while") else st.t("让${st.name}去", "Send ${st.name}"), fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+            Spacer(Modifier.height(4.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (a.stopKind != "rest") Button(onClick = { act("adv:lens") }, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Ink),
+                    modifier = Modifier.height(28.dp)) { Text(st.t("站稳用镜头", "Lens (stand still)"), fontSize = 10.sp) }
+                Button(onClick = { act("adv:skip") }, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Soft),
+                    modifier = Modifier.height(28.dp)) { Text(st.t("不了", "Skip"), fontSize = 10.sp) }
+            }
+        }
     }
 }

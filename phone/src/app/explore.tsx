@@ -46,6 +46,19 @@ export default function QuestScreen() {
         <ScrollView {...scroll} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 24, gap: 14 }} showsVerticalScrollIndicator={false}>
           <Hint id="explore" zh="走散的伙伴会在你平常经过的地方留下踪迹。一天最多一缕，不会过期，也不用专门出门：你平常走够时间，就会顺路捡到。每缕踪迹是一小段故事，集齐 3 缕，伙伴就回来了。" en="Lost companions leave traces where you already go. At most one a day, they never expire, and no detour is needed: walk your usual amount and you pick it up. Each trace is a short chapter; three bring a companion back." />
 
+          <Pressable onPress={() => router.push('/adventure')}>
+            <Card glow>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <Text style={{ fontSize: 34 }}>🗺️</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={F.h3}>{tr('今日冒险', "Today's adventure")}</Text>
+                  <Text style={F.small}>{tr('按你的习惯和身体情况排的一条真实路线，路上有木头、石头和一道谜。', 'A real route planned around your habits and body, with wood, stone and a puzzle on the way.')}</Text>
+                </View>
+                <Text style={{ fontSize: 22, color: C.leaf }}>›</Text>
+              </View>
+            </Card>
+          </Pressable>
+
           {!pl ? (
             <Card glow><Text style={F.body}>{tr('走散的伙伴都找回来了。之后路上捡到的东西，会带回小岛。', 'Every lost companion is back. What you find from now on goes to the island.')}</Text></Card>
           ) : (

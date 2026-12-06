@@ -1,3 +1,4 @@
+import type { Adventure } from './mind/adventure';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -102,6 +103,10 @@ type State = {
   /** Building at the campfire: how many islets are raised (0 to 2), and which homes are repaired. */
   islets: number;
   repaired: string[];
+  /** Adventures (mind/adventure.ts): the one proposed or in progress, places already offered today, keepsakes found. */
+  adv?: Adventure;
+  advSkip?: string[];
+  relics: string[];
   tips: Record<string, boolean>;
   /** The help button in the corner (guide.tsx) can be switched off on the guide page. */
   helpOff: boolean;
@@ -167,6 +172,9 @@ const initial = {
   mats: { wood: 0, stone: 0 },
   islets: 0,
   repaired: [] as string[],
+  adv: undefined as Adventure | undefined,
+  advSkip: [] as string[],
+  relics: [] as string[],
   tips: {} as Record<string, boolean>,
   helpOff: false,
   chatH: 0,

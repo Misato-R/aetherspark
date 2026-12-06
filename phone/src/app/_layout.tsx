@@ -42,6 +42,8 @@ export default function Root() {
             <Stack.Screen name="guide" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="story" options={{ animation: 'fade' }} />
             <Stack.Screen name="ar" options={{ animation: 'fade', gestureEnabled: false }} />
+            <Stack.Screen name="adventure" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="gather" options={{ animation: 'fade', gestureEnabled: false }} />
             <Stack.Screen name="world" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="account" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="friends" options={{ animation: 'slide_from_right' }} />
