@@ -78,6 +78,8 @@ export const GUIDES: Record<PageKey, Guide> = {
       st(undefined, '想整周重排，就在聊天里跟我说「**帮我排下周计划**」。', 'To rearrange the whole week, tell me in chat: **plan next week for me**.', 'ask'),
     ],
     faq: [
+      { q: ['计划是谁排的？', 'Who makes the plan?'], a: ['两种都行。「**我自己排**」是点某一天自己定；「**伙伴帮我排**」是我看你最近的运动、你方便的时间和天气排一份，**你点采用才算数**，之后也能改。', 'Either. **I plan it**: tap a day and decide. **Companion plans it**: I propose a week from your recent activity, the time that suits you and the forecast; **nothing counts until you accept**, and you can still change it.'] },
+      { q: ['食谱在哪？', 'Where are the recipes?'], a: ['计划页最上面切到「**食谱**」。我可以推荐今天三餐，也会照你写的忌口来，**不吃的东西不会出现**。这只是家常搭配建议，不能代替医生。', 'Switch to **Recipes** at the top of the plan page. I can suggest three meals for today and follow what you avoid; **those things never appear**. Home-meal ideas only, not a replacement for a doctor.'] },
       { q: ['计划是怎么排出来的？', 'How is the plan made?'], a: ['我看你平常在什么时段动、一次动多久，再避开你说过不方便的时候。忙的那天只留很短的一项。', 'I look at when you usually move and for how long, and avoid the times you said are bad. A busy day keeps only something short.'] },
       { q: ['没按计划做会怎样？', 'What if I do not follow it?'], a: ['不会怎样。计划**只是建议**，没有打卡，也没有惩罚。', 'Nothing. The plan is **a suggestion**: no check-ins, no penalties.'] },
     ],

@@ -11,6 +11,7 @@ import { useApp, useTr } from '../../store';
 import { C, F } from '../../theme';
 import { Hint, Mark, useTourScroll } from '../../tour';
 import { Btn, Card, Page, Pill, Sky, Tag } from '../../ui';
+import { Meals } from '../../Meals';
 
 type W2 = [string, string];
 const TONE_OF: Record<string, { bg: string; ink: string }> = {
@@ -44,7 +45,8 @@ function Chip({ label, on, onPress }: { label: string; on?: boolean; onPress: ()
 export default function PlanScreen() {
   const tr = useTr();
   const scroll = useTourScroll();
-  const { lang, active, sessions, week: stored, wx, acts: mine } = useApp();
+  const { lang, active, sessions, week: stored, wx, acts: mine, planTab } = useApp();
+  const foodTab = planTab === 'food';
   const L = lang === 'zh' ? 0 : 1;
   const c = COMPANIONS[active];
   const pet = c.name[L];
@@ -135,8 +137,10 @@ export default function PlanScreen() {
         <ScrollView {...scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 56, gap: 14 }} showsVerticalScrollIndicator={false}>
           <View style={s.head}>
             <Text style={F.h1}>{tr('计划', 'Plan')}</Text>
-            <Pill label={tr('本周', 'This week')} />
+            <Pill label={foodTab ? tr('今天', 'Today') : tr('本周', 'This week')} />
           </View>
+          <Seg items={[tr('活动', 'Activity'), tr('食谱', 'Recipes')]} on={foodTab ? 1 : 0} pick={(i) => useApp.getState().set({ planTab: i === 1 ? 'food' : 'act' })} />
+          {foodTab ? <Meals /> : <>
           <Hint id="plan" zh="这是这周的计划。可以自己点某一天来排，也可以让我看着你的数据排一份建议，你点采用才算数。" en="This is the week's plan. Tap a day to plan it yourself, or let me propose a week from your data. Nothing counts until you accept." />
 
           <Card>
@@ -299,6 +303,7 @@ export default function PlanScreen() {
               </View>
             ) : null}
           </Card>
+          </>}
         </ScrollView>
       </Page>
     </Sky>

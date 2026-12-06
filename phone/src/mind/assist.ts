@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useApp } from '../store';
+import { emptySlot, MEAL_NAMES, ruleMeals, slotView } from './meals';
 import { actName, DAY_NAMES, doneDays, getWeek, nextSession, ruleWeek, saveWeek, todayIdx, type WDay, type Week } from './plan';
 
 /**
@@ -11,7 +12,7 @@ import { actName, DAY_NAMES, doneDays, getWeek, nextSession, ruleWeek, saveWeek,
  */
 type W2 = [string, string];
 export type Offer = { id: string; ask: W2; yes: W2; run: () => W2 | null };
-export const DO_IDS = ['lighter_week', 'rest_today', 'shorten', 'extend', 'postpone', 'plan_week', 'busy', 'open_plan', 'open_data'];
+export const DO_IDS = ['lighter_week', 'rest_today', 'shorten', 'extend', 'postpone', 'plan_week', 'busy', 'meals', 'open_plan', 'open_food', 'open_data'];
 
 const blank = (): WDay => ({ kind: '', act: 0, mins: 20, time: '18:30' });
 const copy = (w: Week): Week => ({ ...w, days: w.days.map((d) => ({ ...d })) });
@@ -36,8 +37,8 @@ export function planForAI(): string {
   return [
     `This week's plan from today on (the user's own app data): ${weekLine(w)[1]}. Next session: ${n ? `${n.i === todayIdx() ? 'today' : DAY_NAMES[n.i][1]} ${n.d.time}, ${actName(n.d.act)[1]}, ${n.d.mins} min` : 'none'}.`,
     'You can OFFER to do one thing in the app by ending your reply with a tag on its own, exactly [do=ID]. The app then shows Yes / No buttons; nothing changes unless the user taps Yes, so phrase your reply as an offer or question, never as if it were already done.',
-    'IDs: lighter_week (rest today and 5 minutes off each later session), rest_today, shorten (next session 5 min shorter), extend (5 min longer), postpone (move the next session to the next free day), plan_week (you plan the rest of the week from their data), busy (busy mode for 24 h: no nudges), open_plan, open_data (open that page).',
-    'Offer one only when it clearly helps what they just said (tired or not wanting to move: lighter_week or rest_today; asking for a plan: plan_week; a deadline or very busy: busy; asking to see their plan or numbers: open_plan or open_data). At most one tag, and most replies have none.',
+    'IDs: lighter_week (rest today and 5 minutes off each later session), rest_today, shorten (next session 5 min shorter), extend (5 min longer), postpone (move the next session to the next free day), plan_week (you plan the rest of the week from their data), busy (busy mode for 24 h: no nudges), meals (you choose three meals for today from their food needs), open_plan, open_food, open_data (open that page).',
+    'Offer one only when it clearly helps what they just said (tired or not wanting to move: lighter_week or rest_today; asking for a plan: plan_week; asking what to eat: meals; a deadline or very busy: busy; asking to see their plan or numbers: open_plan or open_data). At most one tag, and most replies have none.',
   ].join('\n');
 }
 
@@ -99,11 +100,21 @@ export function makeDo(id: string): Offer | null {
         id, ask: ['要不要开 24 小时忙碌模式？这段时间我不催你运动。', 'Shall I switch on busy mode for 24 hours? I will not nudge you to move in that time.'], yes: ['好，开吧', 'Yes, switch it on'],
         run: () => { const st = useApp.getState(); st.set({ busyUntil: Date.now() + st.clockShift + 24 * 3600e3 }); return ['开好了。接下来 24 小时我少说话，你先忙。', 'It is on. For 24 hours I will say little. Go and do your thing.']; },
       };
-    case 'open_plan': case 'open_data': {
-      const p: W2 = id === 'open_plan' ? ['计划', 'Plan'] : ['数据', 'Data'];
+    case 'meals':
+      return {
+        id, ask: ['要不要我按你的口味和今天的情况，把今天三餐定下来？', "Shall I choose today's three meals for you, from your tastes and how today looks?"], yes: ['好，帮我定', 'Yes, choose them'],
+        run: () => {
+          const o = ruleMeals(Math.floor(Math.random() * 3));
+          useApp.getState().set({ meals: o });
+          const zh = o.slots.map((s, i) => `${MEAL_NAMES[i][0]}${emptySlot(s) ? '还没找到合适的' : slotView(s, 0).name}`), en = o.slots.map((s, i) => `${MEAL_NAMES[i][1]}: ${emptySlot(s) ? 'nothing fits yet' : slotView(s, 1).name}`);
+          return [`定好了。${zh.join('；')}。做法在「计划 → 食谱」里，不合口味就换。`, `Settled. ${en.join('; ')}. The recipes are under Plan → Recipes. Swap anything you do not fancy.`];
+        },
+      };
+    case 'open_plan': case 'open_food': case 'open_data': {
+      const p: W2 = id === 'open_plan' ? ['计划', 'Plan'] : id === 'open_food' ? ['食谱', 'Recipes'] : ['数据', 'Data'];
       return {
         id, ask: [`要我带你去「${p[0]}」页面吗？`, `Shall I take you to the ${p[1]} page?`], yes: ['好，带我去', 'Yes, take me there'],
-        run: () => { router.dismissAll(); router.navigate(id === 'open_plan' ? '/plan' : '/data'); return null; },
+        run: () => { if (id !== 'open_data') useApp.getState().set({ planTab: id === 'open_food' ? 'food' : 'act' }); router.dismissAll(); router.navigate(id === 'open_data' ? '/data' : '/plan'); return null; },
       };
     }
   }
@@ -116,6 +127,7 @@ export function detectDo(text: string): Offer | null {
   const t = text.toLowerCase();
   if (has(t, /今天.*(休息|不练|不动)|rest today|skip today/)) return makeDo('rest_today');
   if (has(t, /(排|安排|定).*(计划|这周|一周|下周)|(计划|这周|一周).*(排|安排|定)|plan (my|the|this|next) week|make.*plan/)) return makeDo('plan_week');
+  if (has(t, /吃什么|吃啥|晚饭|午饭|早饭|早餐|午餐|晚餐|食谱|菜谱|what (should|can|to) (i )?eat|dinner|lunch|breakfast|recipe|meal/)) return makeDo('meals');
   if (has(t, /推迟|改天|明天再|换一天|postpone|another day|move it/)) return makeDo('postpone');
   if (has(t, /缩短|短一点|少练|太长|shorter|shorten|too long/)) return makeDo('shorten');
   if (has(t, /延长|多练|加长|久一点|longer|extend/)) return makeDo('extend');

@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { CompanionId } from './lore';
 import type { Week, Wx } from './mind/plan';
+import type { FoodPrefs, MealDay } from './mind/meals';
 
 export type Lang = 'zh' | 'en';
 export type Account = { nickname: string; email?: string; guest: boolean; createdAt: string };
@@ -107,6 +108,10 @@ type State = {
   week?: Week;
   acts: string[];
   wx?: Wx;
+  /** Plan page: which tab is open, today's meals and the user's food needs (mind/meals.ts). */
+  planTab: 'act' | 'food';
+  meals?: MealDay;
+  food: FoodPrefs;
   /** Story quests (mind/quests.ts): traces found per guardian, the day of the last find, a day the user said not today, and a chapter waiting to be read. */
   traces: Partial<Record<Guardian, number>>;
   traceDay: string;
@@ -161,6 +166,9 @@ const initial = {
   week: undefined as Week | undefined,
   acts: [] as string[],
   wx: undefined as Wx | undefined,
+  planTab: 'act' as 'act' | 'food',
+  meals: undefined as MealDay | undefined,
+  food: { goal: 'balanced', avoid: [], maxMins: 0, want: '' } as FoodPrefs,
   traces: {} as Partial<Record<Guardian, number>>,
   traceDay: '',
   traceSkip: '',
