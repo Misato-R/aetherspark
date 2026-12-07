@@ -53,6 +53,7 @@ function system(id: CompanionId, zh: boolean) {
     `What you remember about them and agreed with them (respect it): ${memoryForAI()}. If they have a body limit, keep suggestions gentle.`,
     growthForAI(id),
     planForAI(),
+    st.living ? `They live in ${st.living === 'city' ? 'a city centre' : st.living === 'suburb' ? 'a suburb' : 'the countryside'}; fit outdoor ideas to that.` : '',
     st.account?.nickname ? `The user likes to be called "${st.account.nickname}".` : '',
     `Verified facts you may use:\n- ${FACTS}`,
   ].filter(Boolean).join('\n');

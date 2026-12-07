@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
-import { C } from './theme';
+import { C, themed } from './theme';
 
 type Props = { a: number[]; b?: number[]; kind: 'bar' | 'line'; color: string; target?: number; band?: [number, number]; pick: number; onPick: (i: number) => void; labels: string[]; height?: number };
 
@@ -30,7 +30,7 @@ export function Chart({ a, b, kind, color, target, band, pick, onPick, labels, h
               : <Rect key={i} x={x(i) - bw / 2} y={height - 3} width={bw} height={3} rx={1.5} fill={C.cardLine} />)) : null}
             {kind === 'line' ? <>
               <Path d={a.map((v, i) => `${i ? 'L' : 'M'}${x(i)} ${y(v)}`).join(' ')} stroke={color} strokeWidth={2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-              {n <= 10 ? a.map((v, i) => <Circle key={i} cx={x(i)} cy={y(v)} r={pick === i ? 5 : 3.5} fill={C.white} stroke={color} strokeWidth={2} />) : null}
+              {n <= 10 ? a.map((v, i) => <Circle key={i} cx={x(i)} cy={y(v)} r={pick === i ? 5 : 3.5} fill={C.card} stroke={color} strokeWidth={2} />) : null}
               {b ? b.map((v, i) => <Circle key={`b${i}`} cx={x(i)} cy={y(v)} r={n > 10 ? 2.2 : pick === i ? 5 : 3.5} fill={C.tag} />) : null}
             </> : null}
             {target ? <Line x1={0} y1={y(target)} x2={w} y2={y(target)} stroke={C.inkMute} strokeWidth={1.2} strokeDasharray="5 5" /> : null}
@@ -58,4 +58,4 @@ export function Spark({ a, color, w = 64, h = 22 }: { a: number[]; color: string
   return <Svg width={w} height={h}><Path d={d} stroke={color} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>;
 }
 
-const s = StyleSheet.create({ axis: { fontSize: 11, color: C.inkMute, textAlign: 'center' } });
+const s = themed(() => StyleSheet.create({ axis: { fontSize: 11, color: C.inkMute, textAlign: 'center' } }));

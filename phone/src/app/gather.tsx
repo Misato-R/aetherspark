@@ -10,7 +10,7 @@ import { TRACE_ART } from '../bond';
 import { COMPANIONS } from '../lore';
 import { curioOf, gather, GATHER_LINE } from '../mind/adventure';
 import { useApp, useTr } from '../store';
-import { C, F } from '../theme';
+import { C, F, themed } from '../theme';
 
 /**
  * Gathering through the lens (adventures). The user has stopped somewhere safe and points the camera at the real
@@ -94,7 +94,7 @@ export default function GatherScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   comp: { position: 'absolute', left: 0, top: 0 },
   ring: { position: 'absolute', width: 80, height: 80, borderRadius: 40, borderWidth: 4, borderColor: '#FFE3A3' },
   loot: { position: 'absolute', width: 110, alignItems: 'center' },
@@ -106,4 +106,4 @@ const s = StyleSheet.create({
   who: { fontSize: 12, fontWeight: '800', color: C.leaf, marginBottom: 2 },
   read: { alignSelf: 'stretch', marginHorizontal: 16, marginBottom: 16, paddingVertical: 12, borderRadius: 14, backgroundColor: C.leafBtn, alignItems: 'center' },
   readText: { color: C.white, fontWeight: '800', fontSize: 15 },
-});
+}));

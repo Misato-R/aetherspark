@@ -7,7 +7,7 @@ import { previewNext } from '../mind/notify';
 import { insights, profile } from '../mind/profile';
 import { forget } from '../mind/rules';
 import { now, useApp, useTr, type Decision } from '../store';
-import { C, F } from '../theme';
+import { C, F, themed } from '../theme';
 import { Btn, Card, Page, Sky, TopBar } from '../ui';
 import { Hint, SparkFlow, Mark, useTourScroll } from '../tour';
 
@@ -128,10 +128,10 @@ export default function MemoryScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   h: { fontSize: 13, fontWeight: '800', color: C.leaf, letterSpacing: 0.5 },
   item: { marginTop: 10, gap: 2 },
   mem: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 10, borderTopWidth: 1, borderColor: C.cardLine },
   forget: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, backgroundColor: C.leafPale },
   row: { flexDirection: 'row', gap: 8, marginTop: 10 },
-});
+}));

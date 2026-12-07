@@ -13,7 +13,7 @@ import { Stage, type Show, type StageRef } from '../../Stage';
 import { acts as allActs, getWeek, loadWeather, todayIdx, wxWord } from '../../mind/plan';
 import { WeatherDetail, WxIcon, wxSign } from '../../Weather';
 import { now, nowDate, todayMinutes, useApp, useTr } from '../../store';
-import { C, F } from '../../theme';
+import { C, F, themed } from '../../theme';
 import { Bar, Btn, Card, Dots, Page, Pill, Sky, Tag } from '../../ui';
 import { useWatchLinked } from '../../wear';
 import { MindCard } from '../../MindCard';
@@ -252,14 +252,14 @@ export default function CompanionScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   badge: { backgroundColor: C.tag, borderRadius: 8, paddingHorizontal: 7, paddingVertical: 1 },
   badgeText: { fontSize: 11, fontWeight: '800', color: C.ink },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   story: { padding: 14, borderRadius: 18, backgroundColor: '#2B2F5A', borderWidth: 1.5, borderColor: '#FFE3A3', marginBottom: 10 },
   roster: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
   ava: {
-    width: 46, height: 46, borderRadius: 23, backgroundColor: C.white, borderWidth: 2, borderColor: C.cardLine,
+    width: 46, height: 46, borderRadius: 23, backgroundColor: C.card, borderWidth: 2, borderColor: C.cardLine,
     alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
   },
   avaOn: { borderColor: C.yellowDeep, borderWidth: 3 },
@@ -278,11 +278,11 @@ const s = StyleSheet.create({
   bolt: { width: 40, height: 40, borderRadius: 12, backgroundColor: C.peach, alignItems: 'center', justifyContent: 'center' },
   find: {
     flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, padding: 14, borderRadius: 18,
-    backgroundColor: C.white, borderWidth: 1.5, borderColor: C.cardLine,
+    backgroundColor: C.card, borderWidth: 1.5, borderColor: C.cardLine,
   },
   findIcon: { width: 42, height: 42, borderRadius: 12, backgroundColor: C.leafPale, alignItems: 'center', justifyContent: 'center' },
   actions: { flexDirection: 'row', gap: 8, marginTop: 14 },
   busy: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.04)' },
   busyOn: { backgroundColor: '#FFE9B8' },
   adv: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, backgroundColor: '#2B2F5A', borderWidth: 1.5, borderColor: '#FFE3A3', marginBottom: 10 },
-});
+}));

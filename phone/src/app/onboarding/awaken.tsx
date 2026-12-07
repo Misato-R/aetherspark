@@ -7,7 +7,7 @@ import { GUARDIAN_HINT, TRACE_ART } from '../../bond';
 import { COMPANIONS } from '../../lore';
 import { Stage } from '../../Stage';
 import { useApp, useTr, type Answers, type Guardian } from '../../store';
-import { C, F } from '../../theme';
+import { C, F, themed } from '../../theme';
 import { Btn, Card, Page, Sky, Tag } from '../../ui';
 
 type Opt<K extends keyof Answers> = { v: NonNullable<Answers[K]>; zh: string; en: string };
@@ -123,11 +123,11 @@ export default function Awaken() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   me: { alignSelf: 'flex-end', backgroundColor: C.blue, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 9, borderBottomWidth: 4, borderColor: C.blueDeep },
   meText: { fontWeight: '800', color: C.ink, fontSize: 15 },
   steps: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
-  stepDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.white },
+  stepDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.card },
   opts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'flex-end' },
   opt: { minWidth: '46%', flexGrow: 1 },
-});
+}));

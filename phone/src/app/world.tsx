@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { COMPANIONS, ORDER, PERSONA_CARD, PROLOGUE, WORLD } from '../lore';
 import { useApp, useTr } from '../store';
-import { C, F } from '../theme';
+import { C, F, themed } from '../theme';
 import { Card, Page, Sky, TopBar } from '../ui';
 
 /** The world of Aetherspark and its characters (test: two testers asked for world-building and characters). */
@@ -53,11 +53,11 @@ export default function WorldScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   h: { fontSize: 13, fontWeight: '800', color: C.leaf, letterSpacing: 0.5 },
   pro: { padding: 16, borderRadius: 18, backgroundColor: '#2B2F5A', gap: 6 },
   proText: { color: '#E9EBFF', fontSize: 14, lineHeight: 22 },
   item: { marginTop: 12, gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 },
   ava: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.cream },
-});
+}));

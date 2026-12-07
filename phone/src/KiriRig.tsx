@@ -1,3 +1,4 @@
+import { themed } from './theme';
 import { useEffect } from 'react';
 import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import Animated, { useAnimatedStyle, useFrameCallback, useSharedValue, type SharedValue } from 'react-native-reanimated';
@@ -286,7 +287,7 @@ export function KiriAction({ name, size }: { name: Special; size: number }) {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   warm: { position: 'absolute', width: 2, height: 2, opacity: 0 },
   fill: { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' },
   charm: { position: 'absolute', left: 0, top: 0, width: 16, height: 26, borderRadius: 3, backgroundColor: '#FFFDF4', borderWidth: 1.5, borderColor: '#C94B3F', alignItems: 'center', justifyContent: 'center' },
@@ -296,4 +297,4 @@ const s = StyleSheet.create({
   dust: { position: 'absolute', left: 0, top: 0, width: 18, height: 18, borderRadius: 9, backgroundColor: '#E9DCC8' },
   trail: { height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.85)' },
   blade: { width: 26, height: 8, backgroundColor: '#4A4658', borderTopRightRadius: 8, borderBottomRightRadius: 8, borderTopLeftRadius: 2, borderBottomLeftRadius: 2 },
-});
+}));

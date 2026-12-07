@@ -12,7 +12,7 @@ import { COMPANIONS } from '../lore';
 import { DESK, DeskStage, deskLine } from '../DeskStage';
 import { Stage } from '../Stage';
 import { useApp, useTr } from '../store';
-import { C, F, TONE } from '../theme';
+import { C, F, TONE, themed } from '../theme';
 import { Page, Raised, Sky, TopBar } from '../ui';
 import { Hint, Mark } from '../tour';
 
@@ -180,7 +180,7 @@ export default function ChatScreen() {
                   <Raised onPress={() => { const o = offer; setOffer(null); const said = o.run(); if (said) { setTurns((x) => [...x, { role: 'assistant', content: said[zh ? 0 : 1] }]); act('cheer'); } }} bg={C.leafBtn} edge={TONE.yellow.deep} radius={13} depth={4} face={s.chip}>
                     <Text style={[F.small, { color: C.white, fontWeight: '800' }]}>{offer.yes[zh ? 0 : 1]}</Text>
                   </Raised>
-                  <Raised onPress={() => { setOffer(null); setTurns((x) => [...x, { role: 'assistant', content: tr('好，那就不改。想改的时候再说。', 'Okay, nothing changes. Tell me whenever you want to.') }]); act('nod'); }} bg={C.white} edge={TONE.white.deep} radius={13} depth={4} face={s.chip}>
+                  <Raised onPress={() => { setOffer(null); setTurns((x) => [...x, { role: 'assistant', content: tr('好，那就不改。想改的时候再说。', 'Okay, nothing changes. Tell me whenever you want to.') }]); act('nod'); }} bg={C.card} edge={TONE.white.deep} radius={13} depth={4} face={s.chip}>
                     <Text style={[F.small, { color: C.ink, fontWeight: '700' }]}>{tr('不用了', 'No, leave it')}</Text>
                   </Raised>
                 </View>
@@ -193,7 +193,7 @@ export default function ChatScreen() {
           />
           <Mark id="chat.quick" style={s.quick}>
             {quick.map((q) => (
-              <Raised key={q} onPress={() => send(q)} bg={C.white} edge={TONE.white.deep} radius={13} depth={4} face={s.chip}>
+              <Raised key={q} onPress={() => send(q)} bg={C.card} edge={TONE.white.deep} radius={13} depth={4} face={s.chip}>
                 <Text style={[F.small, { color: C.ink, fontWeight: '700' }]}>{q}</Text>
               </Raised>
             ))}
@@ -219,7 +219,7 @@ export default function ChatScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   stage: { alignItems: 'center' },
   desk: {
     flex: 1, marginHorizontal: 10, backgroundColor: C.cream, borderTopLeftRadius: 26, borderTopRightRadius: 26,
@@ -230,7 +230,7 @@ const s = StyleSheet.create({
   paw: { position: 'absolute', top: -13, width: 30, height: 24, borderRadius: 12, borderWidth: 3, borderColor: '#43283F' },
   emote: {
     position: 'absolute', right: -6, top: 4, minWidth: 44, height: 44, paddingHorizontal: 10, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: C.white, borderWidth: 2, borderColor: C.cardLine, borderBottomWidth: 5, borderBottomColor: TONE.white.deep,
+    backgroundColor: C.card, borderWidth: 2, borderColor: C.cardLine, borderBottomWidth: 5, borderBottomColor: TONE.white.deep,
   },
   emoteDesk: { position: 'relative', right: 0, top: 0 },
   emoteSmall: { right: -30, top: -2, minWidth: 36, height: 36 },
@@ -239,12 +239,12 @@ const s = StyleSheet.create({
   memo: { alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: C.leafPale },
   badge: { paddingHorizontal: 10, height: 30, borderRadius: 10, justifyContent: 'center' },
   bubble: { maxWidth: '84%', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 18, borderWidth: 2, borderBottomWidth: 5 },
-  them: { alignSelf: 'flex-start', backgroundColor: C.white, borderColor: C.cardLine, borderBottomColor: TONE.white.deep, borderTopLeftRadius: 6 },
+  them: { alignSelf: 'flex-start', backgroundColor: C.card, borderColor: C.cardLine, borderBottomColor: TONE.white.deep, borderTopLeftRadius: 6 },
   me: { alignSelf: 'flex-end', backgroundColor: C.blue, borderColor: C.blueDeep, borderBottomColor: TONE.blue.deep, borderTopRightRadius: 6 },
   quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 12, paddingBottom: 8 },
   chip: { paddingHorizontal: 12, paddingVertical: 6 },
   bar: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingBottom: 6 },
-  input: { flex: 1, height: 50, borderRadius: 16, borderWidth: 2, borderColor: C.cardLine, backgroundColor: C.white, paddingHorizontal: 14, fontSize: 15, color: C.ink },
+  input: { flex: 1, height: 50, borderRadius: 16, borderWidth: 2, borderColor: C.cardLine, backgroundColor: C.card, paddingHorizontal: 14, fontSize: 15, color: C.ink },
   send: { height: 45, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
   sendText: { color: C.white, fontWeight: '900', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.2)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 0 },
-});
+}));

@@ -6,13 +6,13 @@ import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } fro
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconBack, IconClose } from './icons';
-import { C, F, R, TONE, type Tone } from './theme';
+import { C, F, R, TONE, type Tone, themed, themeMode } from './theme';
 
 export function Sky({ children, night, style }: { children: ReactNode; night?: boolean; style?: StyleProp<ViewStyle> }) {
   const colors = night ? (['#1C2030', '#262A39', '#36303F'] as const) : ([C.skyTop, C.skyMid, C.skyLow] as const);
   return (
     <LinearGradient colors={colors} locations={[0, 0.45, 1]} style={[{ flex: 1 }, style]}>
-      <StatusBar style={night ? 'light' : 'dark'} />
+      <StatusBar style={night || themeMode() === 'night' ? 'light' : 'dark'} />
       {children}
     </LinearGradient>
   );
@@ -39,7 +39,7 @@ export function TopBar({ title, back, close, right, dark, onBack }: { title?: st
           {back ? <Text style={[s.topBtnText, { color: ink }]}>{back}</Text> : null}
         </Pressable>
       ) : (
-        <Raised bg={C.white} edge={TONE.white.deep} radius={13} depth={4} onPress={go} hitSlop={12} face={s.topBtn}>
+        <Raised bg={C.card} edge={TONE.white.deep} radius={13} depth={4} onPress={go} hitSlop={12} face={s.topBtn}>
           {close ? <IconClose size={18} color={ink} /> : <IconBack size={18} color={ink} />}
           {back ? <Text style={[s.topBtnText, { color: ink }]}>{back}</Text> : null}
         </Raised>
@@ -144,7 +144,7 @@ export function Stat({ value, label, tone }: { value: string; label: string; ton
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingBottom: 10 },
   topBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, height: 36, paddingHorizontal: 10, borderRadius: 12 },
   topBtnText: { fontSize: 14, fontWeight: '700' },
@@ -154,19 +154,19 @@ const s = StyleSheet.create({
   },
   cardGlow: { borderColor: C.yellowLine, borderWidth: 3, backgroundColor: C.cream },
   tag: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: R.tag, borderBottomWidth: 3, borderBottomColor: 'rgba(0,0,0,0.13)' },
-  tagText: { fontSize: 13, fontWeight: '900', color: C.ink },
+  tagText: { fontSize: 13, fontWeight: '900', color: '#29252C' },
   btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 13, paddingHorizontal: 16 },
   btnSmall: { paddingVertical: 8, paddingHorizontal: 10 },
   btnText: { fontSize: 16, fontWeight: '900', textAlign: 'center', letterSpacing: 0.3 },
   btnTextLight: { textShadowColor: 'rgba(0,0,0,0.2)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 0 },
   shine: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderWidth: 1.5, borderTopWidth: 3, borderColor: 'rgba(255,255,255,0.26)' },
-  bar: { height: 10, borderRadius: 5, backgroundColor: '#FFEEDB', overflow: 'hidden' },
+  bar: { height: 10, borderRadius: 5, backgroundColor: C.peach, overflow: 'hidden' },
   barFill: { height: 10, borderRadius: 5 },
   pill: {
-    backgroundColor: C.white, borderRadius: R.pill, paddingHorizontal: 12, paddingVertical: 6,
-    borderWidth: 2, borderColor: C.cardLine, borderBottomWidth: 4, borderBottomColor: '#CFC8BC',
+    backgroundColor: C.card, borderRadius: R.pill, paddingHorizontal: 12, paddingVertical: 6,
+    borderWidth: 2, borderColor: C.cardLine, borderBottomWidth: 4, borderBottomColor: TONE.white.deep,
   },
   stat: { flex: 1, borderRadius: 16, paddingVertical: 12, alignItems: 'center', borderWidth: 2, borderBottomWidth: 6 },
   statValue: { fontSize: 24, fontWeight: '900' },
   statLabel: { fontSize: 11.5, fontWeight: '800', marginTop: 2 },
-});
+}));

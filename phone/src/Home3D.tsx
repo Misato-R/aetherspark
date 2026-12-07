@@ -6,7 +6,7 @@ import { hex, MeshKit, type Built, type V3 } from './home3d/kit';
 import { buildRoom, HOST, type Room } from './home3d/room';
 import { buildDeco, buildIslet, buildWorld, height, HOMES, ISLETS, walkable, type HomeId, type World } from './home3d/world';
 import { COMPANIONS } from './lore';
-import { C } from './theme';
+import { C, themed } from './theme';
 
 /**
  * The 3D home island (ported from the Unity version, Home3D/Home3D.cs). The island is low-poly geometry drawn with
@@ -447,13 +447,13 @@ export function Home3D({ residents, night, paused, islets = 0, repaired = [], la
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   cut: { position: 'absolute', left: 0, top: 0 },
   bubbleWrap: { position: 'absolute', bottom: '100%', left: -90, right: -90, alignItems: 'center', marginBottom: 4 },
-  bubble: { maxWidth: 230, backgroundColor: C.white, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 2, borderColor: '#3b2a4a' },
+  bubble: { maxWidth: 230, backgroundColor: C.card, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 2, borderColor: '#3b2a4a' },
   bubbleText: { fontSize: 13.5, lineHeight: 19, color: C.ink, fontWeight: '700' },
   sign: { position: 'absolute', left: 0, top: 0, width: 140, alignItems: 'center' },
   signText: { fontSize: 11, fontWeight: '800', color: '#3b2a4a', backgroundColor: 'rgba(255,244,220,0.92)', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 7, overflow: 'hidden' },
   loading: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   loadingText: { fontSize: 28, color: C.inkSoft, fontWeight: '900' },
-});
+}));

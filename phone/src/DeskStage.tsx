@@ -1,3 +1,4 @@
+import { themed } from './theme';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Image, PanResponder, StyleSheet, View, type ImageSourcePropType } from 'react-native';
@@ -184,8 +185,8 @@ export function DeskStage({
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   root: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' },
   axis: { width: 0, height: '100%' },
   fill: { width: '100%', height: '100%' },
-});
+}));

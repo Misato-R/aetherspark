@@ -9,7 +9,7 @@ import Animated, {
 import { evolve, say, TRACE_ART } from '../bond';
 import { COMPANIONS } from '../lore';
 import { useApp, useTr } from '../store';
-import { C, F } from '../theme';
+import { C, F, themed } from '../theme';
 import { Btn, Card, Page, Sky, Tag } from '../ui';
 
 /**
@@ -103,6 +103,6 @@ export default function Evolve() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   halo: { position: 'absolute', width: 300, height: 300 },
-});
+}));

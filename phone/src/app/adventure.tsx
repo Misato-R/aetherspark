@@ -9,7 +9,7 @@ import { COMPANIONS, STORY } from '../lore';
 import { another, CURIOS, curioOf, DESTS, destOf, gather, GATHER_LINE, giveUp, reset, sealDone, skipStop, solve, START, start, today, walkTo, type Adventure, type Stop, type StopKind } from '../mind/adventure';
 import { along, type P } from '../mind/campus';
 import { now, useApp, useTr } from '../store';
-import { C, F } from '../theme';
+import { C, F, themed } from '../theme';
 import { Btn, Card, Page, Pill, Sky, Stat, Tag, TopBar } from '../ui';
 
 type W2 = [string, string];
@@ -342,18 +342,18 @@ export default function AdventureScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   fold: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   more: { color: C.leaf, fontWeight: '800', fontSize: 13 },
   group: { fontSize: 11.5, fontWeight: '800', color: C.inkMute, marginTop: 12 },
   mapCard: { borderRadius: 20, overflow: 'hidden', borderWidth: 1.5, borderColor: C.cardLine },
   credit: { position: 'absolute', right: 8, bottom: 4, fontSize: 9, color: '#9A8562' },
-  face: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.white, borderWidth: 2, borderColor: C.cardLine },
-  me: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.white, borderWidth: 2.5, borderColor: '#3F8F6B' },
+  face: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.card, borderWidth: 2, borderColor: C.cardLine },
+  me: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.card, borderWidth: 2.5, borderColor: '#3F8F6B' },
   stats: { flexDirection: 'row', gap: 8, marginTop: 12 },
   h: { fontSize: 13, fontWeight: '800', color: C.leaf, letterSpacing: 0.5 },
   item: { flexDirection: 'row', gap: 10, alignItems: 'center', marginTop: 10 },
-  dot: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#C4A77B' },
+  dot: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#C4A77B' },
   demo: { position: 'absolute', left: 14, right: 14, alignItems: 'center' },
   demoText: { fontSize: 11, color: '#7A5E3A', backgroundColor: 'rgba(255,248,230,0.92)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, overflow: 'hidden', textAlign: 'center' },
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14 },
@@ -363,4 +363,4 @@ const s = StyleSheet.create({
   prize: { flexDirection: 'row', gap: 10, alignItems: 'center', marginTop: 10, padding: 10, borderRadius: 14, backgroundColor: C.peach },
   pad: { flex: 1, height: 62, borderRadius: 16, backgroundColor: C.leafPale, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: C.leafLine },
   padOn: { backgroundColor: '#FFE3A3', borderColor: '#F2C66D' },
-});
+}));

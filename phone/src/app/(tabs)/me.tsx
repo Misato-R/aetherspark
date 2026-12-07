@@ -2,11 +2,14 @@ import { router } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { IconIsland, IconQuest } from '../../icons';
 import { COMPANIONS, ORDER } from '../../lore';
-import { useApp, useTr } from '../../store';
-import { C, F, TONE } from '../../theme';
+import { now, useApp, useTr } from '../../store';
+import { C, F, TONE, themed } from '../../theme';
 import { Bar, Btn, Card, Page, Raised, Sky } from '../../ui';
 import { Hint, SparkFlow, Mark, useTourScroll } from '../../tour';
 import { level, levelProgress } from '../../bond';
+import { hhmm } from '../../mind/engine';
+
+const HOMES = ['kiri', 'van', 'dina'] as const;
 
 function Row({ title, sub, onPress }: { title: string; sub: string; onPress?: () => void }) {
   return (
@@ -23,7 +26,10 @@ function Row({ title, sub, onPress }: { title: string; sub: string; onPress?: ()
 export default function MeScreen() {
   const tr = useTr();
   const scroll = useTourScroll();
-  const { account, auth, companions, lang, features, sparks, active, evolved, awake, bond } = useApp();
+  const { account, auth, companions, lang, features, sparks, active, evolved, awake, bond, display, remindOff, pauseUntil, busyUntil, answers, living } = useApp();
+  const residents = HOMES.filter((id) => companions.includes(id));
+  const filled = [answers.moveTime, answers.play, living, account?.nickname].filter(Boolean).length;
+  const remindSub = remindOff ? tr('主动提醒关着', 'Nudges are off') : pauseUntil > now() ? tr('暂停中', 'Paused') : busyUntil > now() ? tr(`忙碌模式到 ${hhmm(busyUntil)}`, `Busy until ${hhmm(busyUntil)}`) : tr(`每天最多 ${answers.nudge === 'more' ? 4 : answers.nudge === 'less' ? 2 : 3} 次 · 23:00 到 7:00 安静`, `Up to ${answers.nudge === 'more' ? 4 : answers.nudge === 'less' ? 2 : 3} a day · quiet 23:00-7:00`);
   const setF = (k: 'explore' | 'home', v: boolean) => useApp.getState().set({ features: { ...useApp.getState().features, [k]: v } });
   const L = lang === 'zh' ? 0 : 1;
   const name = account?.nickname || tr('旅人', 'Traveller');
@@ -48,7 +54,15 @@ export default function MeScreen() {
               <View style={s.homeIcon}><IconIsland size={26} color={C.white} /></View>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={[F.h3, { color: C.white }]}>{tr('我的家园', 'My island')}</Text>
-                <Text style={[F.small, { color: '#E3F0EA' }]}>{tr(`营火边有 ${sparks} 点 Spark 等你去换`, `${sparks} Spark waiting at the campfire`)}</Text>
+                <Text style={[F.small, { color: '#E3F0EA' }]}>{tr(`${residents.length}/3 位伙伴住在岛上 · ${sparks} 点 Spark`, `${residents.length}/3 companions live here · ${sparks} Spark`)}</Text>
+                <View style={{ flexDirection: 'row', marginTop: 5 }}>
+                  {HOMES.map((id, i) => {
+                    const here = residents.includes(id);
+                    return here
+                      ? <Image key={id} source={COMPANIONS[id].avatar} style={[s.res, i > 0 && { marginLeft: -7 }]} />
+                      : <View key={id} style={[s.res, s.resEmpty, i > 0 && { marginLeft: -7 }]}><Text style={{ color: '#E3F0EA', fontWeight: '900', fontSize: 12 }}>?</Text></View>;
+                  })}
+                </View>
               </View>
               <Text style={{ color: C.white, fontWeight: '800', fontSize: 15 }}>{tr('进去 ›', 'Go ›')}</Text>
             </Raised></Mark>
@@ -74,8 +88,14 @@ export default function MeScreen() {
           <Card style={{ paddingVertical: 4 }}>
             <Row title={tr('世界与伙伴', 'World & companions')} sub={tr('以太、走散的守护者、每个伙伴的故事', 'Aether, the lost guardians, each companion’s story')} onPress={() => router.push('/world')} />
             <Row title={tr('伙伴成长', 'Companion growth')} sub={tr('阶段、了解、默契，以及它对你的猜想', 'Stage, understanding, in tune, and its guesses about you')} onPress={() => router.push('/growth')} />
-            <Row title={tr('我记得的事', 'What I remember')} sub={tr('记忆、提醒判断、忙碌模式', 'Memories, nudge decisions, busy mode')} onPress={() => router.push('/memory')} />
-            <Row title={tr('提醒', 'Reminders')} sub={tr('自适应 · 23:00 到 7:00 安静', 'Adaptive · quiet 23:00-7:00')} onPress={() => router.push('/memory')} />
+            <View style={{ marginBottom: -1 }}><Row title={tr('我记得的事', 'What I remember')} sub={tr('记忆，以及它每次提醒的理由', 'Memories, and the reason behind each nudge')} onPress={() => router.push('/memory')} /></View>
+          </Card>
+          <Text style={s.group}>{tr('设置', 'Settings')}</Text>
+          <Card style={{ paddingVertical: 4 }}>
+            <Row title={tr('完善个人信息', 'About you')} sub={tr(`已填 ${filled}/4 项 · 都可以不填`, `${filled}/4 filled in · all optional`)} onPress={() => router.push('/settings/profile')} />
+            <Row title={tr('界面设置', 'Display')} sub={`${display === 'auto' ? tr('自动昼夜', 'Auto day/night') : display === 'night' ? tr('夜晚', 'Night') : tr('白天', 'Day')} · ${lang === 'zh' ? '中文' : 'English'}`} onPress={() => router.push('/settings/display')} />
+            <Row title={tr('提醒', 'Reminders')} sub={remindSub} onPress={() => router.push('/settings/remind')} />
+            <View style={{ marginBottom: -1 }}><Row title={tr('隐私和数据', 'Privacy & data')} sub={tr('数据放在哪、伙伴用到什么、清理', 'Where data lives, what is used, clearing')} onPress={() => router.push('/settings/privacy')} /></View>
           </Card>
           <Mark id="me.switch"><Card style={{ paddingVertical: 4 }}>
             <View style={s.row}>
@@ -96,7 +116,6 @@ export default function MeScreen() {
             </View>
           </Card></Mark>
           <Card style={{ paddingVertical: 4 }}>
-            <Row title={tr('语言', 'Language')} sub={lang === 'zh' ? '中文' : 'English'} onPress={() => useApp.getState().set({ lang: lang === 'zh' ? 'en' : 'zh' })} />
             <Mark id="me.guide"><Row title={tr('手表连接（开发）', 'Watch link (dev)')} sub="Hello Lumi" onPress={() => router.push('/dev/wear')} />
             <Row title={tr('引导与帮助', 'Guides & help')} sub={tr('重看任何一页的引导、图解、帮助按钮开关', 'Replay any guide, pictures, help button switch')} onPress={() => router.push('/guide')} /></Mark>
             <Row title={tr('演示：重来一次进化', 'Demo: redo the evolution')} sub={tr('觉醒回到 6/7，长按觉醒点再 +1', 'Awakening back to 6/7; long-press the dots for +1')} onPress={() => {
@@ -111,15 +130,18 @@ export default function MeScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   hero: {
-    flexDirection: 'row', gap: 14, alignItems: 'center', backgroundColor: C.leaf, borderRadius: 20, padding: 16,
+    flexDirection: 'row', gap: 14, alignItems: 'center', backgroundColor: '#437568', borderRadius: 20, padding: 16,
   },
   heroAva: { width: 72, height: 72, borderRadius: 36, backgroundColor: C.peach, borderWidth: 3, borderColor: C.white },
   heroName: { fontSize: 20, fontWeight: '900', color: C.white },
   heroSub: { fontSize: 12.5, fontWeight: '600', color: '#E3F0EA' },
   homeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 15 },
   homeIcon: { width: 46, height: 46, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
+  res: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: C.white, backgroundColor: C.peach },
+  resEmpty: { backgroundColor: 'rgba(255,255,255,0.16)', borderColor: 'rgba(255,255,255,0.45)', borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
+  group: { fontSize: 13, fontWeight: '800', color: C.inkSoft, marginBottom: -6, marginLeft: 4 },
   ava: { width: 56, height: 56, borderRadius: 28, backgroundColor: C.cream, borderWidth: 1.5, borderColor: C.tag },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderColor: C.cardLine },
-});
+}));

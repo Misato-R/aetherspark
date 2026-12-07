@@ -9,7 +9,7 @@ import { onActivity } from '../mind/quests';
 import { maybeSense } from '../mind/sense';
 import { Stage } from '../Stage';
 import { nowDate, useApp, useTr, type Session } from '../store';
-import { C, F } from '../theme';
+import { C, F, themed } from '../theme';
 import { Bar, Btn, Card, Page, Sky, Tag, TopBar } from '../ui';
 import { onWatchCmd } from '../wear';
 import { record } from '../mind/log';
@@ -213,11 +213,11 @@ export default function SessionScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   trace: { padding: 14, borderRadius: 18, backgroundColor: '#2B2F5A', borderWidth: 1.5, borderColor: '#FFE3A3' },
   clock: { fontSize: 52, fontWeight: '800', color: C.leaf, fontVariant: ['tabular-nums'] },
-  demo: { paddingHorizontal: 10, height: 32, borderRadius: 10, justifyContent: 'center', backgroundColor: C.white, borderWidth: 1.5, borderColor: C.cardLine },
+  demo: { paddingHorizontal: 10, height: 32, borderRadius: 10, justifyContent: 'center', backgroundColor: C.card, borderWidth: 1.5, borderColor: C.cardLine },
   flow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4, marginTop: 8 },
   flowStep: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: C.leafPale },
   flowText: { fontWeight: '700', color: C.ink, fontSize: 13 },
-});
+}));

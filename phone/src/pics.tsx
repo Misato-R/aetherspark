@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
 import { useTr } from './store';
-import { C } from './theme';
+import { C, themed } from './theme';
 
 /**
  * Small pictures for the guidance (tour steps, help sheet, guide page): how a thing works, drawn from plain views so
@@ -97,19 +97,19 @@ export function Pic({ kind }: { kind: PicKind }) {
   }
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   key: { color: C.mark, fontWeight: '800' },
   flow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 3, rowGap: 6 },
-  step: { paddingHorizontal: 6, paddingVertical: 5, borderRadius: 8, backgroundColor: C.white, borderWidth: 1.5, borderColor: C.cardLine },
+  step: { paddingHorizontal: 6, paddingVertical: 5, borderRadius: 8, backgroundColor: C.card, borderWidth: 1.5, borderColor: C.cardLine },
   stepText: { fontWeight: '700', color: C.ink, fontSize: 11.5 },
   arrow: { color: C.inkMute, fontWeight: '800' },
   cap: { fontSize: 12, color: C.inkSoft, fontWeight: '500' },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: C.cardLine },
-  mock: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, backgroundColor: C.white, borderWidth: 1.5, borderBottomWidth: 3, borderColor: C.cardLine },
-  phone: { width: 30, height: 50, borderRadius: 7, borderWidth: 2, borderColor: C.ink, padding: 3, backgroundColor: C.white },
-  watch: { width: 34, height: 34, borderRadius: 12, borderWidth: 2, borderColor: C.ink, padding: 3, backgroundColor: C.white },
+  mock: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, backgroundColor: C.card, borderWidth: 1.5, borderBottomWidth: 3, borderColor: C.cardLine },
+  phone: { width: 30, height: 50, borderRadius: 7, borderWidth: 2, borderColor: C.ink, padding: 3, backgroundColor: C.card },
+  watch: { width: 34, height: 34, borderRadius: 12, borderWidth: 2, borderColor: C.ink, padding: 3, backgroundColor: C.card },
   strap: { width: 16, height: 7, backgroundColor: C.inkMute, borderRadius: 2 },
   screen: { flex: 1, borderRadius: 4, backgroundColor: C.leafPale },
-  say: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, backgroundColor: C.white, borderWidth: 1.5, borderColor: C.cardLine },
+  say: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, backgroundColor: C.card, borderWidth: 1.5, borderColor: C.cardLine },
   helpDot: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.leafBtn, borderWidth: 2, borderColor: C.leaf, alignItems: 'center', justifyContent: 'center' },
-});
+}));

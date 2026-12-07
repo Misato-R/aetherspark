@@ -1,3 +1,4 @@
+import { themed } from './theme';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type ComponentRef, type Ref } from 'react';
 import { Image, PanResponder, StyleSheet, View, type ImageSourcePropType } from 'react-native';
@@ -357,8 +358,8 @@ export function Stage({
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   over: { position: 'absolute' },
   heart: { position: 'absolute', fontSize: 24, color: '#E8718A', fontWeight: '900' },
   zzz: { fontSize: 22, fontWeight: '900', color: '#6F86A8' },
-});
+}));

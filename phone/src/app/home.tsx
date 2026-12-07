@@ -1,3 +1,4 @@
+import { themed } from '../theme';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -223,9 +224,9 @@ export default function HomeScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   tools: { position: 'absolute', right: 14, gap: 8, alignItems: 'flex-end' },
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 12 },
   buy: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },
-});
+}));

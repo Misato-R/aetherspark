@@ -1,3 +1,4 @@
+import { themed } from '../../theme';
 import { useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -73,7 +74,7 @@ export default function WearDev() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: C.mint, alignItems: 'center', paddingTop: 72, paddingHorizontal: 20 },
   lumi: { width: 132, height: 132, borderRadius: 28 },
   title: { fontSize: 28, fontWeight: '700', color: C.ink, marginTop: 14 },
@@ -89,4 +90,4 @@ const s = StyleSheet.create({
   fromWatch: { backgroundColor: C.tag },
   bubbleWho: { fontSize: 12, color: C.leaf, marginBottom: 2 },
   bubbleText: { fontSize: 15, color: C.ink },
-});
+}));

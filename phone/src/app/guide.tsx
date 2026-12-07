@@ -4,7 +4,7 @@ import { GUIDES, GUIDE_ORDER, type PageKey } from '../guide';
 import { COMPANIONS } from '../lore';
 import { Pic, Rich, type PicKind } from '../pics';
 import { useApp, useTr } from '../store';
-import { C, F } from '../theme';
+import { C, F, themed } from '../theme';
 import { useTour } from '../tour';
 import { Btn, Card, Page, Sky, TopBar } from '../ui';
 
@@ -108,11 +108,11 @@ export default function GuideScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  ava: { width: 52, height: 52, borderRadius: 26, backgroundColor: C.white, borderWidth: 1.5, borderColor: C.cardLine },
+const s = themed(() => StyleSheet.create({
+  ava: { width: 52, height: 52, borderRadius: 26, backgroundColor: C.card, borderWidth: 1.5, borderColor: C.cardLine },
   h: { fontSize: 13, fontWeight: '800', color: C.leaf, letterSpacing: 0.5, marginTop: 6 },
   pic: { backgroundColor: C.cream, borderRadius: 14, borderWidth: 1.5, borderColor: C.cardLine, padding: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderColor: C.cardLine },
   new: { backgroundColor: C.tag, borderRadius: 8, paddingHorizontal: 7, paddingVertical: 1 },
   newText: { fontSize: 11, fontWeight: '800', color: C.ink },
-});
+}));

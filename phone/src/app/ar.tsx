@@ -13,7 +13,7 @@ import { addBond, say, TRACE_ART } from '../bond';
 import { COMPANIONS, STORY } from '../lore';
 import { breakSeal, collect, finishSense, GLYPH_ART, GLYPHS, type Glyph } from '../mind/sense';
 import { useApp, useTr, type ArItem } from '../store';
-import { C, F } from '../theme';
+import { C, F, themed } from '../theme';
 
 /**
  * AR find (V4 "look around" + tester ideas: the companion appears in the camera view with you and the items, and a
@@ -247,7 +247,7 @@ export default function ArScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   thing: { position: 'absolute', left: 0, top: 0 },
   orb: { alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,243,194,0.35)', borderWidth: 2, borderColor: 'rgba(255,227,163,0.9)', shadowColor: '#FFE3A3', shadowOpacity: 1, shadowRadius: 18, elevation: 12 },
   lit: { backgroundColor: '#FFE3A3' },
@@ -262,4 +262,4 @@ const s = StyleSheet.create({
   freed: { marginHorizontal: 16, marginBottom: 16, padding: 14, borderRadius: 18, backgroundColor: '#2B2F5A', borderWidth: 1.5, borderColor: '#FFE3A3', gap: 6 },
   read: { alignSelf: 'stretch', marginHorizontal: 16, marginBottom: 16, paddingVertical: 12, borderRadius: 14, backgroundColor: C.leafBtn, alignItems: 'center' },
   readText: { color: C.white, fontWeight: '800', fontSize: 15 },
-});
+}));

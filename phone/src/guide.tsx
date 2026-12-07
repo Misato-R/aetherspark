@@ -8,7 +8,7 @@ import { askGuide, careLine } from './ai';
 import { COMPANIONS } from './lore';
 import { plain, Rich, type PicKind } from './pics';
 import { useApp, useTr } from './store';
-import { C, F, TONE } from './theme';
+import { C, F, TONE, themed } from './theme';
 import { useTarget, useTour, type Step } from './tour';
 import { Btn, Raised } from './ui';
 
@@ -341,7 +341,7 @@ export function HelpDot() {
           </Animated.View>
         ) : null}
         <View {...t} {...(top ? {} : pan.panHandlers)} onTouchEnd={() => { clearTimeout(drag.current.timer); if (drag.current.armed && !drag.current.moved) { grab.set(withTiming(0, { duration: 150 })); setTimeout(() => { drag.current.armed = false; }, 0); } }}>
-          <Raised bg={C.white} edge={TONE.yellow.deep} radius={top ? 18 : 26} depth={4} shine={false} onPress={() => { if (!drag.current.armed) setOpen(true); }} face={top ? s.dotTop : s.dot}>
+          <Raised bg={C.card} edge={TONE.yellow.deep} radius={top ? 18 : 26} depth={4} shine={false} onPress={() => { if (!drag.current.armed) setOpen(true); }} face={top ? s.dotTop : s.dot}>
             <Image source={COMPANIONS[active].avatar} style={top ? s.dotAvaTop : s.dotAva} />
           </Raised>
           <View pointerEvents="none" style={[s.q, fresh && { backgroundColor: C.tag }]}><Text style={[s.qText, fresh && { color: C.ink }]}>?</Text></View>
@@ -432,7 +432,7 @@ function HelpSheet({ page, onClose }: { page: PageKey; onClose: () => void }) {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   dotWrap: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 8 },
   dot: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
   dotTop: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
@@ -440,17 +440,17 @@ const s = StyleSheet.create({
   dotAvaTop: { width: 32, height: 32, borderRadius: 16 },
   q: { position: 'absolute', right: -4, top: -4, width: 20, height: 20, borderRadius: 10, backgroundColor: C.leafBtn, borderWidth: 2, borderColor: C.white, alignItems: 'center', justifyContent: 'center' },
   qText: { color: C.white, fontWeight: '900', fontSize: 12, lineHeight: 15 },
-  tipBubble: { maxWidth: 250, backgroundColor: C.white, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 7, borderWidth: 1.5, borderColor: C.leafLine, elevation: 4 },
+  tipBubble: { maxWidth: 250, backgroundColor: C.card, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 7, borderWidth: 1.5, borderColor: C.leafLine, elevation: 4 },
   shade: { flex: 1, backgroundColor: 'rgba(28,32,48,0.45)' },
   sheet: { maxHeight: '82%', backgroundColor: C.cream, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 18, paddingTop: 8, borderTopWidth: 2, borderColor: C.leafLine },
   grab: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: C.cardLine, marginBottom: 12 },
-  ava: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.white, borderWidth: 1.5, borderColor: C.cardLine },
+  ava: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.card, borderWidth: 1.5, borderColor: C.cardLine },
   h: { fontSize: 13, fontWeight: '800', color: C.leaf, letterSpacing: 0.5, marginTop: 4 },
-  faq: { padding: 12, borderRadius: 14, backgroundColor: C.white, borderWidth: 1.5, borderColor: C.cardLine },
+  faq: { padding: 12, borderRadius: 14, backgroundColor: C.card, borderWidth: 1.5, borderColor: C.cardLine },
   mine: { alignSelf: 'flex-end', maxWidth: '85%', backgroundColor: C.blue, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 },
-  theirs: { alignSelf: 'flex-start', maxWidth: '92%', backgroundColor: C.white, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1.5, borderColor: C.cardLine },
-  input: { flex: 1, height: 44, borderRadius: 14, backgroundColor: C.white, borderWidth: 1.5, borderColor: C.cardLine, paddingHorizontal: 12, color: C.ink, fontSize: 15 },
+  theirs: { alignSelf: 'flex-start', maxWidth: '92%', backgroundColor: C.card, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1.5, borderColor: C.cardLine },
+  input: { flex: 1, height: 44, borderRadius: 14, backgroundColor: C.card, borderWidth: 1.5, borderColor: C.cardLine, paddingHorizontal: 12, color: C.ink, fontSize: 15 },
   send: { paddingHorizontal: 16, height: 40, alignItems: 'center', justifyContent: 'center' },
   sendText: { color: C.white, fontWeight: '900', fontSize: 15 },
   link: { fontSize: 13, fontWeight: '700', color: C.leaf, paddingVertical: 6 },
-});
+}));

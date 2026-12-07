@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import { signIn, signUp } from './cloud';
 import { ApiError } from './net';
 import { useApp, useTr } from './store';
-import { C, F } from './theme';
+import { C, F, themed } from './theme';
 import { Btn, Card } from './ui';
 
 const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
@@ -92,7 +92,7 @@ export function AccountForm({ onDone, onGuest }: { onDone: (restored: boolean) =
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   tabs: { flexDirection: 'row', backgroundColor: C.cream, borderRadius: 14, padding: 4, borderWidth: 1, borderColor: C.cardLine },
   tab: { flex: 1, paddingVertical: 8, borderRadius: 10, alignItems: 'center' },
   tabOn: { backgroundColor: C.leafBtn },
@@ -100,9 +100,9 @@ const s = StyleSheet.create({
   label: { ...F.small, color: C.ink, fontWeight: '800', marginTop: 12, marginBottom: 6 },
   input: {
     borderWidth: 2, borderColor: C.cardLine, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 11,
-    fontSize: 16, fontWeight: '700', color: C.ink, backgroundColor: '#F7FAFF',
+    fontSize: 16, fontWeight: '700', color: C.ink, backgroundColor: C.cream,
   },
   err: { color: C.coralDeep, fontWeight: '800', marginTop: 10 },
   or: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 12 },
   line: { flex: 1, height: 2, backgroundColor: C.cardLine },
-});
+}));

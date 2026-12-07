@@ -7,7 +7,7 @@ import { DESK } from './DeskStage';
 import { COMPANIONS } from './lore';
 import { Pic, Rich, type PicKind } from './pics';
 import { useApp, useTr } from './store';
-import { C, F, TONE } from './theme';
+import { C, F, TONE, themed } from './theme';
 import { Raised } from './ui';
 
 /**
@@ -213,11 +213,11 @@ export function SparkFlow({ hi = 1 }: { hi?: number }) {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   dim: { position: 'absolute' },
   hole: { position: 'absolute', borderRadius: 18, borderWidth: 2.5, borderColor: '#FFE3A3' },
   bubble: {
-    position: 'absolute', backgroundColor: C.white, borderRadius: 20, padding: 14, gap: 12,
+    position: 'absolute', backgroundColor: C.card, borderRadius: 20, padding: 14, gap: 12,
     borderWidth: 1.5, borderColor: C.leafLine, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 12, elevation: 14,
   },
   ava: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.cream, borderWidth: 1.5, borderColor: C.cardLine },
@@ -228,6 +228,6 @@ const s = StyleSheet.create({
   nextText: { color: C.white, fontWeight: '800', fontSize: 14 },
   hint: { padding: 14, borderRadius: 18, backgroundColor: C.leafPale, borderWidth: 1.5, borderColor: C.leafLine },
   flow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4 },
-  flowStep: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 8, backgroundColor: C.white },
+  flowStep: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 8, backgroundColor: C.card },
   flowText: { fontWeight: '700', color: C.ink, fontSize: 12 },
-});
+}));

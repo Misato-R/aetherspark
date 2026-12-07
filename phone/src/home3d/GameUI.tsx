@@ -1,3 +1,4 @@
+import { themed } from '../theme';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
@@ -156,14 +157,14 @@ export function Sticker({ icon, name, got, onPress, on }: { icon: string; name: 
   );
 }
 
-export const gs = StyleSheet.create({
+export const gs = themed(() => StyleSheet.create({
   h: { fontSize: 15, fontWeight: '900', color: G.ink },
   body: { fontSize: 14, lineHeight: 20, color: G.ink, fontWeight: '600' },
   small: { fontSize: 12, lineHeight: 17, color: G.inkSoft, fontWeight: '600' },
   good: { fontSize: 12.5, lineHeight: 17, color: G.leafDeep, fontWeight: '800' },
-});
+}));
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   btnLip: { paddingBottom: 4 },
   btnTop: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, borderWidth: 1.5 },
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: G.paper, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderBottomWidth: 4, borderColor: G.edge },
@@ -197,4 +198,4 @@ const s = StyleSheet.create({
   buildAbout: { fontSize: 11.5, lineHeight: 15, color: G.inkSoft, fontWeight: '600' },
   sticker: { width: '18.2%', height: 62, borderRadius: 14, borderWidth: 2, borderColor: G.paperDeep, borderStyle: 'dashed', backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2 },
   stickerText: { fontSize: 9, fontWeight: '800', color: G.ink },
-});
+}));

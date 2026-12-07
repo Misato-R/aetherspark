@@ -1,3 +1,4 @@
+import { themed } from './theme';
 import { memo, useMemo, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
@@ -65,7 +66,7 @@ export function CampusMap({ cx, cy, span, route, walked, me, pins, labels, style
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   label: { position: 'absolute', width: 140, textAlign: 'center', fontSize: 10.5, fontWeight: '800', color: '#7A5E3A', textShadowColor: '#FFF8E6', textShadowRadius: 3 },
   pin: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
-});
+}));

@@ -11,7 +11,7 @@ import { record } from './mind/log';
 import { profile } from './mind/profile';
 import { answerAsk, pendingAsk, type Adapt } from './mind/rules';
 import { now, useApp, useTr, type Decision } from './store';
-import { C, F } from './theme';
+import { C, F, themed } from './theme';
 import { Btn } from './ui';
 
 /**
@@ -79,9 +79,9 @@ export function MindCard() {
   );
 }
 
-const s = StyleSheet.create({
-  box: { marginTop: 4, padding: 14, borderRadius: 18, backgroundColor: C.white, borderWidth: 1.5, borderColor: C.leafLine },
+const s = themed(() => StyleSheet.create({
+  box: { marginTop: 4, padding: 14, borderRadius: 18, backgroundColor: C.card, borderWidth: 1.5, borderColor: C.leafLine },
   ask: { backgroundColor: C.leafPale },
   label: { fontSize: 12, fontWeight: '800', color: C.leaf, letterSpacing: 0.5 },
   row: { flexDirection: 'row', gap: 8, marginTop: 10 },
-});
+}));

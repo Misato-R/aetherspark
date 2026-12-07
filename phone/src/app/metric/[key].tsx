@@ -5,7 +5,7 @@ import { Chart } from '../../Chart';
 import { COMPANIONS } from '../../lore';
 import { agg, before, dayLabel, fmt, metric, palWords, series } from '../../mind/stats';
 import { useApp, useTr } from '../../store';
-import { C, F } from '../../theme';
+import { C, F, themed } from '../../theme';
 import { Card, Page, Sky, Tag, TopBar } from '../../ui';
 
 /** One metric in detail (ported from Unity's PageMetric): 7 or 30 days, tap a day, how to read it, the companion's word. */
@@ -69,12 +69,12 @@ export default function MetricScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   big: { fontSize: 40, fontWeight: '900', color: C.ink },
   unit: { fontSize: 16, fontWeight: '700', color: C.inkSoft },
   seg: { flexDirection: 'row', backgroundColor: C.cream, borderRadius: 14, padding: 4, gap: 4 },
   segBtn: { flex: 1, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   segOn: { backgroundColor: C.leafBtn },
   segText: { fontSize: 14, fontWeight: '800', color: C.inkSoft },
-  ava: { width: 52, height: 52, borderRadius: 26, backgroundColor: C.white, borderWidth: 2, borderColor: C.cardLine },
-});
+  ava: { width: 52, height: 52, borderRadius: 26, backgroundColor: C.card, borderWidth: 2, borderColor: C.cardLine },
+}));

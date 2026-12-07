@@ -7,7 +7,7 @@ import { LogSheet } from '../../LogSheet';
 import { COMPANIONS, type CompanionId } from '../../lore';
 import { agg, badges, dayLabel, fmt, KIND_NAME, METRICS, series, weekWords, type Metric } from '../../mind/stats';
 import { nowDate, useApp, useTr } from '../../store';
-import { C, F } from '../../theme';
+import { C, F, themed } from '../../theme';
 import { Btn, Card, Page, Pill, Sky, Tag } from '../../ui';
 import { Hint, Mark, useTourScroll } from '../../tour';
 
@@ -171,10 +171,10 @@ export default function DataScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  ava: { width: 62, height: 62, borderRadius: 31, backgroundColor: C.white },
+  ava: { width: 62, height: 62, borderRadius: 31, backgroundColor: C.card },
   big: { fontSize: 40, lineHeight: 46, fontWeight: '900', color: C.ink },
   bigUnit: { fontSize: 15, fontWeight: '800', color: C.inkSoft },
   chip: { backgroundColor: C.leafPale, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 4 },
@@ -200,4 +200,4 @@ const s = StyleSheet.create({
   rd: { fontSize: 12, color: C.inkMute },
   rn: { flex: 1, fontSize: 15, fontWeight: '700', color: C.ink },
   rv: { fontSize: 14, color: C.inkSoft, fontWeight: '700' },
-});
+}));

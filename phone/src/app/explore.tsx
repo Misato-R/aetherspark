@@ -9,7 +9,7 @@ import { COMPANIONS, ORDER, STORY } from '../lore';
 import { plan, skipToday, TRACES } from '../mind/quests';
 import { fire } from '../mind/sense';
 import { useApp, useTr, type Guardian } from '../store';
-import { C, F } from '../theme';
+import { C, F, themed } from '../theme';
 import { Btn, Card, Page, Pill, Sky, Stat, TopBar } from '../ui';
 import { Hint, Mark, useTourScroll } from '../tour';
 
@@ -140,9 +140,9 @@ export default function QuestScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  ava: { width: 52, height: 52, borderRadius: 26, backgroundColor: C.white, borderWidth: 2, borderColor: C.cardLine },
+  ava: { width: 52, height: 52, borderRadius: 26, backgroundColor: C.card, borderWidth: 2, borderColor: C.cardLine },
   lost: {
     width: 56, height: 56, borderRadius: 16, backgroundColor: C.cream, alignItems: 'center', justifyContent: 'center',
     borderWidth: 2, borderColor: C.yellowLine,
@@ -150,4 +150,4 @@ const s = StyleSheet.create({
   stats: { flexDirection: 'row', gap: 8, marginTop: 12 },
   h: { fontSize: 13, fontWeight: '800', color: C.leaf, letterSpacing: 0.5 },
   chap: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
-});
+}));

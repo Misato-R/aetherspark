@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconData, IconMe, IconPlan, IconRun, IconSpark } from '../../icons';
 import { useTr } from '../../store';
 import { useTarget } from '../../tour';
-import { C } from '../../theme';
+import { C, themed } from '../../theme';
 
 type Item = { name: string; href: '/' | '/plan' | '/start' | '/data' | '/me'; zh: string; en: string; icon: (c: string) => ReactNode };
 
@@ -70,9 +70,9 @@ export default function TabsLayout() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   bar: {
-    flexDirection: 'row', alignItems: 'flex-end', backgroundColor: C.white, paddingTop: 8, paddingHorizontal: 6,
+    flexDirection: 'row', alignItems: 'flex-end', backgroundColor: C.card, paddingTop: 8, paddingHorizontal: 6,
     borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1.5, borderColor: C.cardLine,
     shadowColor: '#437568', shadowOpacity: 0.14, shadowRadius: 14, shadowOffset: { width: 0, height: -3 }, elevation: 12,
   },
@@ -92,4 +92,4 @@ const s = StyleSheet.create({
   },
   centerOn: { backgroundColor: C.leafBtn, borderColor: '#3B6A5E' },
   centerShine: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: 33, borderWidth: 1.5, borderTopWidth: 3, borderColor: 'rgba(255,255,255,0.3)' },
-});
+}));

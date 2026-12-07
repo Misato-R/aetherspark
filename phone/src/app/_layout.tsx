@@ -8,6 +8,7 @@ import { useNudges } from '../mind/notify';
 import { TourProvider } from '../tour';
 import { HelpDot } from '../guide';
 import { useCloud } from '../cloud';
+import { resolveMode, setThemeMode } from '../theme';
 
 function useHydrated() {
   const [ok, setOk] = useState(useApp.persist.hasHydrated());
@@ -25,12 +26,18 @@ export default function Root() {
   useNudges();
   useCloud();
   const awakened = useApp((s) => s.awakened);
+  const display = useApp((s) => s.display);
+  // auto follows the clock: look again every minute so the app turns over at 6:00 and 18:00
+  const [, tick] = useState(0);
+  useEffect(() => { const t = setInterval(() => tick((x) => x + 1), 60_000); return () => clearInterval(t); }, []);
+  const mode = resolveMode(display ?? 'day');
+  setThemeMode(mode); // before any screen renders; the key below redraws every screen in the new palette
   if (!hydrated) return null;
   return (
       <SafeAreaProvider>
-        <StatusBar style="dark" />
+        <StatusBar style={mode === 'night' ? 'light' : 'dark'} />
         <TourProvider>
-        <Stack screenOptions={{ headerShown: false, animation: 'fade' }}>
+        <Stack key={mode} screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: mode === 'night' ? '#262A39' : '#EEF1EC' } }}>
           <Stack.Protected guard={awakened}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="home" options={{ animation: 'slide_from_right' }} />
@@ -44,6 +51,7 @@ export default function Root() {
             <Stack.Screen name="ar" options={{ animation: 'fade', gestureEnabled: false }} />
             <Stack.Screen name="adventure" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="gather" options={{ animation: 'fade', gestureEnabled: false }} />
+            <Stack.Screen name="settings/[k]" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="world" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="account" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="friends" options={{ animation: 'slide_from_right' }} />

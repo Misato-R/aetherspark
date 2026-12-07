@@ -71,6 +71,13 @@ type State = {
   sparks: number;
   /** Explore and home are on by default (test: 7 of 8 users); the switch lives on the Me page. */
   features: { explore: boolean; home: boolean };
+  /** Me > 界面设置: day, night, or by the clock (night outside 6:00 to 18:00). */
+  display: 'auto' | 'day' | 'night';
+  /** Me > 提醒: no nudges at all, or none until a moment (pause for some days). */
+  remindOff: boolean;
+  pauseUntil: number;
+  /** Me > 隐私和数据: only what the user tells us; it softens outdoor suggestions. */
+  living?: 'city' | 'suburb' | 'rural';
   /** Finished activity sessions (newest last). */
   sessions: Session[];
   /** Chosen in onboarding: whose trace Lumi wears, and who Lumi becomes at awakening 7/7. */
@@ -154,6 +161,10 @@ const initial = {
   active: 'lumi' as CompanionId,
   sparks: 0,
   features: { explore: true, home: true },
+  display: 'day' as 'auto' | 'day' | 'night',
+  remindOff: false,
+  pauseUntil: 0,
+  living: undefined,
   sessions: [] as Session[],
   guardian: 'kiri' as Guardian,
   awake: 0,

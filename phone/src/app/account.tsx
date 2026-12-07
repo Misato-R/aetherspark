@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-
 import { AccountForm } from '../AccountForm';
 import { push, signOut } from '../cloud';
 import { useApp, useTr } from '../store';
-import { C, F } from '../theme';
+import { C, F, themed } from '../theme';
 import { Btn, Card, Page, Sky, TopBar } from '../ui';
 
 /** Account page from Me: a guest can sign up or sign in here; a signed-in user sees what is saved and where. */
@@ -57,7 +57,7 @@ export default function AccountScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   code: { marginTop: 12, padding: 12, borderRadius: 14, backgroundColor: C.cream, borderWidth: 1, borderColor: C.cardLine, alignItems: 'center', gap: 2 },
   codeText: { fontSize: 28, fontWeight: '900', color: C.leaf, letterSpacing: 6 },
-});
+}));

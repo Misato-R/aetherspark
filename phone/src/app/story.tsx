@@ -6,7 +6,7 @@ import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withSpr
 import { COMPANIONS, STORY } from '../lore';
 import { TRACES } from '../mind/quests';
 import { useApp, useTr, type Guardian } from '../store';
-import { C, F } from '../theme';
+import { C, F, themed } from '../theme';
 import { Btn, Page, Sky } from '../ui';
 
 /**
@@ -75,7 +75,7 @@ export default function StoryScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   kicker: { color: '#FFE3A3', fontWeight: '800', textAlign: 'center', letterSpacing: 1 },
   halo: { width: 230, height: 230, borderRadius: 115, backgroundColor: 'rgba(255,227,163,0.08)', alignItems: 'center', justifyContent: 'center' },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
@@ -84,4 +84,4 @@ const s = StyleSheet.create({
   title: { color: C.white, fontSize: 20, fontWeight: '900' },
   text: { color: '#E9EBFF', fontSize: 16, lineHeight: 26 },
   next: { color: '#FFE3A3', fontSize: 14, fontStyle: 'italic' },
-});
+}));

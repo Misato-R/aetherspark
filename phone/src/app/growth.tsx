@@ -6,25 +6,25 @@ import { COMPANIONS, type CompanionId } from '../lore';
 import { seedDemo } from '../mind/act';
 import { celebrate, confirm, GROUPS, growth, GUESS_REPLY, STAGE_LINE, STAGES, todayGuess, unlearn, type DayGuess, type Facet } from '../mind/growth';
 import { useApp, useTr } from '../store';
-import { C, F } from '../theme';
+import { C, F, themed } from '../theme';
 import { Hint, Mark, useTourScroll } from '../tour';
 import { Bar, Btn, Card, Dots, Page, Sky, Tag, TopBar } from '../ui';
 
 type W = [string, string];
-const STATE: Record<Facet['state'], { label: W; bg: string; ink: string }> = {
+const STATE: Record<Facet['state'], { label: W; bg: string; ink: string }> = themed(() => ({
   unknown: { label: ['还不知道', 'Not known yet'], bg: C.cardLine, ink: C.inkSoft },
-  guess: { label: ['我的猜想', 'My guess'], bg: C.tag, ink: C.ink },
+  guess: { label: ['我的猜想', 'My guess'], bg: C.tag, ink: '#29252C' },
   known: { label: ['你确认过', 'Confirmed'], bg: C.leafPale, ink: C.leafDeep },
   proven: { label: ['已应验', 'Proven'], bg: C.leafBtn, ink: C.white },
-};
-const DOT: Record<Facet['state'], string> = { unknown: C.cardLine, guess: C.tag, known: C.leafLine, proven: C.leafBtn };
+}));
+const DOT: Record<Facet['state'], string> = themed(() => ({ unknown: C.cardLine, guess: C.tag, known: C.leafLine, proven: C.leafBtn }));
 const WDAY: W[] = [['日', 'S'], ['一', 'M'], ['二', 'T'], ['三', 'W'], ['四', 'T'], ['五', 'F'], ['六', 'S']];
-const MARK: Record<DayGuess['result'], { ch: W; bg: string; ink: string }> = {
+const MARK: Record<DayGuess['result'], { ch: W; bg: string; ink: string }> = themed(() => ({
   hit: { ch: ['中', '✓'], bg: C.leafBtn, ink: C.white },
   miss: { ch: ['偏', '✕'], bg: C.coral, ink: C.coralDeep },
   rest: { ch: ['休', '–'], bg: C.leafPale, ink: C.inkSoft },
   none: { ch: ['·', '·'], bg: C.cream, ink: C.inkMute },
-};
+}));
 
 /**
  * Growth page (design doc "伙伴成长机制"): the companion grows by understanding the user. Shows the stage, the three
@@ -218,13 +218,13 @@ export default function GrowthScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   h: { fontSize: 13, fontWeight: '800', color: C.leaf, letterSpacing: 0.5 },
   ava: { width: 56, height: 56, borderRadius: 28, backgroundColor: C.leafPale },
   up: { alignSelf: 'flex-start', backgroundColor: C.leafPale, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, marginBottom: 10 },
   track: { flexDirection: 'row', marginTop: 14 },
   rail: { flex: 1, height: 4 },
-  node: { width: 14, height: 14, borderRadius: 7, backgroundColor: C.white, borderWidth: 2, borderColor: C.cardLine },
+  node: { width: 14, height: 14, borderRadius: 7, backgroundColor: C.card, borderWidth: 2, borderColor: C.cardLine },
   nodeNow: { width: 20, height: 20, borderRadius: 10, borderWidth: 3, borderColor: C.yellowLine },
   line: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 },
   week: { flexDirection: 'row', marginTop: 12 },
@@ -236,4 +236,4 @@ const s = StyleSheet.create({
   chip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },
   row: { flexDirection: 'row', gap: 8, marginTop: 8 },
   link: { fontSize: 12.5, fontWeight: '700', color: C.leaf, marginTop: 6 },
-});
+}));

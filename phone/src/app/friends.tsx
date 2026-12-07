@@ -7,7 +7,7 @@ import { addFriend, cheer, checkInbox, friends as loadFriends, socialText, type 
 import { COMPANIONS } from '../lore';
 import { ApiError } from '../net';
 import { useApp, useTr } from '../store';
-import { C, F } from '../theme';
+import { C, F, themed } from '../theme';
 import { Btn, Card, Page, Sky, Tag, TopBar } from '../ui';
 
 /**
@@ -135,9 +135,9 @@ export default function FriendsScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   code: { fontSize: 26, fontWeight: '900', color: C.leaf, letterSpacing: 4 },
-  input: { flex: 1, borderWidth: 2, borderColor: C.cardLine, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 9, fontSize: 16, fontWeight: '700', color: C.ink, backgroundColor: '#F7FAFF', letterSpacing: 2 },
+  input: { flex: 1, borderWidth: 2, borderColor: C.cardLine, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 9, fontSize: 16, fontWeight: '700', color: C.ink, backgroundColor: C.cream, letterSpacing: 2 },
   ava: { width: 56, height: 56, borderRadius: 28, backgroundColor: C.peach, borderWidth: 2, borderColor: C.tag },
   feed: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
-});
+}));

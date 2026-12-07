@@ -38,6 +38,8 @@ export function decide(at = now(), p: Profile = profile(at)): Decision {
 
   // --- hard holds
   if (sl === 'night') return hold(zh('深夜不打扰', 'No nudges late at night'), zh('23:00 到 7:00 安静时段', 'Quiet hours 23:00-7:00'));
+  if (s.remindOff) return hold(zh('你关掉了主动提醒', 'You turned nudges off'), zh('在「我的 › 提醒」里可以重新打开', 'Turn them back on under Me › Reminders'));
+  if (s.pauseUntil > at) return hold(zh('提醒暂停中', 'Nudges are paused'), zh(`到 ${new Date(s.pauseUntil).getMonth() + 1} 月 ${new Date(s.pauseUntil).getDate()} 日 ${hhmm(s.pauseUntil)}`, `Until ${new Date(s.pauseUntil).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} ${hhmm(s.pauseUntil)}`));
   if (s.busyUntil > at) return hold(zh('你开了忙碌模式', 'Busy mode is on'), zh(`到 ${hhmm(s.busyUntil)} 结束`, `Until ${hhmm(s.busyUntil)}`));
   if (p.rules.has(`quiet:${sl}`)) return hold(zh(`你说过${SLOT_NAME[sl][0]}别找你`, `You asked me to keep quiet ${SLOT_NAME[sl][1]}`), zh('记忆：这个时段不主动提醒', 'Memory: quiet in this part of the day'));
   if (p.answeredToday.no > 0) return hold(zh('你今天说过「今天不了」', 'You said "not today" today'), zh('说了不了，今天就不再来', 'After "not today", nothing more today'));

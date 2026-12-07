@@ -6,7 +6,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { PROLOGUE } from '../../lore';
 import { useApp, useTr } from '../../store';
-import { C } from '../../theme';
+import { C, themed } from '../../theme';
 import { Page, Sky } from '../../ui';
 
 const MOTES = Array.from({ length: 14 }, (_, i) => ({
@@ -70,7 +70,7 @@ export default function Prologue() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 18 },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.14)' },
   chipText: { color: '#E9EBFF', fontWeight: '800', fontSize: 13 },
@@ -88,4 +88,4 @@ const s = StyleSheet.create({
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 18 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.3)' },
   hint: { color: '#BFC4F0', textAlign: 'center', marginTop: 14, marginBottom: 30, fontWeight: '700' },
-});
+}));

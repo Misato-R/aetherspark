@@ -8,16 +8,16 @@ import {
   setCity, shortDate, TIMES, todayIdx, wxWord, type Kind, type WDay, type Week,
 } from '../../mind/plan';
 import { useApp, useTr } from '../../store';
-import { C, F } from '../../theme';
+import { C, F, themed } from '../../theme';
 import { Hint, Mark, useTourScroll } from '../../tour';
 import { Btn, Card, Page, Pill, Sky, Tag } from '../../ui';
 import { Meals } from '../../Meals';
 import { WeatherDetail, WxIcon } from '../../Weather';
 
 type W2 = [string, string];
-const TONE_OF: Record<string, { bg: string; ink: string }> = {
-  done: { bg: C.tag, ink: C.ink }, move: { bg: C.leafBtn, ink: C.white }, light: { bg: C.blue, ink: C.white }, rest: { bg: C.purple, ink: C.white }, free: { bg: C.white, ink: C.inkMute },
-};
+const TONE_OF: Record<string, { bg: string; ink: string }> = themed(() => ({
+  done: { bg: C.tag, ink: '#29252C' }, move: { bg: C.leafBtn, ink: C.white }, light: { bg: C.blue, ink: C.white }, rest: { bg: C.purple, ink: C.white }, free: { bg: C.card, ink: C.inkMute },
+}));
 const GLYPH: Record<string, string> = { done: '✓', move: '', light: '~', rest: '☾', free: '' };
 const LABEL: Record<string, W2> = { done: ['完成', 'Done'], move: ['运动', 'Move'], light: ['轻量', 'Light'], rest: ['休息', 'Rest'], free: ['没安排', 'Open'] };
 
@@ -314,11 +314,11 @@ export default function PlanScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  ava: { width: 52, height: 52, borderRadius: 26, backgroundColor: C.white, borderWidth: 2, borderColor: C.cardLine },
+  ava: { width: 52, height: 52, borderRadius: 26, backgroundColor: C.card, borderWidth: 2, borderColor: C.cardLine },
   temp: { fontSize: 34, fontWeight: '900', color: C.ink, minWidth: 62 },
-  input: { flex: 1, height: 44, borderRadius: 14, borderWidth: 2, borderColor: C.cardLine, backgroundColor: C.white, paddingHorizontal: 12, fontSize: 15, color: C.ink },
+  input: { flex: 1, height: 44, borderRadius: 14, borderWidth: 2, borderColor: C.cardLine, backgroundColor: C.card, paddingHorizontal: 12, fontSize: 15, color: C.ink },
   seg: { flexDirection: 'row', marginTop: 10, backgroundColor: C.cream, borderRadius: 14, borderWidth: 1.5, borderColor: C.cardLine, padding: 3 },
   segItem: { flex: 1, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   segOn: { backgroundColor: C.leafBtn },
@@ -339,8 +339,8 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8, marginTop: 12 },
   editor: { marginTop: 10, padding: 12, borderRadius: 14, backgroundColor: C.cream, borderWidth: 1.5, borderColor: C.cardLine, gap: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 13, height: 36, borderRadius: 12, borderWidth: 1.5, borderColor: C.cardLine, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' },
+  chip: { paddingHorizontal: 13, height: 36, borderRadius: 12, borderWidth: 1.5, borderColor: C.cardLine, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
   chipOn: { backgroundColor: C.leafBtn, borderColor: C.leaf },
   chipText: { fontSize: 14, fontWeight: '700', color: C.ink },
   q: { fontSize: 13, fontWeight: '800', color: C.leaf, marginTop: 6 },
-});
+}));

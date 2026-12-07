@@ -3,7 +3,7 @@ import Svg, { Ellipse, Path, Rect } from 'react-native-svg';
 import { TRACE_ART } from './bond';
 import { COMPANIONS, type CompanionId } from './lore';
 import type { Guardian } from './store';
-import { C, F } from './theme';
+import { C, F, themed } from './theme';
 
 /** Art for a companion as its owner sees it: before evolving, Lumi wears the guardian's trace. */
 export function artOf(id: CompanionId, guardian: Guardian = 'kiri', evolved = true) {
@@ -52,10 +52,10 @@ export function Island({ companions, active, guardian, evolved, houses = 0, visi
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   box: { height: 250, borderRadius: 24, overflow: 'hidden', borderWidth: 3, borderColor: C.white, backgroundColor: '#CFE9F2' },
   main: { position: 'absolute', width: 110, height: 130, left: '50%', marginLeft: -55, top: 62 },
   small: { position: 'absolute', width: 70, height: 84, top: 96 },
   visitor: { position: 'absolute', right: 14, bottom: 30 },
   cap: { ...F.small, position: 'absolute', bottom: 8, left: 0, right: 0, textAlign: 'center', color: C.ink, fontWeight: '700' },
-});
+}));

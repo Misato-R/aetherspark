@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { DAY_NAMES, todayIdx, type Wx } from './mind/plan';
 import { useTr } from './store';
-import { C, F } from './theme';
+import { C, F, themed } from './theme';
 
 /** A small text sign for a WMO weather code (used inside text pills). */
 export function wxSign(code: number) {
@@ -32,7 +32,7 @@ export function WxIcon({ code, size = 24 }: { code: number; size?: number }) {
 }
 
 type Stat = 'feels' | 'range' | 'rain' | 'wind' | 'humid' | 'uv' | 'rise' | 'set';
-const STAT: Record<Stat, { d: string; dot?: [number, number, number]; color: string }> = {
+const STAT: Record<Stat, { d: string; dot?: [number, number, number]; color: string }> = themed(() => ({
   feels: { d: 'M10 13.5V5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0z', dot: [12, 17, 1.7], color: C.coralDeep },
   range: { d: 'M8 19V5.5M5 8.5l3-3 3 3M16 5v13.5M13 15.5l3 3 3-3', color: C.leaf },
   rain: { d: 'M3 12a9 9 0 0 1 18 0zM12 12v6.5a2 2 0 0 0 4 0M12 3V2', color: C.blueDeep },
@@ -41,7 +41,7 @@ const STAT: Record<Stat, { d: string; dot?: [number, number, number]; color: str
   uv: { d: `M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z${RAYS}`, color: SUN_LINE },
   rise: { d: 'M3 19h18M7 19a5 5 0 0 1 10 0M12 10V4M9.5 6.5L12 4l2.5 2.5M4 14l1.6 1M20 14l-1.6 1', color: SUN_LINE },
   set: { d: 'M3 19h18M7 19a5 5 0 0 1 10 0M12 4v6M9.5 7.5L12 10l2.5-2.5M4 14l1.6 1M20 14l-1.6 1', color: C.coralDeep },
-};
+}));
 function StatIcon({ k, size = 28 }: { k: Stat; size?: number }) {
   const i = STAT[k];
   return (
@@ -100,7 +100,7 @@ export function WeatherDetail({ wx, L }: { wx: Wx; L: 0 | 1 }) {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   line: { height: 1, backgroundColor: C.cardLine },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 },
   cell: { width: '25%', alignItems: 'center', gap: 3 },
@@ -114,4 +114,4 @@ const s = StyleSheet.create({
   hi: { width: 30, fontSize: 13, fontWeight: '800', color: C.ink },
   track: { flex: 1, height: 6, borderRadius: 3, backgroundColor: C.leafPale },
   fill: { position: 'absolute', top: 0, bottom: 0, borderRadius: 3, backgroundColor: C.leafBtn },
-});
+}));

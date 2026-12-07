@@ -15,7 +15,7 @@ import { now, todayMinutes, useApp, type Guardian, type Social } from './store';
  */
 type S = ReturnType<typeof useApp.getState>;
 
-const SAVED = ['answers', 'awakened', 'firstQuest', 'companions', 'active', 'sparks', 'features', 'guardian', 'awake', 'awakeDay',
+const SAVED = ['answers', 'awakened', 'firstQuest', 'companions', 'active', 'sparks', 'features', 'display', 'living', 'guardian', 'awake', 'awakeDay',
   'evolved', 'bond', 'mats', 'islets', 'repaired', 'relics', 'curios', 'traces', 'traceDay', 'tourDone', 'tips', 'prologueSeen'] as const;
 
 /** What a friend may see. */

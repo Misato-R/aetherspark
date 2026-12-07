@@ -4,7 +4,7 @@ import { COMPANIONS, PERSONA_CARD, STORY, type CompanionId } from '../../lore';
 import { TRACES } from '../../mind/quests';
 import { Stage } from '../../Stage';
 import { useApp, useTr, type Guardian } from '../../store';
-import { C, F } from '../../theme';
+import { C, F, themed } from '../../theme';
 import { Btn, Card, Page, Sky, Tag, TopBar } from '../../ui';
 
 /** Companion book entry: origin story, and a silhouette until you meet them. */
@@ -68,7 +68,7 @@ export default function CompanionBook() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   h: { fontSize: 13, fontWeight: '800', color: C.leaf, letterSpacing: 0.5 },
   chap: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderColor: C.cardLine },
-});
+}));

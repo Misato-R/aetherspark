@@ -3,7 +3,7 @@ import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-nativ
 import { COMPANIONS } from './lore';
 import { aiMeals, AVOIDS, emptySlot, getMeals, GOALS, MEAL_NAMES, ruleMeals, slotView, swapMeal, type MealDay } from './mind/meals';
 import { useApp, useTr } from './store';
-import { C, F } from './theme';
+import { C, F, themed } from './theme';
 import { Btn, Card, Tag } from './ui';
 
 type W2 = [string, string];
@@ -129,8 +129,8 @@ export function Meals() {
   );
 }
 
-const s = StyleSheet.create({
-  ava: { width: 52, height: 52, borderRadius: 26, backgroundColor: C.white, borderWidth: 2, borderColor: C.cardLine },
+const s = themed(() => StyleSheet.create({
+  ava: { width: 52, height: 52, borderRadius: 26, backgroundColor: C.card, borderWidth: 2, borderColor: C.cardLine },
   sugg: { marginTop: 10, padding: 10, borderRadius: 14, backgroundColor: C.cream, borderWidth: 1.5, borderColor: C.cardLine, gap: 4 },
   suggNew: { backgroundColor: C.peach, borderColor: C.yellowLine },
   suggH: { fontSize: 14, fontWeight: '800', color: C.ink },
@@ -140,9 +140,9 @@ const s = StyleSheet.create({
   detail: { marginTop: 8, padding: 10, borderRadius: 12, backgroundColor: C.cream, gap: 3 },
   row: { flexDirection: 'row', gap: 8, marginTop: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 13, height: 36, borderRadius: 12, borderWidth: 1.5, borderColor: C.cardLine, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' },
+  chip: { paddingHorizontal: 13, height: 36, borderRadius: 12, borderWidth: 1.5, borderColor: C.cardLine, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
   chipOn: { backgroundColor: C.leafBtn, borderColor: C.leaf },
   chipText: { fontSize: 14, fontWeight: '700', color: C.ink },
   q: { fontSize: 13, fontWeight: '800', color: C.leaf, marginTop: 8, marginBottom: 4 },
-  input: { height: 44, borderRadius: 14, borderWidth: 2, borderColor: C.cardLine, backgroundColor: C.white, paddingHorizontal: 12, fontSize: 15, color: C.ink },
-});
+  input: { height: 44, borderRadius: 14, borderWidth: 2, borderColor: C.cardLine, backgroundColor: C.card, paddingHorizontal: 12, fontSize: 15, color: C.ink },
+}));

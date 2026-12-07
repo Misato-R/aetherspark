@@ -5,7 +5,7 @@ import { COMPANIONS } from '../../lore';
 import { nowDate, todayMinutes, useApp, useTr } from '../../store';
 import { profile, type Profile } from '../../mind/profile';
 import { SLOT_NAME, slotOf } from '../../mind/log';
-import { C, F, TONE } from '../../theme';
+import { C, F, TONE, themed } from '../../theme';
 import { Card, Page, Raised, Sky, Tag } from '../../ui';
 import { Hint, SparkFlow, Mark, useTourScroll } from '../../tour';
 
@@ -84,8 +84,8 @@ export default function StartScreen() {
 
           <Mark id="start.opts" style={{ gap: 14 }}>
           {opts.map((o, i) => (
-            <Raised key={o.key} onPress={() => go(o)} bg={i === 0 ? C.leafBtn : C.white} edge={i === 0 ? TONE.yellow.deep : TONE.white.deep} radius={20} depth={i === 0 ? 7 : 5} face={s.opt}>
-              <View style={[s.optIcon, i === 0 && { backgroundColor: C.white }]}>
+            <Raised key={o.key} onPress={() => go(o)} bg={i === 0 ? C.leafBtn : C.card} edge={i === 0 ? TONE.yellow.deep : TONE.white.deep} radius={20} depth={i === 0 ? 7 : 5} face={s.opt}>
+              <View style={[s.optIcon, i === 0 && { backgroundColor: C.card }]}>
                 {o.kind === 'explore' || o.kind === 'adventure' ? <IconQuest color={C.leaf} /> : <IconRun size={24} color={C.leaf} />}
               </View>
               <View style={{ flex: 1, gap: 2 }}>
@@ -106,10 +106,10 @@ export default function StartScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   ava: { width: 52, height: 52, borderRadius: 26, backgroundColor: C.cream, borderWidth: 1.5, borderColor: C.cardLine },
   opt: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 15 },
   optIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: C.leafPale, alignItems: 'center', justifyContent: 'center' },
   go: { fontSize: 15, fontWeight: '800', color: C.leaf },
   free: { alignItems: 'center', paddingVertical: 8 },
-});
+}));
