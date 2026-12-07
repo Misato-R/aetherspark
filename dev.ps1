@@ -58,12 +58,29 @@ switch ($cmd) {
     Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$root\phone'; npx expo start --dev-client --port 8081"
   }
   "demo" {
-    # One-click demo: emulators, server, Metro. Run '.\dev.ps1 pair' once both emulators are up if the watch link is lost.
-    if (-not (Get-Serial "phone")) { & $PSCommandPath emu; "Waiting for the phone emulator..."; & $adb wait-for-device; Start-Sleep 25 }
-    & $PSCommandPath server
-    & $PSCommandPath metro
-    $p = Get-Serial "phone"
-    if ($p) { & $adb -s $p shell am start -n com.aetherspark.app/.MainActivity }
+    # One-click demo: both emulators, server, Metro, watch link, then both apps in front. Safe to run again at any time.
+    function Wait-Boot($kind) {
+      for ($i = 0; $i -lt 90; $i++) {
+        $s = Get-Serial $kind
+        if ($s -and ((& $adb -s $s shell getprop sys.boot_completed) -match "1")) { return $s }
+        Start-Sleep 2
+      }
+      throw "The $kind emulator did not finish booting."
+    }
+    function Test-Port($port) { [bool](Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) }
+    if (-not (Get-Serial "phone")) { "Starting the phone emulator..."; & "$root\tools\start_phone.ps1" }
+    if (-not (Get-Serial "watch")) { "Starting the watch emulator..."; Start-Process $emu -ArgumentList "-avd", "Aether_Watch", "-no-boot-anim" }
+    $p = Wait-Boot "phone"; $w = Wait-Boot "watch"
+    if (-not (Test-Port 8787)) { & $PSCommandPath server }
+    if (-not (Test-Port 8081)) { & $PSCommandPath metro; "Waiting for Metro..."; for ($i = 0; $i -lt 40 -and -not (Test-Port 8081); $i++) { Start-Sleep 2 } }
+    & $adb -s $p reverse tcp:8081 tcp:8081 | Out-Null
+    & $adb -s $p reverse tcp:8787 tcp:8787 | Out-Null
+    & $adb -s $p forward tcp:5601 tcp:5601 | Out-Null
+    & $adb -s $w shell am broadcast -a com.google.android.gms.wearable.EMULATOR --es operation refresh-emulator-connection | Out-Null
+    & $adb -s $w shell am start -n com.aetherspark.app/.MainActivity | Out-Null
+    & $adb -s $p shell am start -n com.aetherspark.app/.MainActivity | Out-Null
+    "Ready. Phone: $p, watch: $w. The first screen takes about 20 seconds while Metro bundles."
+    "If the companion page does not say the watch is linked after a minute, run: .\dev.ps1 pair"
   }
   "phone" {
     $s = Get-Serial "phone"
