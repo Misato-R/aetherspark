@@ -9,7 +9,7 @@ server/index.mjs        由 deploy.ps1 上传
 deploy/compose.yml      由 deploy.ps1 上传
 deploy/Caddyfile
 deploy/backup.sh
-.env                    SITE_HOST=<域名，或 IP 横线形式.sslip.io>，可选 CLAUDE_MODEL=...
+.env                    SITE_HOST=<域名；多个用逗号隔开并加引号，如 "app.example.com, 1-2-3-4.sslip.io">，可选 CLAUDE_MODEL=...
 secrets.env             ANTHROPIC_API_KEY=...（chmod 600，只在服务器上，不进仓库）
 data/aetherspark.db     数据库（容器内 /data）
 backups/                每日备份，保留 7 天
