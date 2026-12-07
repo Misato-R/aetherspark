@@ -1,48 +1,124 @@
+<div align="center">
+
 # Aetherspark
 
-A gentle fitness companion for people who do not enjoy fitness apps. A small spark called Lumi lives on your phone and your watch. It learns when you usually move, asks before it changes anything, and never punishes a missed day. Moving earns Spark, brings back lost companions and their stories, and builds a small island.
+**A gentle movement companion for people who do not enjoy fitness apps.**
 
-This repository is the V4.1 prototype for the HCI group project: an Android phone app (Expo / React Native), a Wear OS watch app (Kotlin / Compose) and a small local server. The two apps talk over the Wear OS Data Layer. Everything runs on two Android emulators on one PC.
+A small spark called Lumi lives on your phone and your watch. It learns when you usually move,<br>
+asks before it changes anything, and never punishes a missed day.
 
-中文快速上手见[文末](#中文快速上手)。
+![Platform](https://img.shields.io/badge/platform-Android%20%2B%20Wear%20OS-5E9A88)
+![Expo SDK](https://img.shields.io/badge/Expo%20SDK-58-29252C)
+![React Native](https://img.shields.io/badge/React%20Native-0.88-6F92AC)
+![Wear OS](https://img.shields.io/badge/Wear%20OS-Kotlin%20%2B%20Compose-563653)
+![Status](https://img.shields.io/badge/status-research%20prototype-F2C66D)
+
+[Features](#features) · [Screens](#screens) · [Quick start](#quick-start) · [Architecture](#architecture) · [Privacy](#privacy) · [中文](#中文快速上手)
+
+![The companion page, the weekly plan, the data page, today's adventure and the island](docs/app-tour.png)
+
+</div>
+
+## Why Aetherspark
+
+Most fitness apps talk in streaks, targets and red numbers. That works for people who already like exercise. It does not work for people who feel judged by it. Aetherspark starts from three promises:
+
+- **Small is enough.** The daily goal is ten minutes of walking. A stretch at your desk counts.
+- **The companion asks first.** It notices your rhythm and proposes changes ("You keep putting off mornings. Shall I stop asking then?"). Nothing changes until you say yes, and every nudge can explain why it came now.
+- **Nothing is taken away.** A missed day costs nothing. Rest days are shown as moons, not gaps. There is no leaderboard.
+
+Moving earns Spark, brings back lost companions and their stories, and builds a small island.
+
+> **Project status.** Aetherspark is a working research prototype built for a university Human-Computer Interaction group project. It is not published on an app store. It runs on Android and Wear OS emulators (or devices) together with a small local server. Some sensor data is simulated; see [Known limits](#known-limits).
+
+## Features
+
+| | |
+|---|---|
+| **A companion that grows** | Lumi starts as a spark carrying the trace of a guardian you choose: a fox, a robot or a little dinosaur. Seven days of moving, or simply answering, and Lumi evolves into that guardian. After that, activity builds a bond level with each companion. |
+| **Phone and watch as one** | Start, pause and finish a session on either device. Poke the companion on either. Answer a nudge on either. The watch companion has its own poses for walking with you, finding things and resting. |
+| **Adaptive nudges with reasons** | A rule engine reads an on-device behaviour log: when you usually move, for how long, which days are busy, how often you say "later". It picks at most a few moments a day, respects quiet hours and busy mode, and shows its reasoning on the memory page. |
+| **Memory you control** | The companion remembers what you tell it in chat ("my knee is sore") and what it notices. Every memory can be forgotten. Proposed changes always need your yes. |
+| **Weekly plan and meals** | Plan the week yourself or let the companion draft it around the weather and your usual times. Simple meal ideas follow your food direction and what you avoid. |
+| **Today's adventure** | A short real route on the map with things to gather on the way: basic materials, Aether, and the occasional curio. A place riddle waits at the end. The lens only opens once you have stopped walking. |
+| **Story quests and AR find** | Lost guardians leave traces on routes you already take. Each trace is a short chapter. Three traces bring a companion home. On a walk the watch may buzz: something is glowing nearby, and the phone's lens shows it over the camera view. |
+| **A 3D island** | A low-poly island rendered on the device. Trade Spark at the campfire shop, repair the homes of companions who have moved in, visit a friend's island. |
+| **Data without judgement** | One big number for the week, a ring around your companion, rest days as moons, badges with locked outlines, and a diary that uses your companion's own activity poses. |
+| **Friends, not rivals** | Friend codes, cheers, island visits and one small gift a day. No ranking on purpose. |
+| **Make it yours** | Day, night or automatic by the clock. Chinese and English. Switch exploring or the island off entirely. Set how many nudges a day, pause them for some days, or turn them off. |
+| **Guidance built in** | A first-run tour, one-time hints on every page, a corner help button that answers questions in the companion's voice, and a guide centre to replay anything. |
+
+## Screens
+
+**Phone and watch together**
 
 ![Companion, sessions and evolution on phone and watch](docs/companion-and-watch.png)
 
-## Contents
-
-- [What it does](#what-it-does)
-- [How it is built](#how-it-is-built)
-- [Run it](#run-it)
-- [The local server](#the-local-server)
-- [Demo shortcuts](#demo-shortcuts)
-- [Where things are](#where-things-are)
-- [Privacy](#privacy)
-- [Known limits](#known-limits)
-- [Working in this repo](#working-in-this-repo)
-
-## What it does
-
-**Companion and evolution.** Lumi starts as a spark that wears the trace of a guardian you pick in onboarding (a fox, a robot or a little dinosaur). Each day you move or simply answer Lumi adds one awakening point. At 7 of 7 Lumi evolves into that guardian. After that, activity builds a bond level with each companion.
-
-**Phone and watch as one system.** The phone owns the state and the watch mirrors it. You can start, pause and finish a walk from either device, poke the companion on either, and answer a nudge on either. Lines the companion says appear on both, and the watch buzzes.
-
-**Memory and adaptive nudges.** The app keeps a log of what you do on the device and builds a small profile from it: the time of day you usually move, how long, which days you are busy, how often you put a nudge off. Proposed changes are always asked first ("You keep putting off mornings. Shall I stop asking then?"). Every nudge can explain why it came now. Chat can add memories too ("my knee is sore"), and each one can be forgotten from the memory page. Quiet hours, a daily cap and a busy mode are built in.
-
-**World and story quests.** Lost guardians leave traces on the routes you already take. A trace is picked up by any activity that is long enough, at most one a day, and nothing expires. Each trace is a short chapter that ends on a question. Three traces bring the companion back. The quest card always says why it was placed where it is.
+**World, story quests and the AR find**
 
 ![World-building and story quests](docs/world-and-quests.png)
 
-**AR find.** After two minutes of a walk the watch buzzes: something is glowing nearby. Opening the phone's lens shows items placed around you over the camera view. Turn the phone or drag to look around. The companion stands in the view, walks towards the next thing and reacts when you pick it up. If today's trace is still out there it is sealed, and opens with a three-glyph riddle.
-
 ![AR find](docs/ar-find.png)
 
-**Island and Spark.** Moving earns Spark. At the campfire Spark is traded for wood and stone, and every trade shows what it cost and what you got. (The 3D island is a separate Unity module and is not in this repo. The app shows a 2D version.)
+**Night mode**
 
-**Accounts, cloud save and friends.** Sign up, sign in or stay a guest. With an account, progress is saved to the server and comes back after a reinstall. Each user has a friend code. Friends can cheer each other on, visit an island and leave one material a day. There is no leaderboard on purpose.
+![Night mode on the companion, plan, start and reminder pages](docs/night-mode.png)
 
-**Guidance.** A first-run tour on the companion page, one-time hints on each page, and one back bar in the same place on every screen. Chinese and English throughout (Me → Language).
+## Quick start
 
-## How it is built
+You need Android Studio (SDK, emulator, bundled JDK), Node 22.13 or newer, Git, and two emulators: a phone (Pixel, API 34 or newer) and a watch (Wear OS Large Round).
+
+```powershell
+git clone https://github.com/Misato-R/aetherspark.git
+cd aetherspark
+```
+
+**1. Phone app**
+
+```powershell
+cd phone
+npm install --legacy-peer-deps
+npx expo run:android          # first time: generates android/, builds and installs the dev client
+npx expo start --dev-client   # later: just start Metro
+```
+
+`phone/android/` is generated and not committed. After you pull a change that adds a native package or edits `app.json`, run `npx expo run:android` again.
+
+**2. Watch app**
+
+Open `watch/` in Android Studio and run it on the watch emulator, or run `.\gradlew installDebug` inside `watch/`.
+
+**3. Link the two emulators**
+
+Android Studio → Device Manager → the watch's menu → Pair Wearable. If that fails, `.\dev.ps1 pair` does the same link by hand. The companion page shows "手表已连接 / Watch linked" when it works.
+
+**4. Server**
+
+```powershell
+node server/index.mjs
+```
+
+The server is optional for a first look. Without it the companion speaks scripted lines and the app works as a guest. See [The local server](#the-local-server) for chat, accounts and cloud save.
+
+### Windows helper
+
+`dev.ps1` wraps the steps above. Edit the SDK and JDK paths at the top first, and name your AVDs `Aether_Phone` and `Aether_Watch` (or change the names in the script).
+
+```powershell
+.\dev.ps1 emu      # boot both emulators
+.\dev.ps1 phone    # build, install and start the phone app
+.\dev.ps1 watch    # build and install the watch app
+.\dev.ps1 pair     # link phone and watch
+.\dev.ps1 server   # start the local server
+.\dev.ps1 metro    # start Metro
+.\dev.ps1 demo     # emulators + server + Metro + open the app
+```
+
+### Camera in the emulator
+
+The lens screens use the emulator's back camera, which is a synthetic scene by default. To see a real picture, point it at a webcam: run `emulator -webcam-list`, then set `hw.camera.back=webcam0` in the AVD's `config.ini` and cold boot the emulator. `tools/start_phone.ps1` starts the phone emulator with a named webcam. `adb screencap` shows the camera layer as black; take screenshots from the emulator window instead.
+
+## Architecture
 
 ```
                  Wear OS Data Layer
@@ -61,7 +137,7 @@ This repository is the V4.1 prototype for the HCI group project: an Android phon
 
 | Part | Stack |
 |---|---|
-| `phone/` | Expo SDK 58, React Native 0.88, expo-router, Zustand (persisted with AsyncStorage), Reanimated 4, react-native-svg, expo-notifications, expo-camera, expo-sensors |
+| `phone/` | Expo SDK 58, React Native 0.88, expo-router, Zustand (persisted with AsyncStorage), Reanimated 4, react-native-svg, expo-gl (the 3D island, plain WebGL), expo-notifications, expo-camera, expo-sensors |
 | `watch/` | Kotlin, Jetpack Compose for Wear OS, Play Services Wearable (Data Layer) |
 | `server/` | Node 22.13+, built-in `node:sqlite` and `node:http`, no packages |
 
@@ -70,60 +146,8 @@ Design choices worth knowing before you change things:
 - **The phone is the single source of truth.** It pushes one JSON state to the watch on `/lumi/state` whenever the store changes. The watch only sends commands on `/lumi/cmd` (`sync`, `poke`, `start:walk`, `pause`, `resume`, `finish`, `end`, `answer:yes|later|no`, `ar`, `sense:no`). The watch never computes progress by itself.
 - **Both apps share the application id `com.aetherspark.app` and are signed with `shared/debug.keystore`.** The Data Layer only connects apps with the same id and signature. That keystore is the public Expo debug key, not a secret.
 - **The app holds no API key.** Chat goes through the local server. If the server or the key is missing, the companion uses scripted lines, so nothing breaks.
+- **One palette, two modes.** `C`, `TONE` and `F` in `phone/src/theme.ts` read the current mode (day or night). Style sheets are written as `themed(() => StyleSheet.create({...}))` so every screen follows the setting. Use `C.card` for surfaces; `C.white` is the text colour on filled buttons in both modes.
 - **An app clock.** `now()` in `phone/src/store.ts` is real time plus a demo offset. Anything the companion judges by time uses it, so the demo can jump forward without changing the system clock.
-
-## Run it
-
-### What you need
-
-- Windows, macOS or Linux with Android Studio (SDK, emulator, bundled JDK).
-- Node 22.13 or newer, and Git.
-- Two emulators (AVDs): a phone (Pixel, API 34 or newer) and a watch (Wear OS Large Round).
-
-### 1. Phone app
-
-```powershell
-cd phone
-npm install --legacy-peer-deps
-npx expo run:android          # first time: generates android/, builds and installs the dev client
-npx expo start --dev-client   # later: just start Metro
-```
-
-`phone/android/` is generated and not committed. After you pull a change that adds a native package or edits `app.json`, run `npx expo run:android` again.
-
-### 2. Watch app
-
-Open `watch/` in Android Studio and run it on the watch emulator, or run `.\gradlew installDebug` inside `watch/`.
-
-### 3. Link the two emulators
-
-Android Studio → Device Manager → the watch's menu → Pair Wearable. If that fails, `.\dev.ps1 pair` does the same link by hand. The phone's companion page shows "手表已连接 / Watch linked" when it works.
-
-### 4. Server
-
-```powershell
-node server/index.mjs
-```
-
-See [The local server](#the-local-server) for the key and the data.
-
-### Windows helper
-
-`dev.ps1` wraps the steps above. Edit the SDK and JDK paths at the top first, and name your AVDs `Aether_Phone` and `Aether_Watch` (or change the names in the script).
-
-```powershell
-.\dev.ps1 emu      # boot both emulators
-.\dev.ps1 phone    # build, install and start the phone app
-.\dev.ps1 watch    # build and install the watch app
-.\dev.ps1 pair     # link phone and watch
-.\dev.ps1 server   # start the local server
-.\dev.ps1 metro    # start Metro
-.\dev.ps1 demo     # emulators + server + Metro + open the app
-```
-
-### Camera in the emulator
-
-The AR lens uses the emulator's back camera. By default that is a synthetic scene. To see a real picture, point it at a webcam: run `emulator -webcam-list`, then set `hw.camera.back=webcam0` in the AVD's `config.ini` (or start the emulator with `-camera-back webcam0`). The first seconds after opening the lens can be black while the webcam starts. `adb screencap` shows the camera layer as black; take screenshots from the emulator window instead.
 
 ## The local server
 
@@ -156,75 +180,107 @@ This is a course prototype over plain HTTP. Do not use a password you use anywhe
 
 ## Demo shortcuts
 
+The prototype includes shortcuts so a full journey can be shown in a few minutes.
+
 | Where | What | Effect |
 |---|---|---|
 | Companion page | Long-press the awakening dots | Counts as one more day |
 | Me | 演示：重来一次进化 | Awakening back to 6/7, ready to evolve again |
 | Me → 我记得的事 → Demo tools | Load sample data, move the clock | Two weeks of a believable user; preview the next nudge |
 | Session screen | Demo speed chip | The timer runs 20 times faster |
+| Today's adventure | Walking is simulated | The emulator has no GPS, so the walk along the route plays by itself and is labelled as a demo |
 | Today's Find | Long-press the three stat tiles | Pretend a day passed (a new trace can be found) |
 | Today's Find, bottom | 演示：手表感应到附近有东西 | Fires the AR find without walking (long-press: watch prompt only) |
-| Me | 重新看引导 | Replay the first-run tour and page hints |
+| Me → 引导与帮助 | Replay any guide | The first-run tour and each page's hints |
 | Me | 重新体验开场, then sign in | Clears the phone; signing in shows the cloud save coming back |
 
-## Where things are
+## Project layout
 
 ```
 phone/src/
   app/                 screens (expo-router): (tabs)/ companion, plan, start, data, me;
-                       onboarding/, session, chat, explore, story, world, ar, home,
-                       memory, account, friends, visit, evolve, companion/[id]
+                       onboarding/, session, chat, explore, adventure, gather, story, world,
+                       ar, home, memory, growth, guide, settings/[k], account, friends, visit,
+                       evolve, companion/[id], metric/[key]
   store.ts             the Zustand store: all state, the app clock
+  theme.ts, ui.tsx     day and night palettes, type, shared components
   lore.ts              companions, prologue, world entries, story chapters (both languages)
   bond.ts              awakening, bond levels, evolution, the companion's current line
   wear.ts              phone side of the watch link
+  Home3D.tsx, home3d/  the 3D island and its game-style UI
   mind/log.ts          behaviour log            mind/profile.ts   what the log says about the user
   mind/rules.ts        adaptations that ask first
   mind/engine.ts       decides whether, when and how to nudge
   mind/notify.ts       real notifications       mind/extract.ts   memories from chat
-  mind/quests.ts       story traces             mind/sense.ts     AR find
+  mind/plan.ts         weekly plan and weather  mind/meals.ts     meal ideas
+  mind/adventure.ts    today's adventure        mind/quests.ts    story traces
+  mind/sense.ts        AR find                  mind/growth.ts    what the companion knows
   ai.ts                chat through the server, scripted fallback
   net.ts, cloud.ts     server address, accounts, cloud save, friends, inbox
-  tour.tsx             first-run tour and page hints
-  theme.ts, ui.tsx     colours, type, shared components
+  tour.tsx, guide.tsx  first-run tour, page hints, help button
 phone/modules/lumi-wear/   small native module for the Data Layer
 watch/app/src/main/java/com/aetherspark/app/MainActivity.kt   the whole watch app
 server/index.mjs       the local server
 shared/debug.keystore  public Expo debug key used by both apps
+tools/                 emulator start script, map tooling
 dev.ps1                Windows helper
 docs/                  screenshots used in this README
 ```
 
 ## Privacy
 
-- Memories, the behaviour log, nudge decisions and chat history stay on the phone. They are never uploaded.
+- Memories, the behaviour log, nudge decisions and chat history are stored on the phone. They are not part of the cloud save.
 - With an account, only progress (companions, awakening and bond, Spark, materials, sessions, story traces) and a small public card (companion, minutes today and this week, island) go to the server.
-- Chat messages pass through the local server to Claude when a key is set. Emergencies are answered by a fixed care line and are not sent to the model.
+- When a key is set, what you type in chat passes through the local server to Claude to write the reply. Emergencies are answered by a fixed care line and are not sent to the model.
+- Your real location is not read. Weather uses the city you pick (Open-Meteo, city level). Routes use a campus map.
+- Me → 隐私和数据 explains this in the app and lets you clear memories or session history.
 - The sample user in the demo tools is invented. No test participant data is in this repository.
 
 ## Known limits
 
-- Android only. There is no iOS build.
+- Android only. There is no iOS build, and the app is not on an app store.
 - Tested on emulators. The AR gyroscope was checked with the emulator's sensor only, not on a real phone.
-- Step counts and heart rate are simulated. Health Connect is not wired.
-- The home island is a 2D stand-in for the Unity 3D module.
+- Step counts and heart rate are simulated. Health Connect is not wired. Walking along an adventure route is simulated because no location is read.
+- Activity poses exist for one companion so far; the others use their portrait.
 - The server is for one PC and a demo: plain HTTP, no email verification, no password reset.
 
-## Working in this repo
+## Roadmap
 
-- Never commit keys or tokens (`.env`, API keys, `UserSettings/`). `.gitignore` blocks the usual ones.
-- Never commit test participants' names or data. In comments write "a tester".
+- Health Connect and real step and heart-rate data
+- Real location for adventures, with the same city-level privacy defaults
+- Pose art for every companion
+- A release build and an iOS version
+
+## Contributing
+
 - Work on a branch and open a pull request into `main`.
 - Before pushing, in `phone/`: `npx tsc --noEmit` and `npx expo lint` (0 errors).
 - Use `npx expo install <package>` for new packages so versions match the SDK.
+- New screens use `themed(...)` style sheets and are checked in both day and night.
+- Never commit keys or tokens (`.env`, API keys, `UserSettings/`). `.gitignore` blocks the usual ones.
+- Never commit test participants' names or data. In comments write "a tester".
+
+## Acknowledgements
+
+- Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+- Weather from [Open-Meteo](https://open-meteo.com/).
+- Companion chat uses Claude by Anthropic through the local server.
+- Built with [Expo](https://expo.dev/), React Native and Jetpack Compose for Wear OS.
+- Thanks to everyone who took part in the user tests that shaped the design.
+
+## Licence
+
+No open-source licence has been chosen for this repository yet. Until one is added, the code and artwork are shared for coursework review only. `phone/LICENSE` covers the Expo template files it came with.
 
 ## 中文快速上手
+
+Aetherspark 是给「不喜欢健身软件的人」做的温和运动伙伴：每天十分钟就够，伙伴改变做法前会先问你，漏掉一天不会有任何惩罚。这是一个课程研究原型，没有上架应用商店。
 
 1. 装好 Android Studio（SDK、模拟器）、Node 22.13 以上和 Git，建两个模拟器：一台手机（API 34 以上）、一台 Wear OS 圆表。
 2. 手机端：进 `phone/`，运行 `npm install --legacy-peer-deps`，再运行 `npx expo run:android`。之后只需要 `npx expo start --dev-client`。
 3. 手表端：用 Android Studio 打开 `watch/`，运行到手表模拟器上。
 4. 配对：Android Studio 的 Device Manager 里选 Pair Wearable，不行就运行 `.\dev.ps1 pair`。
 5. 服务器：运行 `node server/index.mjs`。想让伙伴用 AI 聊天，先设置环境变量 `ANTHROPIC_API_KEY`。不设置也能用，伙伴会说预设台词。
-6. 演示用的捷径见上面的 [Demo shortcuts](#demo-shortcuts)。
+6. 演示用的捷径见上面的 [Demo shortcuts](#demo-shortcuts)。夜间模式在「我的 › 界面设置」。
 
 注意：不要提交密钥，不要提交受试者的名字或数据。改动请开分支，再提 Pull Request。
