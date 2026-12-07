@@ -11,7 +11,7 @@ import { planForAI } from './mind/assist';
  * 10.0.2.2. The app holds no key. Any failure returns null and the caller uses a scripted line, so chat never breaks.
  * Emergencies never reach the AI (see careLine).
  */
-import { SERVER as PROXY } from './net';
+import { aiHeaders, SERVER as PROXY } from './net';
 
 export type Turn = { role: 'user' | 'assistant'; content: string };
 
@@ -64,7 +64,7 @@ export async function askCompanion(id: CompanionId, turns: Turn[], zh: boolean):
   try {
     const r = await fetch(`${PROXY}/v1/messages`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: aiHeaders(),
       body: JSON.stringify({ max_tokens: 1000, system: system(id, zh), messages: turns.slice(-12), output_config: { effort: 'low' } }),
       signal: AbortSignal.timeout(25000),
     });
@@ -95,7 +95,7 @@ export async function askGuide(id: CompanionId, page: string, q: string, zh: boo
   try {
     const r = await fetch(`${PROXY}/v1/messages`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: aiHeaders(),
       body: JSON.stringify({ max_tokens: 1000, system: sys, messages: [{ role: 'user', content: q.slice(0, 300) }], output_config: { effort: 'low' } }),
       signal: AbortSignal.timeout(20000),
     });

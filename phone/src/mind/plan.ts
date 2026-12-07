@@ -1,5 +1,5 @@
 import { nOf } from '../plural';
-import { SERVER } from '../net';
+import { aiHeaders, SERVER } from '../net';
 import { nowDate, useApp, type Session } from '../store';
 
 /**
@@ -192,7 +192,7 @@ export async function aiWeek(variant: number, zh: boolean): Promise<Week | null>
     + `Forecast: ${fc.join('; ')}.\nCalendar: not connected.\n${variant > 0 ? 'The user asked for a different version than before: vary the days or activities.\n' : ''}`;
   try {
     const r = await fetch(`${SERVER}/v1/messages`, {
-      method: 'POST', headers: { 'content-type': 'application/json' },
+      method: 'POST', headers: aiHeaders(),
       body: JSON.stringify({ max_tokens: 1500, system: sys, messages: [{ role: 'user', content: user }], output_config: { effort: 'low' } }),
       signal: AbortSignal.timeout(30000),
     });

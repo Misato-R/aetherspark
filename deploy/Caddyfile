@@ -1,0 +1,6 @@
+# SITE_HOST comes from /opt/aether/.env (a domain, or <ip-with-dashes>.sslip.io while there is no domain).
+# Caddy fetches and renews the Let's Encrypt certificate itself, and sets X-Forwarded-For to the real client IP.
+{$SITE_HOST} {
+	encode gzip
+	reverse_proxy aether:8787
+}

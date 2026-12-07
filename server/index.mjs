@@ -33,9 +33,15 @@ const readSetting = (f) => { try { return fs.readFileSync(path.join(settings, f)
 const KEY = process.env.ANTHROPIC_API_KEY || readSetting('claude_api_key.txt');
 const MODEL = process.env.CLAUDE_MODEL || readSetting('claude_model.txt') || 'claude-haiku-5-5';
 
+// Deployment switches (all off by default, so local development behaves as before):
+//   AI_REQUIRE_AUTH=1  /v1/messages needs a signed-in user's Bearer token
+//   DATA_DIR=/data     where aetherspark.db lives (default server/data)
+const AI_REQUIRE_AUTH = process.env.AI_REQUIRE_AUTH === '1';
+const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(here, 'data'));
+
 // ---- database ----
-fs.mkdirSync(path.join(here, 'data'), { recursive: true });
-const db = new DatabaseSync(path.join(here, 'data', 'aetherspark.db'));
+fs.mkdirSync(DATA_DIR, { recursive: true });
+const db = new DatabaseSync(path.join(DATA_DIR, 'aetherspark.db'));
 db.exec(`
   PRAGMA journal_mode = WAL;
   CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, email TEXT UNIQUE, nickname TEXT NOT NULL, salt TEXT, hash TEXT,
@@ -79,6 +85,17 @@ function auth(req) {
   if (!row) throw Object.assign(new Error('sign in first'), { code: 401 });
   return row;
 }
+// ---- in-memory rate limits (reset when the server restarts) ----
+const hits = new Map(); // key -> timestamps
+function limit(key, max, windowMs) {
+  const t = now(), arr = (hits.get(key) || []).filter((x) => t - x < windowMs);
+  if (arr.length >= max) { hits.set(key, arr); throw Object.assign(new Error('too many requests, try again later'), { code: 429 }); }
+  arr.push(t); hits.set(key, arr);
+}
+setInterval(() => { const t = now(); for (const [k, a] of hits) if (!a.some((x) => t - x < 86_400_000)) hits.delete(k); }, 600_000).unref();
+const clientIp = (req) => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '?';
+const authLimit = (req) => limit(`auth:${clientIp(req)}`, 20, 3_600_000); // register + login: 20 per hour per IP
+
 const friendOf = (me, id) => {
   if (!db.prepare('SELECT 1 FROM friends WHERE a=? AND b=?').get(me.id, id)) throw Object.assign(new Error('not a friend'), { code: 404 });
   return db.prepare('SELECT * FROM users WHERE id=?').get(id);
@@ -86,6 +103,11 @@ const friendOf = (me, id) => {
 
 async function ai(req, res) {
   if (!KEY) return send(res, 503, { error: { type: 'no_key', message: 'server has no key' } });
+  if (AI_REQUIRE_AUTH) {
+    const me = auth(req); // 401 without a valid token
+    limit(`ai10m:${me.id}`, 20, 600_000);
+    limit(`aiday:${me.id}`, 300, 86_400_000);
+  }
   const j = await body(req);
   j.model = MODEL;
   j.max_tokens = Math.min(Number(j.max_tokens) || 1024, 4000);
@@ -105,6 +127,7 @@ async function ai(req, res) {
 const routes = [
   ['GET', /^\/health$/, () => ({ ok: true, ai: !!KEY, model: MODEL })],
   ['POST', /^\/api\/register$/, async (req) => {
+    authLimit(req);
     const { email = '', password = '', nickname = '' } = await body(req);
     const e = String(email).trim().toLowerCase(), n = String(nickname).trim().slice(0, 16);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw Object.assign(new Error('email'), { code: 400 });
@@ -118,6 +141,7 @@ const routes = [
     return { token: issue(u.id), user: userOut(u) };
   }],
   ['POST', /^\/api\/login$/, async (req) => {
+    authLimit(req);
     const { email = '', password = '' } = await body(req);
     const u = db.prepare('SELECT * FROM users WHERE email=?').get(String(email).trim().toLowerCase());
     if (!u || !u.salt || !crypto.timingSafeEqual(Buffer.from(u.hash, 'hex'), Buffer.from(hashPw(String(password), u.salt), 'hex'))) throw Object.assign(new Error('wrong'), { code: 401 });
@@ -188,4 +212,4 @@ http.createServer(async (req, res) => {
   } catch (e) {
     send(res, e.code && Number.isInteger(e.code) ? e.code : 500, { error: e.message });
   }
-}).listen(PORT, () => console.log(`[server] http://localhost:${PORT}  ai: ${KEY ? MODEL : 'no key (scripted lines)'}  db: server/data/aetherspark.db`));
+}).listen(PORT, () => console.log(`[server] http://localhost:${PORT}  ai: ${KEY ? MODEL : 'no key (scripted lines)'}${AI_REQUIRE_AUTH ? ' (sign-in required)' : ''}  db: ${path.join(DATA_DIR, 'aetherspark.db')}`));

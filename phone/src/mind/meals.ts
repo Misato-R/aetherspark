@@ -1,5 +1,5 @@
 import { nOf } from '../plural';
-import { SERVER } from '../net';
+import { aiHeaders, SERVER } from '../net';
 import { nowDate, useApp } from '../store';
 import { actName, getWeek, outdoor, todayIdx, wxWord } from './plan';
 import { RECIPES, type Recipe } from './recipes';
@@ -111,7 +111,7 @@ export async function aiMeals(variant: number, zh: boolean): Promise<MealDay | n
     + (p.want ? `They said: "${p.want.slice(0, 80)}" (a wish or what they have at home; use it where it fits).\n` : '') + (variant > 0 ? 'They asked for a different set than before.\n' : '');
   try {
     const r = await fetch(`${SERVER}/v1/messages`, {
-      method: 'POST', headers: { 'content-type': 'application/json' },
+      method: 'POST', headers: aiHeaders(),
       body: JSON.stringify({ max_tokens: 2000, system: sys, messages: [{ role: 'user', content: user }], output_config: { effort: 'low' } }),
       signal: AbortSignal.timeout(30000),
     });

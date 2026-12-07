@@ -6,7 +6,7 @@ import { remember } from './rules';
  * nudged). The local Claude proxy extracts them as JSON; without it a few patterns catch the common ones.
  * Every memory says where it came from and can be forgotten on the memory page.
  */
-import { SERVER as PROXY } from '../net';
+import { aiHeaders, SERVER as PROXY } from '../net';
 
 type Found = { cat: 'like' | 'routine' | 'body' | 'pref'; zh: string; en: string };
 
@@ -19,7 +19,7 @@ async function viaAI(text: string): Promise<Found[] | null> {
   try {
     const r = await fetch(`${PROXY}/v1/messages`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: aiHeaders(),
       body: JSON.stringify({ max_tokens: 400, system: PROMPT, messages: [{ role: 'user', content: text }], output_config: { effort: 'low' } }),
       signal: AbortSignal.timeout(20000),
     });

@@ -1,0 +1,38 @@
+# Aetherspark production stack: Node server (no public port) behind Caddy (HTTPS, automatic certificates).
+# Server layout (/opt/aether):  server/index.mjs  deploy/{compose.yml,Caddyfile}  .env  secrets.env  data/  backups/
+# Run:  docker compose --env-file /opt/aether/.env -f /opt/aether/deploy/compose.yml up -d
+services:
+  aether:
+    image: node:24-alpine
+    command: ["node", "/app/index.mjs"]
+    user: "1000:1000"
+    volumes:
+      - ../server/index.mjs:/app/index.mjs:ro
+      - /opt/aether/data:/data
+    env_file:
+      - /opt/aether/secrets.env
+    environment:
+      AI_REQUIRE_AUTH: "1"
+      DATA_DIR: /data
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-haiku-5-5}
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_HOST: ${SITE_HOST:?set SITE_HOST in /opt/aether/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - aether
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
