@@ -70,7 +70,7 @@ export function signOut() {
 let lastPushed = '';
 export async function push(force = false): Promise<boolean> {
   const s = useApp.getState();
-  if (!s.auth) return false;
+  if (!s.auth || s.demo) return false; // demo scenes never overwrite the real cloud save
   const payload = JSON.stringify({ progress: progressOf(s), pub: pubOf(s) });
   if (!force && payload === lastPushed) return true;
   try {

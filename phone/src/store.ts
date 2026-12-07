@@ -73,6 +73,8 @@ type State = {
   features: { explore: boolean; home: boolean };
   /** Me > 界面设置: day, night, or by the clock (night outside 6:00 to 18:00). */
   display: 'auto' | 'day' | 'night';
+  /** A demo scene is loaded (mind/demo.ts): nothing is pushed to the cloud save, and the weather is taken as fair. */
+  demo?: string;
   /** Me > 提醒: no nudges at all, or none until a moment (pause for some days). */
   remindOff: boolean;
   pauseUntil: number;
@@ -162,6 +164,7 @@ const initial = {
   sparks: 0,
   features: { explore: true, home: true },
   display: 'day' as 'auto' | 'day' | 'night',
+  demo: undefined as string | undefined,
   remindOff: false,
   pauseUntil: 0,
   living: undefined,

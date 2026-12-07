@@ -146,7 +146,7 @@ export function propose(skip: string[] = [], p: Profile = profile()): Adventure 
   const s = useApp.getState();
   const body = p.facts.find((m) => m.id.startsWith('body:'));
   const likes = p.facts.filter((m) => m.kind === 'like');
-  const night = isNight(), rain = !!s.wx && s.wx.code >= 51;
+  const night = isNight(), rain = !s.demo && !!s.wx && s.wx.code >= 51; // demo scenes take the weather as fair, so a rainy day cannot flatten the comparison
   const themes = (Object.keys(THEME_WORDS) as Theme[]).map((t) => ({ t, like: likes.find((m) => THEME_WORDS[t].test(m.text[0]) || THEME_WORDS[t].test(m.text[1])) })).filter((x) => x.like);
   const usual = Math.max(5, Math.min(20, Math.round(p.medianMin || 8)));
   let target = usual * M_PER_MIN;

@@ -6,6 +6,8 @@
 #   .\dev.ps1 server  start the local server: Claude proxy + accounts, cloud save, friends (server\index.mjs); 'ai' still works
 #   .\dev.ps1 metro   start Metro for the phone app (+ adb reverse)
 #   .\dev.ps1 demo    everything for a demo: emulators, server, Metro, open the app
+#   .\dev.ps1 compare a second phone next to the first: user A on the main phone, user B on the second (run demo first)
+#   .\dev.ps1 restore put the main phone's own data back after compare
 param([string]$cmd = "emu")
 
 $env:JAVA_HOME = "D:\AndroidStudio\AS\jbr"
@@ -17,8 +19,11 @@ $emu = "D:\Android\Sdk\emulator\emulator.exe"
 $root = $PSScriptRoot
 
 function Get-Serial($kind) {
+  # the main phone is always emulator-5556 (tools\start_phone.ps1); 5558 is the second phone of '.\dev.ps1 compare'
+  if ($kind -eq "phone" -and ((& $adb devices) -match "emulator-5556\s+device")) { return "emulator-5556" }
   foreach ($line in (& $adb devices) -match "emulator-\d+\s+device") {
     $s = ($line -split "\s+")[0]
+    if ($s -eq "emulator-5558") { continue }
     $isWatch = (& $adb -s $s shell getprop ro.build.characteristics) -match "watch"
     if (($kind -eq "watch") -eq [bool]$isWatch) { return $s }
   }
@@ -81,6 +86,33 @@ switch ($cmd) {
     & $adb -s $p shell am start -n com.aetherspark.app/.MainActivity | Out-Null
     "Ready. Phone: $p, watch: $w. The first screen takes about 20 seconds while Metro bundles."
     "If the companion page does not say the watch is linked after a minute, run: .\dev.ps1 pair"
+  }
+  "compare" {
+    # "One system, two users": the same app and rules on two phones, each loaded with a different invented user.
+    $two = "emulator-5558"
+    if (-not ((& $adb devices) -match "$two\s+device")) {
+      "Starting the second phone..."
+      Start-Process $emu -ArgumentList "-avd", "Medium_Phone_API_37.0", "-port", "5558", "-no-boot-anim"
+      & $adb -s $two wait-for-device
+    }
+    for ($i = 0; $i -lt 90 -and -not ((& $adb -s $two shell getprop sys.boot_completed) -match "1"); $i++) { Start-Sleep 2 }
+    if (-not ((& $adb -s $two shell pm list packages com.aetherspark.app) -match "aetherspark")) {
+      "Installing the app on the second phone..."
+      & $adb -s $two install -r "$root\phone\android\app\build\outputs\apk\debug\app-debug.apk"
+    }
+    & $adb -s $two reverse tcp:8081 tcp:8081 | Out-Null
+    & $adb -s $two reverse tcp:8787 tcp:8787 | Out-Null
+    & $adb -s emulator-5556 shell am start -a android.intent.action.VIEW -d "aetherspark://?demo=a" com.aetherspark.app | Out-Null
+    & $adb -s $two shell am start -a android.intent.action.VIEW -d "aetherspark://?demo=b" com.aetherspark.app | Out-Null
+    Start-Sleep 6
+    & $adb -s emulator-5556 shell am start -a android.intent.action.VIEW -d "aetherspark://adventure" com.aetherspark.app | Out-Null
+    & $adb -s $two shell am start -a android.intent.action.VIEW -d "aetherspark://adventure" com.aetherspark.app | Out-Null
+    "Main phone: user A (evening, short walks, sore knee, likes water). Second phone: user B (morning, long walks, likes painting)."
+    "Both show today's adventure. When you are done: .\dev.ps1 restore  (or Me > Demo scenes > Restore my data)."
+  }
+  "restore" {
+    & $adb -s emulator-5556 shell am start -a android.intent.action.VIEW -d "aetherspark://?demo=restore" com.aetherspark.app | Out-Null
+    "The main phone has its own data back."
   }
   "phone" {
     $s = Get-Serial "phone"

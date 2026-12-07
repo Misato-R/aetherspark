@@ -9,6 +9,8 @@ import { TourProvider } from '../tour';
 import { HelpDot } from '../guide';
 import { useCloud } from '../cloud';
 import { resolveMode, setThemeMode } from '../theme';
+import * as Linking from 'expo-linking';
+import { loadPersona, restore } from '../mind/demo';
 
 function useHydrated() {
   const [ok, setOk] = useState(useApp.persist.hasHydrated());
@@ -26,6 +28,9 @@ export default function Root() {
   useNudges();
   useCloud();
   const awakened = useApp((s) => s.awakened);
+  // aetherspark://?demo=a (or b): load an invented user, so a second phone can be set up for the side-by-side demo
+  const url = Linking.useURL();
+  useEffect(() => { const m = hydrated && url ? /[?&]demo=(a|b|restore)\b/.exec(url) : null; if (m) { if (m[1] === 'restore') restore(); else loadPersona(m[1] as 'a' | 'b'); } }, [url, hydrated]);
   const display = useApp((s) => s.display);
   // auto follows the clock: look again every minute so the app turns over at 6:00 and 18:00
   const [, tick] = useState(0);
