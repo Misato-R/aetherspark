@@ -1,3 +1,4 @@
+import { nOf } from '../plural';
 import { SERVER } from '../net';
 import { nowDate, useApp, type Session } from '../store';
 
@@ -28,7 +29,8 @@ export const todayIdx = () => (nowDate().getDay() + 6) % 7;
 export function dayDate(i: number) { const d = nowDate(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i - todayIdx()); return d; }
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const weekId = () => ymd(dayDate(0));
-export const shortDate = (i: number) => { const d = dayDate(i); return `${d.getMonth() + 1}/${d.getDate()}`; };
+/** Month/day in Chinese, day/month in English (the same order as the data page). */
+export const shortDate = (i: number, en = useApp.getState().lang === 'en') => { const d = dayDate(i); return en ? `${d.getDate()}/${d.getMonth() + 1}` : `${d.getMonth() + 1}/${d.getDate()}`; };
 
 /** All activities: the four built in, then the ones the user added. */
 export function acts(mine: string[] = useApp.getState().acts): [string, string][] { return [...BUILT_IN, ...mine.map((a) => [a, a] as [string, string])]; }
@@ -167,7 +169,7 @@ export function ruleWeek(variant: number): Week {
   const sessions = o.days.filter((d) => d.kind === 'move').length;
   o.sum = [
     `我看了你最近 7 天的活动（${active} 分钟，${count} 次）、你说方便的时间（${prefWord[0]}）和这几天的天气预报，这周排了 ${sessions} 次运动${active < 30 ? '。最近动得不多，所以从少一点、短一点开始' : ''}。`,
-    `I looked at your last 7 days (${active} min in ${count} sessions), the time you said suits you (${prefWord[1]}) and the forecast, and planned ${sessions} sessions${active < 30 ? '. You have not moved much lately, so we start small and short' : ''}.`,
+    `I looked at your last 7 days (${active} min in ${nOf(count, 'session')}), the time you said suits you (${prefWord[1]}) and the forecast, and planned ${nOf(sessions, 'session')}${active < 30 ? '. You have not moved much lately, so we start small and short' : ''}.`,
   ];
   return o;
 }
@@ -186,7 +188,7 @@ export async function aiWeek(variant: number, zh: boolean): Promise<Week | null>
     + `"summary" is one or two sentences in the companion's warm voice saying which data you looked at. Write "summary" and "why" in ${zh ? 'Simplified Chinese, casual and friendly, addressing the user as 你 (never 您)' : 'English'}. Use only the data given; do not invent sleep, heart rate or calendar data. If today is the last day of the week, one short session today is fine and no rest day is needed.`;
   const hm = nowDate();
   const user = `Today is ${DAY_NAMES[today][1]} (day ${today}), the time is ${hm.getHours()}:${String(hm.getMinutes()).padStart(2, '0')} (a session today must be later than this). Activities: ${names.map((a) => a[zh ? 0 : 1]).join(', ')}.\n`
-    + `Last 7 days: ${mins} active minutes in ${count} sessions.\nPreferred time of day: ${prefWord[1]} (use ${time} on weekdays unless a day needs otherwise).\n`
+    + `Last 7 days: ${mins} active minutes in ${nOf(count, 'session')}.\nPreferred time of day: ${prefWord[1]} (use ${time} on weekdays unless a day needs otherwise).\n`
     + `Forecast: ${fc.join('; ')}.\nCalendar: not connected.\n${variant > 0 ? 'The user asked for a different version than before: vary the days or activities.\n' : ''}`;
   try {
     const r = await fetch(`${SERVER}/v1/messages`, {

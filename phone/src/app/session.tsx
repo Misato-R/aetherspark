@@ -1,3 +1,4 @@
+import { nOf } from '../plural';
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -127,7 +128,7 @@ export default function SessionScreen() {
               <Card glow>
                 <Tag label={c.name[L]} color={c.tag} />
                 <Text style={[F.body, { marginTop: 6 }]}>
-                  {tr(`${done.minutes} 分钟，辛苦啦。这份力气变成了 ${done.got} 点 Spark。`, `${done.minutes} minutes, nicely done. That effort became ${done.got} Spark.`)}
+                  {tr(`${done.minutes} 分钟，辛苦啦。这份力气变成了 ${done.got} 点 Spark。`, `${nOf(done.minutes, 'minute')}, nicely done. That effort became ${done.got} Spark.`)}
                 </Text>
               </Card>
             </Animated.View>

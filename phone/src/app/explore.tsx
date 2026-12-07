@@ -1,3 +1,4 @@
+import { nOf } from '../plural';
 import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -94,7 +95,7 @@ export default function QuestScreen() {
                       onPress={() => router.push({ pathname: '/session', params: { kind: 'walk', minutes: String(pl.minutes), from: 'quest' } })} />
                     <Btn label={tr('今天不了', 'Not today')} tone="white" style={{ flex: 1 }} onPress={() => { skipToday(); bump((x) => x + 1); }} />
                   </View>
-                  <Text style={[F.small, { textAlign: 'center' }]}>{tr(`不专门去也行：今天哪次走够 ${pl.minutes} 分钟，就会顺路捡到。`, `No need to go on purpose: any walk of ${pl.minutes} minutes today picks it up.`)}</Text>
+                  <Text style={[F.small, { textAlign: 'center' }]}>{tr(`不专门去也行：今天哪次走够 ${pl.minutes} 分钟，就会顺路捡到。`, `No need to go on purpose: any walk of ${nOf(pl.minutes, 'minute')} today picks it up.`)}</Text>
                 </>
               )}
               {pl.state === 'foundToday' && <Card><Text style={F.body}>{tr('今天已经捡到一缕了。下一缕会在之后的某天出现，不急。', 'You already found one today. The next shows up another day. No rush.')}</Text></Card>}

@@ -1,3 +1,4 @@
+import { nOf } from '../../plural';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
@@ -113,7 +114,7 @@ export default function Settings() {
           <Seg value={st.display} options={[['auto', tr('自动', 'Auto')], ['day', tr('白天', 'Day')], ['night', tr('夜晚', 'Night')]]} onPick={(v) => set({ display: v })} />
         </Block>
         <Block title={tr('语言', 'Language')}>
-          <Seg value={st.lang} options={[['zh', '中文'], ['en', 'English']]} onPick={(v) => set({ lang: v })} />
+          <Seg value={st.lang} options={[['zh', '中文'], ['en', 'English']]} onPick={(v) => set({ lang: v, line: undefined })} />
         </Block>
         <Toggle title={tr('角落的帮助按钮', 'Corner help button')} sub={st.helpOff ? tr('关着 · 引导仍然可以在「引导与帮助」里重看', 'Off · guides are still under Guides & help') : tr('开着 · 每一页都能点它问伙伴', 'On · ask your companion on any page')} value={!st.helpOff} onChange={(v) => set({ helpOff: !v })} />
       </>
@@ -141,13 +142,13 @@ export default function Settings() {
             <Block title={tr('安静时段', 'Quiet hours')} sub={tr('23:00 到 7:00 不提醒。想让某个时段也安静，直接在聊天里告诉伙伴，它会记住。', 'No nudges from 23:00 to 7:00. To keep another part of the day quiet, tell your companion in chat and it will remember.')} />
             <Block title={tr('暂停提醒', 'Pause nudges')} sub={paused ? tr(`暂停到 ${day(st.pauseUntil, zh)}`, `Paused until ${day(st.pauseUntil, zh)}`) : tr('出差、生病、考试周，都可以先停几天。', 'Travelling, ill, exam week: stop for a few days.')}>
               <View style={{ flexDirection: 'row', gap: 8 }}>
-                {[1, 3, 7].map((d) => <Btn key={d} small tone="white" style={{ flex: 1 }} label={tr(`${d} 天`, `${d} d`)} onPress={() => re({ pauseUntil: now() + d * 86400e3 })} />)}
+                {[1, 3, 7].map((d) => <Btn key={d} small tone="white" style={{ flex: 1 }} label={tr(`${d} 天`, nOf(d, 'day'))} onPress={() => re({ pauseUntil: now() + d * 86400e3 })} />)}
                 {paused && <Btn small tone="green" style={{ flex: 1 }} label={tr('恢复', 'Resume')} onPress={() => re({ pauseUntil: 0 })} />}
               </View>
             </Block>
             <Block title={tr('忙碌模式', 'Busy mode')} sub={busy ? tr(`开着，到 ${day(st.busyUntil, zh)}。这段时间一条提醒都不会有。`, `On until ${day(st.busyUntil, zh)}. No nudges at all until then.`) : tr('临时忙一阵时打开，这段时间一条提醒都不会有。首页伙伴卡片上也能开。', 'For a busy stretch: no nudges at all until it ends. Also on the companion card.')}>
               <View style={{ flexDirection: 'row', gap: 8 }}>
-                {([[2, '2 小时', '2 h'], [6, '半天', 'Half day'], [24, '1 天', '1 day'], [48, '2 天', '2 days']] as const).map(([hh, z, e]) => <Btn key={hh} small tone="white" style={{ flex: 1 }} label={tr(z, e)} onPress={() => setBusy(hh)} />)}
+                {([[2, '2 小时', '2 h'], [6, '半天', '6 h'], [24, '1 天', '1 day'], [48, '2 天', '2 days']] as const).map(([hh, z, e]) => <Btn key={hh} small tone="white" style={{ flex: 1 }} label={tr(z, e)} onPress={() => setBusy(hh)} />)}
               </View>
               {busy && <Btn small tone="green" label={tr('结束忙碌模式', 'End busy mode')} onPress={() => setBusy(0)} />}
             </Block>
@@ -172,7 +173,7 @@ export default function Settings() {
         <Block title={tr('我住在', 'I live in')} sub={tr('只用来让户外建议更贴近你身边的环境。', 'Only used to fit outdoor ideas to where you are.')}>
           <Seg value={st.living} options={[['city', tr('市区', 'City')], ['suburb', tr('郊区', 'Suburb')], ['rural', tr('乡村', 'Countryside')]]} onPick={(v) => set({ living: v })} />
         </Block>
-        <Block title={tr('清理数据', 'Clear data')} sub={tr(`现在有 ${st.sessions.length} 条运动记录，${st.memories.length} 条记忆。清掉后拿不回来。`, `${st.sessions.length} sessions and ${st.memories.length} memories now. Clearing cannot be undone.`)}>
+        <Block title={tr('清理数据', 'Clear data')} sub={tr(`现在有 ${st.sessions.length} 条运动记录，${st.memories.length} 条记忆。清掉后拿不回来。`, `${nOf(st.sessions.length, 'session')} and ${nOf(st.memories.length, 'memory')} now. Clearing cannot be undone.`)}>
           {wipe('mem', tr('让伙伴忘掉所有记忆', 'Forget every memory'), () => set({ memories: [], know: {} }), tr('记忆已清空，伙伴会重新认识你。', 'Memories cleared. Your companion will get to know you again.'))}
           {wipe('ses', tr('清空运动记录', 'Clear session history'), () => set({ sessions: [], events: [], decisions: [] }), tr('运动记录已清空。', 'Session history cleared.'))}
         </Block>

@@ -56,7 +56,7 @@ export default function MemoryScreen() {
             <Text style={s.h}>{tr('下一次我会来找你', 'When I will come next')}</Text>
             {next ? (
               <>
-                <Text style={[F.h3, { marginTop: 4 }]}>{when(next.at, zh)} · {next.text[L]}</Text>
+                <Text style={[F.h3, { marginTop: 4 }]}>{when(next.at, zh).replace(/^./, (c) => c.toUpperCase())} · {next.text[L]}</Text>
                 {next.why.map((w, i) => <Text key={i} style={[F.small, { marginTop: 2 }]}>· {w[L]}</Text>)}
                 <Btn small label={tr('预演这条提醒（几秒后弹出）', 'Preview it (in a few seconds)')} tone="white" style={{ marginTop: 10 }}
                   onPress={async () => { const d = await previewNext(); setNote(d ? tr('时钟已拨到提醒时间，锁屏或回到桌面看通知。', 'Clock moved to that time. Check the notification.') : ''); refresh(); }} />

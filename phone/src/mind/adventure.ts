@@ -1,3 +1,4 @@
+import { nOf } from '../plural';
 /**
  * Adventures: the quest director. One adventure is a real walk on campus, made for this user from what the app knows:
  *  - habits (how long they usually move, at what time of day),
@@ -170,8 +171,8 @@ export function propose(skip: string[] = [], p: Profile = profile()): Adventure 
   const why: W2[] = [];
   const sl = p.bestSlot ?? slotOf(now());
   why.push(p.medianMin
-    ? [`你平时一次走 ${p.medianMin} 分钟左右，所以这条路大约 ${minutes} 分钟（${Math.round(r.len)} 米）`, `You usually go for about ${p.medianMin} minutes, so this way takes about ${minutes} (${Math.round(r.len)} m)`]
-    : [`还不了解你的习惯，先选了一条 ${minutes} 分钟左右的短路（${Math.round(r.len)} 米）`, `I do not know your habits yet, so this is a short way of about ${minutes} minutes (${Math.round(r.len)} m)`]);
+    ? [`你平时一次走 ${p.medianMin} 分钟左右，所以这条路大约 ${minutes} 分钟（${Math.round(r.len)} 米）`, `You usually go for about ${nOf(p.medianMin, 'minute')}, so this way takes about ${minutes} (${Math.round(r.len)} m)`]
+    : [`还不了解你的习惯，先选了一条 ${minutes} 分钟左右的短路（${Math.round(r.len)} 米）`, `I do not know your habits yet, so this is a short way of about ${nOf(minutes, 'minute')} (${Math.round(r.len)} m)`]);
   if (p.bestSlot) why.push([`你最常在${SLOT_NAME[sl][0]}动，${SLOT_NAME[sl][0]}出发最顺`, `You move most ${SLOT_NAME[sl][1]}, the easiest time to set off`]);
   if (liked?.like) why.push([`你说过「${liked.like.text[0]}」，所以去${THEME_NAME[d.theme][0]}`, `You said "${liked.like.text[1]}", so we are going ${THEME_NAME[d.theme][1]}`]);
   else if (!likes.length) why.push(['还不知道你喜欢什么。聊天时告诉伙伴，下次就按你的喜好选地方', 'I do not know what you like yet. Tell your companion in chat and the next place will follow your taste']);

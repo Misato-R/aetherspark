@@ -92,7 +92,7 @@ export default function GrowthScreen() {
                 </View>
               ))}
             </View>
-            <Text style={[F.body, { marginTop: 10 }]}>「{STAGE_LINE[id][g.stage][L]}」</Text>
+            <Text style={[F.body, { marginTop: 10 }]}>{L ? '“' : '「'}{STAGE_LINE[id][g.stage][L]}{L ? '”' : '」'}</Text>
           </Card></Mark>
 
           <Mark id="growth.lines"><Card>

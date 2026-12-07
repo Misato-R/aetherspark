@@ -1,3 +1,4 @@
+import { nOf } from '../plural';
 import { COMPANIONS } from '../lore';
 import { now, useApp, type Decision } from '../store';
 import { DAY, dayKey, SLOT_HOURS, SLOT_NAME, slotOf, type Slot } from './log';
@@ -49,8 +50,8 @@ export function decide(at = now(), p: Profile = profile(at)): Decision {
     return {
       at, act: 'praise', channel: 'app',
       text: p.streak >= 3
-        ? zh(`连续 ${p.streak} 天了，今天也完成了。${c.name[0]}很开心。`, `${p.streak} days in a row, and today is done too. ${c.name[1]} is happy.`)
-        : zh(`今天动了 ${p.doneToday} 分钟，小目标完成啦。`, `${p.doneToday} minutes today. Small goal done.`),
+        ? zh(`连续 ${p.streak} 天了，今天也完成了。${c.name[0]}很开心。`, `${nOf(p.streak, 'day')} in a row, and today is done too. ${c.name[1]} is happy.`)
+        : zh(`今天动了 ${p.doneToday} 分钟，小目标完成啦。`, `${nOf(p.doneToday, 'minute')} today. Small goal done.`),
       why: [zh(`今天 ${p.doneToday} 分钟 ≥ 目标 ${GOAL}`, `${p.doneToday} min today ≥ goal ${GOAL}`), ...(p.streak >= 2 ? [zh(`连续 ${p.streak} 天`, `${p.streak}-day streak`)] : [])],
     };
   }
@@ -59,7 +60,7 @@ export function decide(at = now(), p: Profile = profile(at)): Decision {
   const la = p.lastAnswer;
   if (la?.v === 'later') {
     const wait = (p.rules.has(`later30:${slotOf(la.t)}`) ? 60 : 30) * 60e3;
-    if (at - la.t < wait) return hold(zh('你说了「等一下」', 'You said "later"'), zh(`等 ${wait / 60e3} 分钟再来`, `Waiting ${wait / 60e3} minutes`));
+    if (at - la.t < wait) return hold(zh('你说了「等一下」', 'You said "later"'), zh(`等 ${wait / 60e3} 分钟再来`, `Waiting ${nOf(wait / 60e3, 'minute')}`));
   }
   const pref = preferredSlot(p);
   if (p.rules.has(`best:${pref}`) && pref !== sl) return hold(zh(`等到${SLOT_NAME[pref!][0]}再来`, `Waiting until ${SLOT_NAME[pref!][1]}`), zh('记忆：主要在这个时段提醒', 'Memory: nudge mostly then'));
@@ -76,17 +77,17 @@ export function decide(at = now(), p: Profile = profile(at)): Decision {
   const usual = Math.max(5, Math.min(20, Math.round((p.medianMin || 10) / 5) * 5));
   const minutes = body && usual > 10 ? usual - 5 : usual; // a body limit: never longer than usual, a bit shorter if long
   if (pref === sl) why.push(zh(`你常在${SLOT_NAME[sl][0]}动起来`, `You usually move ${SLOT_NAME[sl][1]}`));
-  if (p.medianMin) why.push(zh(`你一般动 ${p.medianMin} 分钟`, `You usually go for ${p.medianMin} minutes`));
+  if (p.medianMin) why.push(zh(`你一般动 ${p.medianMin} 分钟`, `You usually go for ${nOf(p.medianMin, 'minute')}`));
   if (p.rules.has('stretchFirst')) why.push(zh('记忆：先推荐拉伸', 'Memory: stretching first'));
   if (body) why.push(zh(`记得：${body.text[0]}，所以轻一点`, `Remembered: ${body.text[1]}, so gentler`));
-  why.push(zh(`今天还差 ${GOAL - p.doneToday} 分钟`, `${GOAL - p.doneToday} minutes left today`));
+  why.push(zh(`今天还差 ${GOAL - p.doneToday} 分钟`, `${nOf(GOAL - p.doneToday, 'minute')} left today`));
 
-  const what = kind === 'stretch' ? zh(`拉伸 ${minutes} 分钟`, `stretch for ${minutes} minutes`) : zh(`散步 ${minutes} 分钟`, `walk for ${minutes} minutes`);
+  const what = kind === 'stretch' ? zh(`拉伸 ${minutes} 分钟`, `stretch for ${nOf(minutes, 'minute')}`) : zh(`散步 ${minutes} 分钟`, `walk for ${nOf(minutes, 'minute')}`);
   if (p.idleDays >= 2 && p.idleDays !== Infinity) {
     return {
       at, act: 'care', kind, minutes, channel: 'app',
-      text: zh(`${p.idleDays} 天没一起出门了，最近还好吗？想的话，就${what[0]}，不想也没关系。`, `${p.idleDays} days since we last went out. How are you? If you like, ${what[1]}. If not, that is fine.`),
-      why: [zh(`已经 ${p.idleDays} 天没有运动`, `${p.idleDays} days without moving`), ...why],
+      text: zh(`${p.idleDays} 天没一起出门了，最近还好吗？想的话，就${what[0]}，不想也没关系。`, `${nOf(p.idleDays, 'day')} since we last went out. How are you? If you like, ${what[1]}. If not, that is fine.`),
+      why: [zh(`已经 ${p.idleDays} 天没有运动`, `${nOf(p.idleDays, 'day')} without moving`), ...why],
     };
   }
   const like = p.facts.find((m) => m.kind === 'like');

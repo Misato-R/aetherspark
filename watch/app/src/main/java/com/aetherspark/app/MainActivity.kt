@@ -407,7 +407,7 @@ fun AdvScreen(st: St, a: Adv, act: (String) -> Unit) {
         Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-        Text("${st.t("去", "To")} ${a.dest} · ${a.left} ${st.t("米", "m")}", color = Leaf, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text("${st.t("去", "To")} ${if (st.zh) a.dest else a.dest.replaceFirst(Regex("^The "), "the ")} · ${a.left} ${st.t("米", "m")}", color = Leaf, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         // just came away from a discovery: the companion is still busy with it for a moment
         var lastStop by remember { mutableStateOf(a.stopId) }
         var busy by remember { mutableStateOf(false) }

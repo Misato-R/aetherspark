@@ -219,6 +219,9 @@ export const useApp = create<State>()(
   ),
 );
 
+// What the companion last said is kept as text in one language: drop it when the language changes.
+useApp.subscribe((s, p) => { if (s.lang !== p.lang && s.line) useApp.setState({ line: undefined }); });
+
 /** The app clock: real time plus the demo time machine. Use this instead of Date.now() for anything the companion judges. */
 export const now = () => Date.now() + useApp.getState().clockShift;
 export const nowDate = () => new Date(now());

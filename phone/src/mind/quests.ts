@@ -1,3 +1,4 @@
+import { nOf } from '../plural';
 import { say } from '../bond';
 import { COMPANIONS, ORDER, STORY } from '../lore';
 import { now, useApp, type Guardian } from '../store';
@@ -42,11 +43,11 @@ export function plan(p: Profile = profile()): Plan | undefined {
   const minutes = Math.max(5, Math.min(15, Math.round((p.medianMin || 8) / 5) * 5));
   const sl = p.bestSlot ?? slotOf(now());
   const why: [string, string][] = [];
-  if (p.bestSlot) why.push([`你最常在${SLOT_NAME[sl][0]}动（${p.slots[sl].finishes} 次），所以踪迹放在${SLOT_NAME[sl][0]}的路上`, `You move most ${SLOT_NAME[sl][1]} (${p.slots[sl].finishes} times), so the trace sits on that walk`]);
+  if (p.bestSlot) why.push([`你最常在${SLOT_NAME[sl][0]}动（${p.slots[sl].finishes} 次），所以踪迹放在${SLOT_NAME[sl][0]}的路上`, `You move most ${SLOT_NAME[sl][1]} (${nOf(p.slots[sl].finishes, 'time')}), so the trace sits on that walk`]);
   else why.push(['还不了解你的习惯，先放在你现在附近', 'I do not know your habits yet, so it is near you for now']);
   why.push(p.medianMin
-    ? [`大约 ${minutes} 分钟就能遇到，你平时一次走 ${p.medianMin} 分钟左右`, `About ${minutes} minutes in; you usually go for about ${p.medianMin}`]
-    : [`走 ${minutes} 分钟左右就能遇到`, `About ${minutes} minutes of walking`]);
+    ? [`大约 ${minutes} 分钟就能遇到，你平时一次走 ${p.medianMin} 分钟左右`, `About ${nOf(minutes, 'minute')} in; you usually go for about ${p.medianMin}`]
+    : [`走 ${minutes} 分钟左右就能遇到`, `About ${nOf(minutes, 'minute')} of walking`]);
   if (body) why.push([`记得${body.text[0]}，挑的是平路`, `Minding ${body.text[1]}, so it is a flat route`]);
   why.push(['顺路就行：只要你平常走够这么久，就会自己捡到', 'On the way is enough: walk that long as usual and you pick it up']);
   const today = dayKey(now());

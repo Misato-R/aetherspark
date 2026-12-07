@@ -1,3 +1,4 @@
+import { nOf } from './plural';
 import { COMPANIONS, type CompanionId } from './lore';
 import { now, todayMinutes, useApp } from './store';
 import { memoryForAI } from './mind/extract';
@@ -48,7 +49,7 @@ function system(id: CompanionId, zh: boolean) {
     PERSONA[id],
     'Limits: plain text only, no emoji, no markdown. Never comment on the user’s body, weight or willpower; never guilt them; no diagnoses, medicines, calorie or weight targets. Every suggestion is small and optional.',
     `Reply in ${zh ? 'Simplified Chinese, at most 70 Chinese characters' : 'English, at most 45 words'}, one to three short sentences.`,
-    `App data you may use when it fits: moved ${mins} minutes today; ${week.length} sessions in the last 7 days (${week.reduce((a, s) => a + s.minutes, 0)} minutes); Spark ${st.sparks}.`,
+    `App data you may use when it fits: moved ${nOf(mins, 'minute')} today; ${nOf(week.length, 'session')} in the last 7 days (${nOf(week.reduce((a, s) => a + s.minutes, 0), 'minute')}); Spark ${st.sparks}.`,
     `What you have learned from their behaviour (use at most one of these per reply, only when it fits, never as a lecture): ${insights(profile()).map((x) => x.text[1] + ' (' + x.why[1] + ')').join('; ') || 'not enough data yet'}.`,
     `What you remember about them and agreed with them (respect it): ${memoryForAI()}. If they have a body limit, keep suggestions gentle.`,
     growthForAI(id),
@@ -128,7 +129,7 @@ export function scripted(id: CompanionId, text: string, zh: boolean): string {
   if (/计划|plan/.test(t)) return pick('这周先排三次轻松的散步，哪天不合适直接改。', 'Three easy walks this week to start; change any day that does not fit.');
   if (/数据|多少|data|how much/.test(t)) {
     const m = todayMinutes(useApp.getState().sessions);
-    return pick(`今天动了 ${m} 分钟，不算少，也不用比。`, `${m} minutes today. Not bad, and no need to compare.`);
+    return pick(`今天动了 ${m} 分钟，不算少，也不用比。`, `${nOf(m, 'minute')} today. Not bad, and no need to compare.`);
   }
   return pick(`${name}听着呢。要不要一起走走？不想也没关系。`, `${name} is listening. Fancy a short walk? No is fine too.`);
 }

@@ -18,16 +18,18 @@ Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
 });
 
-let ready = false;
+let ready = '';
 async function setup() {
-  if (ready) return;
-  ready = true;
+  const lang = useApp.getState().lang;
+  if (ready === lang) return; // the channel name and the answer buttons follow the app language
+  ready = lang;
+  const zh = lang === 'zh';
   // eslint-disable-next-line import/namespace -- enum re-exported by expo-notifications
-  await Notifications.setNotificationChannelAsync(CAT, { name: '伙伴提醒', importance: Notifications.AndroidImportance.HIGH, vibrationPattern: [0, 120, 80, 160] });
+  await Notifications.setNotificationChannelAsync(CAT, { name: zh ? '伙伴提醒' : 'Companion nudges', importance: Notifications.AndroidImportance.HIGH, vibrationPattern: [0, 120, 80, 160] });
   await Notifications.setNotificationCategoryAsync(CAT, [
-    { identifier: 'yes', buttonTitle: '好', options: { opensAppToForeground: true } },
-    { identifier: 'later', buttonTitle: '等一下', options: { opensAppToForeground: false } },
-    { identifier: 'no', buttonTitle: '今天不了', options: { opensAppToForeground: false } },
+    { identifier: 'yes', buttonTitle: zh ? '好' : 'Okay', options: { opensAppToForeground: true } },
+    { identifier: 'later', buttonTitle: zh ? '等一下' : 'Later', options: { opensAppToForeground: false } },
+    { identifier: 'no', buttonTitle: zh ? '今天不了' : 'Not today', options: { opensAppToForeground: false } },
   ]);
   const p = await Notifications.getPermissionsAsync();
   if (!p.granted) await Notifications.requestPermissionsAsync();

@@ -1,3 +1,4 @@
+import { nOf } from '../../plural';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
@@ -61,7 +62,7 @@ export default function DataScreen() {
       <Pressable key={m.key} onPress={() => router.push(`/metric/${m.key}`)} style={[s.tile, !m.real && { backgroundColor: `${m.color}22` }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           {TILE_ICON[m.key] ? <Text style={{ fontSize: 14 }}>{TILE_ICON[m.key]}</Text> : <View style={[s.dot, { backgroundColor: m.color }]} />}
-          <Text style={s.tname} numberOfLines={1}>{m.n[L]}{m.agg === 'avg' ? tr(' · 日均', ' · daily avg') : ''}</Text>
+          <Text style={s.tname} numberOfLines={1}>{m.n[L]}{m.agg === 'avg' ? tr(' · 日均', ' · avg') : ''}</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 4 }}>
           <Text style={s.tval}>{fmt(agg(m, a), m.fmt)}<Text style={s.tunit}>{m.unit[L] ? ` ${m.unit[L]}` : ''}</Text></Text>
@@ -110,7 +111,7 @@ export default function DataScreen() {
             </View>
             <View style={s.says}>
               <Tag label={c.name[L]} color={c.tag} />
-              <Text style={[F.body, { flex: 1 }]}>{pick >= 0 ? (mins[pick] > 0 ? tr(`${dayLabel(pick, 7, 0, true)}动了 ${mins[pick]} 分钟。`, `${dayLabel(pick, 7, 1, true)}: ${mins[pick]} minutes.`) : tr(`${dayLabel(pick, 7, 0, true)}在休息。休息也算数。`, `${dayLabel(pick, 7, 1, true)} was a rest day. Rest counts too.`)) : weekWords(sessions)[L]}</Text>
+              <Text style={[F.body, { flex: 1 }]}>{pick >= 0 ? (mins[pick] > 0 ? tr(`${dayLabel(pick, 7, 0, true)}动了 ${mins[pick]} 分钟。`, `${dayLabel(pick, 7, 1, true)}: ${nOf(mins[pick], 'minute')}.`) : tr(`${dayLabel(pick, 7, 0, true)}在休息。休息也算数。`, `${dayLabel(pick, 7, 1, true)} was a rest day. Rest counts too.`)) : weekWords(sessions)[L]}</Text>
             </View>
             <Text style={[F.small, { marginTop: 8, color: C.inkMute }]}>{tr(`圆环是每天 10 分钟小目标的一周参考线（${WEEK_GOAL} 分钟），没满也没关系。月亮是休息日。`, `The ring is a week of 10-minute small goals (${WEEK_GOAL} min) as a reference. Not filling it is fine. A moon is a rest day.`)}</Text>
             <Btn small label={tr('＋ 记一笔', '+ Log an activity')} tone="white" style={{ marginTop: 10 }} onPress={() => setLogOpen(true)} />
@@ -152,7 +153,7 @@ export default function DataScreen() {
           </Card>
 
           <Card>
-            <Text style={F.h3}>{tr('最近记录', 'Recent records')}</Text>
+            <Text style={F.h3}>{tr('最近记录', 'Recent activity')}</Text>
             {sessions.length ? diary.map((x, i) => (
               <View key={i} style={[s.rec, i === diary.length - 1 && { borderBottomWidth: 0 }]}>
                 <View style={[s.recIcon, x.rest && { backgroundColor: C.cream }]}><Image source={POSE[active]?.[x.rest ? 'rest' : x.kind] ?? c.avatar} style={{ width: 52, height: 52 }} resizeMode="contain" /></View>
@@ -160,7 +161,7 @@ export default function DataScreen() {
                   <Text style={[s.rn, x.rest && { color: C.inkSoft }]}>{x.rest ? tr('休息日', 'Rest day') : KIND_NAME[x.kind][L]}</Text>
                   <Text style={s.rd}>{sameDay(x.d, nowDate()) ? tr('今天', 'Today') : tr(`${x.d.getMonth() + 1}/${x.d.getDate()}`, `${x.d.getDate()}/${x.d.getMonth() + 1}`)}</Text>
                 </View>
-                <Text style={[s.rv, x.rest && { color: C.leaf }]}>{x.rest ? tr('算数', 'Counts') : tr(`${x.minutes} 分钟`, `${x.minutes} min`)}</Text>
+                <Text style={[s.rv, x.rest && { color: C.leaf }]}>{x.rest ? tr('算数', 'Counts too') : tr(`${x.minutes} 分钟`, `${x.minutes} min`)}</Text>
               </View>
             )) : <Text style={[F.small, { marginTop: 8 }]}>{tr('还没有记录。运动结束或者记一笔之后，会出现在这里。', 'No records yet. They appear here after an activity ends or you log one.')}</Text>}
           </Card>

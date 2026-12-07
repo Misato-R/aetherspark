@@ -1,3 +1,4 @@
+import { nOf } from '../plural';
 import { now, useApp, type Memory } from '../store';
 import { DAY, SLOT_NAME, SLOTS, type Slot } from './log';
 import type { Profile } from './profile';
@@ -23,9 +24,9 @@ export const ADAPTS: Adapt[] = [
       id: `quiet:${sl}`,
       due: (p) => p.putOffs7[sl] >= 3,
       q: (p) => [`我发现${sn(sl)[0]}你最近推掉了 ${p.putOffs7[sl]} 次。以后${sn(sl)[0]}我就不主动找你了，好吗？`,
-        `You put me off ${p.putOffs7[sl]} times ${sn(sl)[1]} this week. Shall I stay quiet ${sn(sl)[1]} from now on?`],
+        `You put me off ${nOf(p.putOffs7[sl], 'time')} ${sn(sl)[1]} this week. Shall I stay quiet ${sn(sl)[1]} from now on?`],
       item: [`${sn(sl)[0]}不主动提醒`, `No nudges ${sn(sl)[1]}`],
-      why: (p) => [`7 天内${sn(sl)[0]}推掉了 ${p.putOffs7[sl]} 次`, `Put off ${p.putOffs7[sl]} times in 7 days`],
+      why: (p) => [`7 天内${sn(sl)[0]}推掉了 ${p.putOffs7[sl]} 次`, `Put off ${nOf(p.putOffs7[sl], 'time')} in 7 days`],
       yes: [`好，${sn(sl)[0]}我安静待着。`, `Okay, I will keep quiet ${sn(sl)[1]}.`],
     },
     {
@@ -33,16 +34,16 @@ export const ADAPTS: Adapt[] = [
       due: (p) => p.laterRun[sl] >= 2 && !p.rules.has(`quiet:${sl}`),
       q: () => [`${sn(sl)[0]}你常选「等一下」。以后${sn(sl)[0]}我晚半小时再来，好吗？`, `You often say "later" ${sn(sl)[1]}. Shall I come half an hour later then?`],
       item: [`${sn(sl)[0]}的提醒晚 30 分钟`, `Nudges ${sn(sl)[1]} come 30 minutes later`],
-      why: (p) => [`${sn(sl)[0]}连续 ${p.laterRun[sl]} 次选了「等一下」`, `"Later" ${p.laterRun[sl]} times in a row`],
+      why: (p) => [`${sn(sl)[0]}连续 ${p.laterRun[sl]} 次选了「等一下」`, `"Later" ${nOf(p.laterRun[sl], 'time')} in a row`],
       yes: ['好，我会晚一点再来。', 'Okay, I will come a little later.'],
     },
     {
       id: `best:${sl}`,
       due: (p) => p.bestSlot === sl && p.slots[sl].finishes >= 4,
       q: (p) => [`你好像最常在${sn(sl)[0]}动起来（${p.slots[sl].finishes} 次）。以后我主要在${sn(sl)[0]}来找你，好吗？`,
-        `You move most ${sn(sl)[1]} (${p.slots[sl].finishes} times). Shall I mostly come to you then?`],
+        `You move most ${sn(sl)[1]} (${nOf(p.slots[sl].finishes, 'time')}). Shall I mostly come to you then?`],
       item: [`主要在${sn(sl)[0]}提醒`, `Nudge mostly ${sn(sl)[1]}`],
-      why: (p) => [`${p.slots[sl].finishes} 次运动在${sn(sl)[0]}完成`, `${p.slots[sl].finishes} sessions ${sn(sl)[1]}`],
+      why: (p) => [`${p.slots[sl].finishes} 次运动在${sn(sl)[0]}完成`, `${nOf(p.slots[sl].finishes, 'session')} ${sn(sl)[1]}`],
       yes: [`好，以后我主要在${sn(sl)[0]}来。`, `Okay, I will mostly come ${sn(sl)[1]}.`],
     },
   ]),
@@ -59,7 +60,7 @@ export const ADAPTS: Adapt[] = [
     due: (p) => p.noRun >= 2,
     q: () => ['最近两次你都说「今天不了」。要不要我少来一点，每天最多一次？', 'You said "not today" twice in a row. Shall I come less, at most once a day?'],
     item: ['少提醒：每天最多 1 次', 'Fewer nudges: at most once a day'],
-    why: (p) => [`连续 ${p.noRun} 次选了「今天不了」`, `"Not today" ${p.noRun} times in a row`],
+    why: (p) => [`连续 ${p.noRun} 次选了「今天不了」`, `"Not today" ${nOf(p.noRun, 'time')} in a row`],
     yes: ['好，每天我最多来一次。', 'Okay, at most once a day.'],
   },
 ];

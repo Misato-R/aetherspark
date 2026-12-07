@@ -1,3 +1,4 @@
+import { nOf } from '../plural';
 import { router } from 'expo-router';
 import { useApp } from '../store';
 import { emptySlot, MEAL_NAMES, ruleMeals, slotView } from './meals';
@@ -69,8 +70,8 @@ export function makeDo(id: string): Offer | null {
       const to = id === 'extend' ? Math.min(90, n.d.mins + 5) : Math.max(5, n.d.mins - 5);
       if (to === n.d.mins) return null;
       return {
-        id, ask: [`要不要我把下一次${actName(n.d.act)[0]}改成 ${to} 分钟？`, `Shall I change the next ${actName(n.d.act)[1].toLowerCase()} to ${to} minutes?`], yes: ['好，改吧', 'Yes, change it'],
-        run: () => { n.d.mins = to; n.d.pal = false; saveWeek(w); return [`改好了，下一次是 ${to} 分钟。`, `Done. The next one is ${to} minutes.`]; },
+        id, ask: [`要不要我把下一次${actName(n.d.act)[0]}改成 ${to} 分钟？`, `Shall I change the next ${actName(n.d.act)[1].toLowerCase()} to ${nOf(to, 'minute')}?`], yes: ['好，改吧', 'Yes, change it'],
+        run: () => { n.d.mins = to; n.d.pal = false; saveWeek(w); return [`改好了，下一次是 ${to} 分钟。`, `Done. The next one is ${nOf(to, 'minute')}.`]; },
       };
     }
     case 'postpone': {

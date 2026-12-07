@@ -1,3 +1,4 @@
+import { nOf } from '../../plural';
 import { router } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconQuest, IconRun } from '../../icons';
@@ -25,10 +26,10 @@ function suggestions(hour: number, explore: boolean, p: Profile): Opt[] {
     const minutes = Math.max(5, Math.min(20, Math.round(p.medianMin / 5) * 5 || 10));
     const sl = slotOf(nowDate().getTime());
     const zhWhy = [p.bestSlot === sl ? `你常在${SLOT_NAME[sl][0]}这样动` : `你一般动 ${p.medianMin} 分钟`, body ? `记得${body.text[0]}，慢慢来` : ''].filter(Boolean).join('，');
-    const enWhy = [p.bestSlot === sl ? `What you usually do ${SLOT_NAME[sl][1]}` : `You usually go for ${p.medianMin} minutes`, body ? `minding ${body.text[1]}` : ''].filter(Boolean).join(', ');
+    const enWhy = [p.bestSlot === sl ? `What you usually do ${SLOT_NAME[sl][1]}` : `You usually go for ${nOf(p.medianMin, 'minute')}`, body ? `minding ${body.text[1]}` : ''].filter(Boolean).join(', ');
     list.push(kind === 'walk'
       ? { key: 'mine', kind, minutes, zh: `${body ? '慢慢' : ''}散步 ${minutes} 分钟`, en: `${body ? 'An easy ' : 'A '}${minutes}-minute walk`, whyZh: zhWhy, whyEn: enWhy }
-      : { key: 'mine', kind, minutes, zh: `拉伸 ${minutes} 分钟`, en: `Stretch for ${minutes} minutes`, whyZh: zhWhy, whyEn: enWhy });
+      : { key: 'mine', kind, minutes, zh: `拉伸 ${minutes} 分钟`, en: `Stretch for ${nOf(minutes, 'minute')}`, whyZh: zhWhy, whyEn: enWhy });
   }
   list.push(
     late
@@ -75,7 +76,7 @@ export default function StartScreen() {
                 <Tag label={c.name[L]} color={c.tag} />
                 <Text style={F.body}>
                   {done > 0
-                    ? tr(`今天已经动了 ${done} 分钟。再来一点点？挑一个就行。`, `${done} minutes today already. A little more? Just pick one.`)
+                    ? tr(`今天已经动了 ${done} 分钟。再来一点点？挑一个就行。`, `${nOf(done, 'minute')} today already. A little more? Just pick one.`)
                     : tr('挑一个现在最顺手的，我陪你。', 'Pick whichever feels easiest right now. I will come along.')}
                 </Text>
               </View>

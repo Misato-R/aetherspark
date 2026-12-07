@@ -1,3 +1,4 @@
+import { nOf } from '../../plural';
 import { router, useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -134,7 +135,7 @@ export default function CompanionScreen() {
             })}
             {features.home && <Pressable {...T.home} onPress={() => router.push('/home')} style={s.homeChip}>
               <IconIsland size={18} color={C.leaf} />
-              <Text style={s.homeChipText}>{tr('家园', 'Home')}</Text>
+              <Text style={s.homeChipText}>{tr('家园', 'Island')}</Text>
             </Pressable>}
           </View>
 
@@ -179,8 +180,8 @@ export default function CompanionScreen() {
               <View style={s.bolt}><IconBolt /></View>
               <View style={{ flex: 1, gap: 4 }}>
                 <Text style={F.small}>{tr('今天的小目标', "Today's small goal")}</Text>
-                <Text style={F.h3}>{planned.kind === 'rest' ? tr('今天休息，休息也算数', 'Rest today. Rest counts too') : tr(`一次 ${goalMin} 分钟的${goalAct[0]}`, `${goalMin} minutes of ${goalAct[1].toLowerCase()}`)}</Text>
-                <Text style={F.small}>{done >= goalMin ? tr(`完成了！今天动了 ${done} 分钟`, `Done! ${done} minutes today`) : done > 0 ? tr(`已经 ${done} 分钟了`, `${done} minutes so far`) : tr('还没开始，不着急', 'Not started yet. No rush')}</Text>
+                <Text style={F.h3}>{planned.kind === 'rest' ? tr('今天休息，休息也算数', 'Rest today. Rest counts too') : tr(`一次 ${goalMin} 分钟的${goalAct[0]}`, `A ${goalMin}-minute ${goalAct[1].toLowerCase()}`)}</Text>
+                <Text style={F.small}>{done >= goalMin ? tr(`完成了！今天动了 ${done} 分钟`, `Done! ${nOf(done, 'minute')} today`) : done > 0 ? tr(`已经 ${done} 分钟了`, `${nOf(done, 'minute')} so far`) : tr('还没开始，不着急', 'Not started yet. No rush')}</Text>
                 <Bar value={Math.max(0.05, Math.min(1, done / goalMin))} color={C.leafBtn} />
               </View>
             </View>

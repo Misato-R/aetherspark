@@ -1,3 +1,4 @@
+import { nOf } from '../plural';
 import { nowDate, useApp, type Session } from '../store';
 import { C } from '../theme';
 
@@ -93,18 +94,18 @@ export function weekWords(sessions: Session[]): W2 {
   if (!n) return ['这 7 天还没有运动记录。不急，想动的时候点下面的「开始运动」，或者记一笔。休息也算数。', 'No activity in the last 7 days yet. No rush: tap Start below when you feel like moving, or log one. Rest counts too.'];
   const best = mins.indexOf(Math.max(...mins));
   const prev = bucket(sessions, 7, 7).mins.reduce((a, b) => a + b, 0);
-  const cmp: W2 = prev ? (total >= prev ? [`比再往前 7 天多了 ${total - prev} 分钟。`, `That is ${total - prev} minutes more than the 7 days before. `] : ['比再往前 7 天少一点，没关系。', 'A little less than the 7 days before, and that is fine. ']) : ['', ''];
+  const cmp: W2 = prev ? (total >= prev ? [`比再往前 7 天多了 ${total - prev} 分钟。`, `That is ${nOf(total - prev, 'minute')} more than the 7 days before. `] : ['比再往前 7 天少一点，没关系。', 'A little less than the 7 days before, and that is fine. ']) : ['', ''];
   return [`这 7 天你动了 ${n} 次，一共 ${total} 分钟，${dayLabel(best, 7, 0, true)}最多。${cmp[0]}数字只是参考，你的感觉更重要。`,
-    `You moved ${n} ${n === 1 ? 'time' : 'times'} in the last 7 days, ${total} minutes in all, most on ${dayLabel(best, 7, 1, true)}. ${cmp[1]}Numbers are only a guide. How you feel matters more.`];
+    `You moved ${n} ${n === 1 ? 'time' : 'times'} in the last 7 days, ${nOf(total, 'minute')} in all, most on ${dayLabel(best, 7, 1, true)}. ${cmp[1]}Numbers are only a guide. How you feel matters more.`];
 }
 /** What the companion says on a real metric's page. */
 export function palWords(m: Metric, n: number, sessions: Session[]): W2 {
   if (!m.real) return m.pal;
   const a = series(m, n, sessions).a, total = a.reduce((x, y) => x + y, 0);
   if (!total) return ['这里还是空的。动一次，哪怕 5 分钟，这里就会有第一根柱子。', 'Nothing here yet. Move once, even for 5 minutes, and the first bar appears.'];
-  if (m.key === 'active' && n === 7) return total >= 150 ? [`这 7 天有 ${total} 分钟，已经到 150 了。接下来按舒服的节奏来就好。`, `${total} minutes in 7 days: past 150 already. Keep to whatever pace feels good.`] : [`这 7 天有 ${total} 分钟，离 150 还差 ${150 - total}。不急，一天十来分钟就够了。`, `${total} minutes in 7 days, ${150 - total} short of 150. No rush: ten minutes or so a day gets there.`];
+  if (m.key === 'active' && n === 7) return total >= 150 ? [`这 7 天有 ${total} 分钟，已经到 150 了。接下来按舒服的节奏来就好。`, `${nOf(total, 'minute')} in 7 days: past 150 already. Keep to whatever pace feels good.`] : [`这 7 天有 ${total} 分钟，离 150 还差 ${150 - total}。不急，一天十来分钟就够了。`, `${nOf(total, 'minute')} in 7 days, ${150 - total} short of 150. No rush: ten minutes or so a day gets there.`];
   const days = a.filter((x) => x > 0).length;
-  return [`这 ${n} 天里有 ${days} 天动过。没动的日子是休息，我也记成好事。`, `You moved on ${days} of these ${n} days. The other days were rest, and I count those as good too.`];
+  return [`这 ${n} 天里有 ${days} 天动过。没动的日子是休息，我也记成好事。`, `You moved on ${days} of these ${nOf(n, 'day')}. The other days were rest, and I count those as good too.`];
 }
 
 export type Badge = { icon: 'bolt' | 'star' | 'flame' | 'clock'; tone: string; text: W2 };
@@ -119,7 +120,7 @@ export function badges(sessions: Session[]): Badge[] {
   out.push({ icon: 'star', tone: C.tag, text: [`${dayLabel(best, 7, 0, true)}最多`, `Best day: ${dayLabel(best, 7, 1, true)}`] });
   let run = 0, top = 0;
   for (const c of cnt) { run = c ? run + 1 : 0; top = Math.max(top, run); }
-  if (top >= 2) out.push({ icon: 'flame', tone: C.coralDeep, text: [`连着 ${top} 天`, `${top} days in a row`] });
+  if (top >= 2) out.push({ icon: 'flame', tone: C.coralDeep, text: [`连着 ${top} 天`, `${nOf(top, 'day')} in a row`] });
   if (total >= 150) out.push({ icon: 'clock', tone: C.blue, text: ['满 150 分钟', '150 minutes'] });
   return out;
 }

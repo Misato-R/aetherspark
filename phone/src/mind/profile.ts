@@ -1,3 +1,4 @@
+import { nOf } from '../plural';
 import { now, useApp, type Ev, type Memory } from '../store';
 import { DAY, dayKey, SLOT_NAME, SLOTS, slotOf, type Slot } from './log';
 
@@ -137,23 +138,23 @@ export function insights(p: Profile): { text: [string, string]; why: [string, st
     const st = p.slots[p.bestSlot];
     out.push({
       text: [`你最常在${SLOT_NAME[p.bestSlot][0]}动起来`, `You move most ${SLOT_NAME[p.bestSlot][1]}`],
-      why: [`${st.finishes} 次运动、${st.yes} 次答应提醒都在这个时段`, `${st.finishes} sessions and ${st.yes} yeses happened then`],
+      why: [`${st.finishes} 次运动、${st.yes} 次答应提醒都在这个时段`, `${nOf(st.finishes, 'session')} and ${nOf(st.yes, 'yes')} happened then`],
     });
   }
   for (const sl of SLOTS) {
     if (p.putOffs7[sl] >= 2) out.push({
       text: [`${SLOT_NAME[sl][0]}你常常不方便`, `${SLOT_NAME[sl][1]} is often a bad time`],
-      why: [`最近 7 天在这个时段推掉了 ${p.putOffs7[sl]} 次`, `Put off ${p.putOffs7[sl]} times in the last 7 days`],
+      why: [`最近 7 天在这个时段推掉了 ${p.putOffs7[sl]} 次`, `Put off ${nOf(p.putOffs7[sl], 'time')} in the last 7 days`],
     });
   }
   if (p.walk + p.stretch >= 3) {
     const fav = p.stretch > p.walk ? ['拉伸', 'stretching'] : ['散步', 'walking'];
     out.push({
-      text: [`你更喜欢${fav[0]}，一般 ${p.medianMin} 分钟左右`, `You prefer ${fav[1]}, usually about ${p.medianMin} minutes`],
-      why: [`近两周散步 ${p.walk} 次、拉伸 ${p.stretch} 次`, `Last two weeks: ${p.walk} walks, ${p.stretch} stretches`],
+      text: [`你更喜欢${fav[0]}，一般 ${p.medianMin} 分钟左右`, `You prefer ${fav[1]}, usually about ${nOf(p.medianMin, 'minute')}`],
+      why: [`近两周散步 ${p.walk} 次、拉伸 ${p.stretch} 次`, `Last two weeks: ${nOf(p.walk, 'walk')}, ${nOf(p.stretch, 'stretch')}`],
     });
   }
-  if (p.streak >= 2) out.push({ text: [`已经连续 ${p.streak} 天动起来了`, `${p.streak} days in a row`], why: ['每天都有完成的运动', 'A finished session each day'] });
+  if (p.streak >= 2) out.push({ text: [`已经连续 ${p.streak} 天动起来了`, `${nOf(p.streak, 'day')} in a row`], why: ['每天都有完成的运动', 'A finished session each day'] });
   if (p.lastWeek > 0 || p.week > 0) {
     const d = p.week - p.lastWeek;
     out.push({
@@ -165,6 +166,6 @@ export function insights(p: Profile): { text: [string, string]; why: [string, st
     text: [`${WD[p.quietWeekday][0]}你好像特别忙`, `${WD[p.quietWeekday][1]} seem busy for you`],
     why: [`两周里${WD[p.quietWeekday][0]}打开过 app，但一次都没动`, `You opened the app on ${WD[p.quietWeekday][1]} but never moved`],
   });
-  if (p.watchUse >= 3) out.push({ text: ['你经常用手表和我一起动', 'You often move with me on the watch'], why: [`${p.watchUse} 次操作来自手表`, `${p.watchUse} actions came from the watch`] });
+  if (p.watchUse >= 3) out.push({ text: ['你经常用手表和我一起动', 'You often move with me on the watch'], why: [`${p.watchUse} 次操作来自手表`, `${nOf(p.watchUse, 'action')} came from the watch`] });
   return out;
 }

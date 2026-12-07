@@ -1,3 +1,4 @@
+import { nOf } from '../plural';
 import { level, say } from '../bond';
 import type { CompanionId } from '../lore';
 import { now, useApp, type Ev, type Memory } from '../store';
@@ -90,7 +91,7 @@ const DEFS: Def[] = [
     },
     guess: (c) => {
       const b = c.p.bestSlot;
-      if (b) return { v: b, text: [`你最常在${sn(b)[0]}动`, `You mostly move ${sn(b)[1]}`], why: [`${c.p.slots[b].finishes} 次运动、${c.p.slots[b].yes} 次答应提醒都在这个时段`, `${c.p.slots[b].finishes} sessions and ${c.p.slots[b].yes} yeses happened then`] };
+      if (b) return { v: b, text: [`你最常在${sn(b)[0]}动`, `You mostly move ${sn(b)[1]}`], why: [`${c.p.slots[b].finishes} 次运动、${c.p.slots[b].yes} 次答应提醒都在这个时段`, `${nOf(c.p.slots[b].finishes, 'session')} and ${nOf(c.p.slots[b].yes, 'yes')} happened then`] };
       const mt = c.answers.moveTime;
       const sl = mt === 'morning' ? 'morning' : mt === 'noon' ? 'afternoon' : mt === 'evening' ? 'evening' : undefined;
       return sl ? { v: sl, text: [`你大概会在${sn(sl)[0]}动`, `You probably move ${sn(sl)[1]}`], why: ['开场问答里你选了这个时段，我还没亲眼见过', 'You picked this in the first questions; I have not seen it yet'] } : undefined;
@@ -109,7 +110,7 @@ const DEFS: Def[] = [
     },
     guess: (c) => {
       const sl = [...SLOTS].sort((a, b) => c.p.putOffs7[b] - c.p.putOffs7[a])[0];
-      return c.p.putOffs7[sl] >= 2 ? { v: sl, text: [`${sn(sl)[0]}你常常不方便`, `${sn(sl)[1]} is often a bad time`], why: [`最近 7 天在这个时段推掉了 ${c.p.putOffs7[sl]} 次`, `Put off ${c.p.putOffs7[sl]} times in the last 7 days`] } : undefined;
+      return c.p.putOffs7[sl] >= 2 ? { v: sl, text: [`${sn(sl)[0]}你常常不方便`, `${sn(sl)[1]} is often a bad time`], why: [`最近 7 天在这个时段推掉了 ${c.p.putOffs7[sl]} 次`, `Put off ${nOf(c.p.putOffs7[sl], 'time')} in the last 7 days`] } : undefined;
     },
     proof: (v, since, c) => daysSince(c, since, (t0) => movedOn(c, t0) && !movedOn(c, t0, v)),
   },
@@ -129,21 +130,21 @@ const DEFS: Def[] = [
     guess: (c) => {
       if (c.p.walk + c.p.stretch < 3) return undefined;
       const st = c.p.stretch > c.p.walk;
-      return { v: st ? 'stretch' : 'walk', text: st ? ['你更喜欢拉伸', 'You prefer stretching'] : ['你更喜欢走路', 'You prefer walking'], why: [`近两周散步 ${c.p.walk} 次、拉伸 ${c.p.stretch} 次`, `Last two weeks: ${c.p.walk} walks, ${c.p.stretch} stretches`] };
+      return { v: st ? 'stretch' : 'walk', text: st ? ['你更喜欢拉伸', 'You prefer stretching'] : ['你更喜欢走路', 'You prefer walking'], why: [`近两周散步 ${c.p.walk} 次、拉伸 ${c.p.stretch} 次`, `Last two weeks: ${nOf(c.p.walk, 'walk')}, ${nOf(c.p.stretch, 'stretch')}`] };
     },
     proof: (v, since, c) => after(c, since, 'finish').filter((e) => (e.v ?? 'walk') === v).length,
   },
   {
     id: 'length', group: 'taste', name: ['一次动多久', 'How long you go'],
-    label: (v) => [`你一次通常动 ${v} 分钟左右`, `You usually go for about ${v} minutes`],
+    label: (v) => [`你一次通常动 ${v} 分钟左右`, `You usually go for about ${nOf(Number(v), 'minute')}`],
     guess: (c) => (c.p.walk + c.p.stretch >= 3 && c.p.medianMin > 0
-      ? { v: String(c.p.medianMin), text: [`你一次通常动 ${c.p.medianMin} 分钟左右`, `You usually go for about ${c.p.medianMin} minutes`], why: [`近两周 ${c.p.walk + c.p.stretch} 次运动里，中间那次是 ${c.p.medianMin} 分钟`, `The middle one of your last ${c.p.walk + c.p.stretch} sessions was ${c.p.medianMin} minutes`] }
+      ? { v: String(c.p.medianMin), text: [`你一次通常动 ${c.p.medianMin} 分钟左右`, `You usually go for about ${nOf(c.p.medianMin, 'minute')}`], why: [`近两周 ${c.p.walk + c.p.stretch} 次运动里，中间那次是 ${c.p.medianMin} 分钟`, `The middle one of your last ${nOf(c.p.walk + c.p.stretch, 'session')} was ${nOf(c.p.medianMin, 'minute')}`] }
       : undefined),
     proof: (v, since, c) => after(c, since, 'finish').filter((e) => Math.abs((e.n ?? 0) - +v) <= 3).length,
   },
   {
     id: 'play', group: 'taste', name: ['探索还是家园', 'Exploring or home'],
-    options: [{ v: 'explore', label: ['更爱探索', 'Exploring'] }, { v: 'home', label: ['更爱家园', 'Home'] }, { v: 'both', label: ['都喜欢', 'Both'] }],
+    options: [{ v: 'explore', label: ['更爱探索', 'Exploring'] }, { v: 'home', label: ['更爱家园', 'The island'] }, { v: 'both', label: ['都喜欢', 'Both'] }],
     label: (v) => (v === 'explore' ? ['比起家园，你更爱出门探索', 'You like exploring more than home'] : v === 'home' ? ['比起探索，你更爱布置家园', 'You like home more than exploring'] : ['探索和家园你都喜欢', 'You like both exploring and home']),
     given: (c) => {
       const a = c.answers.play;
@@ -173,8 +174,8 @@ const DEFS: Def[] = [
     label: (v) => (v === 'watch' ? ['你常用手表和我一起动', 'You often move with me on the watch'] : ['你基本只用手机找我', 'You mostly reach me on the phone']),
     guess: (c) => {
       const fin = c.ev.filter((e) => e.k === 'finish').length;
-      if (c.p.watchUse >= 3) return { v: 'watch', text: ['你常用手表和我一起动', 'You often move with me on the watch'], why: [`${c.p.watchUse} 次操作来自手表`, `${c.p.watchUse} actions came from the watch`] };
-      if (fin >= 5) return { v: 'phone', text: ['你基本只用手机找我', 'You mostly reach me on the phone'], why: [`${fin} 次运动里手表只用了 ${c.p.watchUse} 次`, `${fin} sessions, only ${c.p.watchUse} watch actions`] };
+      if (c.p.watchUse >= 3) return { v: 'watch', text: ['你常用手表和我一起动', 'You often move with me on the watch'], why: [`${c.p.watchUse} 次操作来自手表`, `${nOf(c.p.watchUse, 'action')} came from the watch`] };
+      if (fin >= 5) return { v: 'phone', text: ['你基本只用手机找我', 'You mostly reach me on the phone'], why: [`${fin} 次运动里手表只用了 ${c.p.watchUse} 次`, `${nOf(fin, 'session')}, only ${c.p.watchUse} watch actions`] };
       return undefined;
     },
     proof: (v, since, c) => c.ev.filter((e) => e.t > since && (v === 'watch' ? e.src === 'watch' : e.k === 'finish' && e.src !== 'watch')).length,
@@ -274,10 +275,10 @@ export function todayGuess(id: CompanionId, at = now()): { guess?: Slot | 'rest'
   if (guess === undefined) return { minutes: m, done, text: ['还在认识你。再一起过几天，我就敢猜你的今天了。', 'Still getting to know you. A few more days and I will dare to guess your day.'] };
   const [zs, es] = guess === 'rest' ? ['', ''] : SLOT_NAME[guess];
   const T: Record<CompanionId, { go: W; rest: W }> = {
-    lumi: { go: [`我猜你今天会在${zs}动，大概 ${m} 分钟。对不对？`, `My guess: you will move ${es} today, about ${m} minutes. Right?`], rest: ['我猜今天是你的休息日。我就安静亮着。', 'My guess: today is your rest day. I will just glow quietly.'] },
-    kiri: { go: [`哼，我赌你今天${zs}会出门，${m} 分钟左右。才不是在等你。`, `Hmph. I bet you go out ${es} today, ${m} minutes or so. Not that I am waiting.`], rest: ['今天你大概很忙。……门我自己守就行。', 'You are probably busy today. …I can keep the gate myself.'] },
-    van: { go: [`预测：今天${zs}，约 ${m} 分钟。把握一般，我不太确定。`, `Prediction: ${es} today, about ${m} minutes. Medium confidence. I am not too sure.`], rest: ['预测：今天你需要安静。我守着，不打扰。', 'Prediction: you need quiet today. I will keep watch and not disturb you.'] },
-    dina: { go: [`今天${zs}对吧！${m} 分钟！我先热身！`, `${es} today, right? ${m} minutes! I will warm up!`], rest: ['今天休息？那我先睡一会儿……呼……', 'Rest day? Then I will nap first… zzz…'] },
+    lumi: { go: [`我猜你今天会在${zs}动，大概 ${m} 分钟。对不对？`, `My guess: you will move ${es} today, about ${nOf(m, 'minute')}. Right?`], rest: ['我猜今天是你的休息日。我就安静亮着。', 'My guess: today is your rest day. I will just glow quietly.'] },
+    kiri: { go: [`哼，我赌你今天${zs}会出门，${m} 分钟左右。才不是在等你。`, `Hmph. I bet you go out ${es} today, ${nOf(m, 'minute')} or so. Not that I am waiting.`], rest: ['今天你大概很忙。……门我自己守就行。', 'You are probably busy today. …I can keep the gate myself.'] },
+    van: { go: [`预测：今天${zs}，约 ${m} 分钟。把握一般，我不太确定。`, `Prediction: ${es} today, about ${nOf(m, 'minute')}. Medium confidence. I am not too sure.`], rest: ['预测：今天你需要安静。我守着，不打扰。', 'Prediction: you need quiet today. I will keep watch and not disturb you.'] },
+    dina: { go: [`今天${zs}对吧！${m} 分钟！我先热身！`, `${es} today, right? ${nOf(m, 'minute')}! I will warm up!`], rest: ['今天休息？那我先睡一会儿……呼……', 'Rest day? Then I will nap first… zzz…'] },
   };
   return { guess, minutes: m, done, text: guess === 'rest' ? T[id].rest : T[id].go };
 }
@@ -357,7 +358,7 @@ export function growth(id: CompanionId, at = now()): Growth {
   const needs: Need[] = !nx ? [] : [
     { label: [`羁绊 Lv${nx.bond}`, `Bond Lv${nx.bond}`], have: `Lv${bondLv}`, ok: bondLv >= nx.bond },
     { label: [`了解 ${nx.know} 格`, `${nx.know} things known`], have: `${known}`, ok: known >= nx.know },
-    ...(nx.rate ? [{ label: [`默契 ${Math.round(nx.rate * 100)}%（至少对过 ${MIN_COUNTED} 天）`, `In tune ${Math.round(nx.rate * 100)}% (at least ${MIN_COUNTED} days checked)`] as W, have: counted ? `${Math.round(rate * 100)}% · ${counted}` : '0', ok: counted >= MIN_COUNTED && rate >= nx.rate }] : []),
+    ...(nx.rate ? [{ label: [`默契 ${Math.round(nx.rate * 100)}%（至少对过 ${MIN_COUNTED} 天）`, `In tune ${Math.round(nx.rate * 100)}% (at least ${nOf(MIN_COUNTED, 'day')} checked)`] as W, have: counted ? `${Math.round(rate * 100)}% · ${counted}` : '0', ok: counted >= MIN_COUNTED && rate >= nx.rate }] : []),
   ];
   return { stage, bondLv, facets: fs, known, days, rate, counted, hit, needs };
 }

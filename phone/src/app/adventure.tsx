@@ -160,7 +160,7 @@ export default function AdventureScreen() {
                 <Image source={face} style={s.face} />
                 <View style={{ flex: 1 }}>
                   <Text style={F.small}>{tr(`和${c.name[0]}一起 · 从${START.name[0]}出发`, `With ${c.name[1]} · from ${START.name[1]}`)}</Text>
-                  <Text style={F.h2}>{tr(`去 ${d.name[0]}`, `To ${d.name[1]}`)}</Text>
+                  <Text style={F.h2}>{tr(`去 ${d.name[0]}`, `To ${d.name[1].replace(/^The /, 'the ')}`)}</Text>
                 </View>
               </View>
               <Text style={[F.body, { marginTop: 8 }]}>{d.about[L]}</Text>

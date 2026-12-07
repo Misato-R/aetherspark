@@ -1,3 +1,4 @@
+import { nOf } from '../plural';
 import { SERVER } from '../net';
 import { nowDate, useApp } from '../store';
 import { actName, getWeek, outdoor, todayIdx, wxWord } from './plan';
@@ -73,7 +74,7 @@ export function pickMeal(i: number, variant: number): MealSlot {
   if (want.length && score(pick) >= 4) s.why = [`按你说的「${p.want}」挑的。`, `Picked for what you said: “${p.want}”.`];
   else if (i > 0 && moved && pick.tags.includes('protein')) s.why = ['今天有运动，这一餐蛋白质多一点，帮身体恢复。', 'You are active today, so this meal has a little more protein for recovery.'];
   else if (cold && pick.tags.includes('warm')) s.why = ['今天外面冷或者有雨，吃点热乎的。', 'It is cold or wet out today, so something warm.'];
-  else if (p.goal === 'quick' && pick.tags.includes('quick')) s.why = [`你想省时间，这个 ${pick.mins} 分钟就好。`, `You wanted quick, and this takes ${pick.mins} minutes.`];
+  else if (p.goal === 'quick' && pick.tags.includes('quick')) s.why = [`你想省时间，这个 ${pick.mins} 分钟就好。`, `You wanted quick, and this takes ${nOf(pick.mins, 'minute')}.`];
   else if (p.goal === 'light' && pick.tags.includes('light')) s.why = ['你想吃清淡一点，这个不油腻。', 'You wanted something light, and this is not heavy.'];
   else s.why = ['蔬菜、主食、蛋白质都有，一顿普通的均衡饭。', 'Vegetables, grains and protein: an ordinary balanced meal.'];
   return s;
@@ -105,8 +106,8 @@ export async function aiMeals(variant: number, zh: boolean): Promise<MealDay | n
     + 'Reply with JSON only: {"summary": string, "meals": [{"meal": "b" | "l" | "d", "name": string, "ingredients": [string], "steps": [string], "mins": number, "why": string}]}. '
     + 'Exactly three meals. 3 to 6 ingredients with rough home amounts, 2 or 3 short steps, one short plain sentence for "why" naming the data it relies on. Use only the data given. '
     + `"summary" is one or two warm sentences saying what you took into account. Write everything in ${zh ? 'Simplified Chinese, casual and friendly, addressing the user as 你 (never 您)' : 'English'}.`;
-  const user = `Today's activity: ${d.kind === 'move' || d.kind === 'light' ? `${d.mins} minutes of ${actName(d.act)[1]}` : d.kind === 'rest' ? 'rest day' : 'none planned'}. Weather: ${wx ? `${wxWord(wx.code)[1]}, ${wx.temp} C` : 'unknown'}.\n`
-    + `What the user wants: ${GOALS.find((g) => g[0] === p.goal)![2]}. Avoid list: ${p.avoid.length ? p.avoid.map((a) => AVOIDS.find((x) => x[0] === a)?.[2]).join(', ') : 'nothing'}. Time per meal: ${p.maxMins > 0 ? `at most ${p.maxMins} minutes` : 'no limit'}.\n`
+  const user = `Today's activity: ${d.kind === 'move' || d.kind === 'light' ? `${nOf(d.mins, 'minute')} of ${actName(d.act)[1]}` : d.kind === 'rest' ? 'rest day' : 'none planned'}. Weather: ${wx ? `${wxWord(wx.code)[1]}, ${wx.temp} C` : 'unknown'}.\n`
+    + `What the user wants: ${GOALS.find((g) => g[0] === p.goal)![2]}. Avoid list: ${p.avoid.length ? p.avoid.map((a) => AVOIDS.find((x) => x[0] === a)?.[2]).join(', ') : 'nothing'}. Time per meal: ${p.maxMins > 0 ? `at most ${nOf(p.maxMins, 'minute')}` : 'no limit'}.\n`
     + (p.want ? `They said: "${p.want.slice(0, 80)}" (a wish or what they have at home; use it where it fits).\n` : '') + (variant > 0 ? 'They asked for a different set than before.\n' : '');
   try {
     const r = await fetch(`${SERVER}/v1/messages`, {

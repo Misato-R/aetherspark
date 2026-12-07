@@ -71,7 +71,7 @@ export default function HomeScreen() {
   const night = nightSet ?? (hour < 6 || hour >= 19);
   const residents = HOMES.filter((id) => companions.includes(id));
   const left = (id: HomeId) => Math.max(0, TRACES - (traces[id] ?? 0));
-  const labels = { camp: tr('旅行者营地', "Travellers' camp"), ...Object.fromEntries(HOMES.map((id) => [id, tr(`等待新邻居 · 踪迹 ${TRACES - left(id)}/${TRACES}`, `Waiting for a neighbour · ${TRACES - left(id)}/${TRACES}`)])) };
+  const labels = { camp: tr('旅行者营地', "Travellers' camp"), ...Object.fromEntries(HOMES.map((id) => [id, tr(`等待新邻居 · 踪迹 ${TRACES - left(id)}/${TRACES}`, `Empty plot · traces ${TRACES - left(id)}/${TRACES}`)])) };
 
   const onPick = (p: HomePick) => {
     if (busy) return;

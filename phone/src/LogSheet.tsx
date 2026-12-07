@@ -1,3 +1,4 @@
+import { nOf } from './plural';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
@@ -30,7 +31,7 @@ export function LogSheet({ open, onClose }: { open: boolean; onClose: () => void
     const lvlUp = addBond(st.active, Math.ceil(min / 2), zh);
     const k = KINDS.find((x) => x.v === kind)!;
     const lines = [
-      tr(`记下了：${k.zh} ${min} 分钟。`, `Logged: ${k.en.toLowerCase()}, ${min} minutes.`),
+      tr(`记下了：${k.zh} ${min} 分钟。`, `Logged: ${k.en.toLowerCase()}, ${nOf(min, 'minute')}.`),
       `Spark ${r.before} → ${r.before + r.got} (+${r.got})`,
       st.active === 'lumi' && !st.evolved
         ? (r.awakeUp ? tr(`觉醒 +1 · ${r.awake}/${AWAKE_MAX}`, `Awakening +1 · ${r.awake}/${AWAKE_MAX}`) : tr('今天的觉醒已经算过了', 'Awakening already counted today'))
@@ -39,7 +40,7 @@ export function LogSheet({ open, onClose }: { open: boolean; onClose: () => void
     if (r.trace) lines.push(r.trace.back ? tr('顺路捡到最后一缕踪迹，有人回来了！', 'The last trace on the way: someone is back!') : tr(`顺路捡到一缕踪迹（${r.trace.ch + 1}/3）`, `Picked up a trace on the way (${r.trace.ch + 1}/3)`));
     setTrace(!!r.trace);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    if (!r.trace) say(tr(`${k.zh} ${min} 分钟，我记住啦。`, `${min} minutes of ${k.en.toLowerCase()}. Got it.`));
+    if (!r.trace) say(tr(`${k.zh} ${min} 分钟，我记住啦。`, `${nOf(min, 'minute')} of ${k.en.toLowerCase()}. Got it.`));
     setDone(lines.join('\n'));
   };
   const close = () => { setDone(null); onClose(); };

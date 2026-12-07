@@ -1,3 +1,4 @@
+import { nOf } from '../../plural';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -266,7 +267,7 @@ export default function PlanScreen() {
               busy ? <Text style={[F.small, { marginTop: 12 }]}>{tr(`${pet}正在看你的数据……`, `${pet} is looking at your data…`)}</Text>
                 : <Btn small label={w.src === 'pal' && any ? tr(`✦ 再听听${pet}的建议`, `✦ Hear ${pet}'s advice again`) : tr(`✦ 听听${pet}的建议`, `✦ Hear ${pet}'s advice`)} tone="yellow" style={{ marginTop: 12 }} onPress={() => suggest(0)} />
             ) : !any ? <Text style={[F.small, { marginTop: 12 }]}>{tr('这周还没有安排。点上面任意一天开始。', 'Nothing planned yet this week. Tap any day above to start.')}</Text> : null}
-            {w.mode === 'pal' && !offer && edit < 0 ? <Text style={[F.small, { color: C.inkMute, marginTop: 8 }]}>{tr(`${pet}现在能看到的：最近 7 天动了 ${b.mins} 分钟（${b.count} 次）、你方便的时间（${b.prefWord[0]}）、天气预报。日历还没有接入。`, `What ${pet} can see now: ${b.mins} min in ${b.count} sessions over 7 days, the time that suits you (${b.prefWord[1]}), the forecast. No calendar connected yet.`)}</Text> : null}
+            {w.mode === 'pal' && !offer && edit < 0 ? <Text style={[F.small, { color: C.inkMute, marginTop: 8 }]}>{tr(`${pet}现在能看到的：最近 7 天动了 ${b.mins} 分钟（${b.count} 次）、你方便的时间（${b.prefWord[0]}）、天气预报。日历还没有接入。`, `What ${pet} can see now: ${b.mins} min in ${nOf(b.count, 'session')} over 7 days, the time that suits you (${b.prefWord[1]}), the forecast. No calendar connected yet.`)}</Text> : null}
           </Card></Mark>
 
           <Mark id="plan.next"><Card>
@@ -281,8 +282,8 @@ export default function PlanScreen() {
               <>
                 {next.i === today ? <Btn label={tr('现在开始', 'Start now')} tone="yellow" style={{ marginTop: 12 }} onPress={() => router.push({ pathname: '/session', params: { kind: sessionKind(next.d.act), minutes: String(next.d.mins) } })} /> : null}
                 <View style={s.row}>
-                  <Btn small label={tr('−5 分钟', '−5 min')} tone="green" style={{ flex: 1 }} onPress={() => { const m = Math.max(5, next.d.mins - 5); change((x) => { x.days[next.i].mins = m; x.days[next.i].pal = false; }, [`好，改成 ${m} 分钟。动一点也算数。`, `Okay, ${m} minutes it is. A little still counts.`]); }} />
-                  <Btn small label={tr('+5 分钟', '+5 min')} tone="green" style={{ flex: 1 }} onPress={() => { const m = Math.min(90, next.d.mins + 5); change((x) => { x.days[next.i].mins = m; x.days[next.i].pal = false; }, [`好，加到 ${m} 分钟。累了随时可以停。`, `Okay, up to ${m} minutes. Stop whenever you are tired.`]); }} />
+                  <Btn small label={tr('−5 分钟', '−5 min')} tone="green" style={{ flex: 1 }} onPress={() => { const m = Math.max(5, next.d.mins - 5); change((x) => { x.days[next.i].mins = m; x.days[next.i].pal = false; }, [`好，改成 ${m} 分钟。动一点也算数。`, `Okay, ${nOf(m, 'minute')} it is. A little still counts.`]); }} />
+                  <Btn small label={tr('+5 分钟', '+5 min')} tone="green" style={{ flex: 1 }} onPress={() => { const m = Math.min(90, next.d.mins + 5); change((x) => { x.days[next.i].mins = m; x.days[next.i].pal = false; }, [`好，加到 ${m} 分钟。累了随时可以停。`, `Okay, up to ${nOf(m, 'minute')}. Stop whenever you are tired.`]); }} />
                 </View>
                 <View style={[s.row, { marginTop: 8 }]}>
                   <Btn small label={tr('推迟', 'Postpone')} tone="blue" style={{ flex: 1 }} onPress={postpone} />
