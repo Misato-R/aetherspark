@@ -295,14 +295,9 @@ docs/                  screenshots used in this README
 - Pose art for every companion
 - Google Play release and an iOS version
 
-### Contributing
+### Contributions
 
-- Work on a branch and open a pull request into `main`.
-- Before pushing, in `phone/`: `npx tsc --noEmit` and `npx expo lint` (0 errors).
-- Use `npx expo install <package>` for new packages so versions match the SDK.
-- New screens use `themed(...)` style sheets and are checked in both day and night.
-- Never commit keys or tokens (`.env`, API keys, `UserSettings/`). `.gitignore` blocks the usual ones.
-- Never commit test participants' names or data. In comments write "a tester".
+This repository is shared so people can read and build the code. Pull requests are not accepted.
 
 ## Acknowledgements
 
@@ -340,14 +335,3 @@ Aetherspark 是给「不喜欢健身软件的人」做的温和运动伙伴：�
 - 和伙伴聊天会经过 Aetherspark 服务器发给 Claude（Anthropic）生成回复，服务器不保存聊天内容。
 - AI 聊天有每人每天的合理使用上限，全站也有每日总额。用完后伙伴会改说自己写好的台词，第二天恢复。
 - 步数和心率目前是模拟数据，冒险路线上的行走也是模拟的，不读取真实位置。
-
-### 开发者
-
-1. 装好 Android Studio（SDK、模拟器）、Node 22.13 以上和 Git，建两个模拟器：一台手机（API 34 以上）、一台 Wear OS 圆表。
-2. 手机端：进 `phone/`，运行 `npm install --legacy-peer-deps`，再运行 `npx expo run:android`。之后只需要 `npx expo start --dev-client`。
-3. 手表端：用 Android Studio 打开 `watch/`，运行到手表模拟器上。
-4. 配对：Android Studio 的 Device Manager 里选 Pair Wearable，不行就运行 `.\dev.ps1 pair`。
-5. 服务器：运行 `node server/index.mjs`。想让伙伴用 AI 聊天，先设置环境变量 `ANTHROPIC_API_KEY`。不设置也能用，伙伴会说预设台词。
-6. 演示用的捷径见上面的 [Demo shortcuts](#demo-shortcuts)。夜间模式在「我的 › 界面设置」。
-
-注意：不要提交密钥，不要提交受试者的名字或数据。改动请开分支，再提 Pull Request。
