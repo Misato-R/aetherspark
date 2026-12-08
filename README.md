@@ -1,23 +1,44 @@
 <div align="center">
 
+<img src="docs/icon.png" width="112" alt="Aetherspark icon">
+
 # Aetherspark
 
-**A gentle movement companion for people who do not enjoy fitness apps.**
+**A gentle movement companion for people who do not enjoy fitness apps.**<br>
+**给「不喜欢健身软件的人」的温和运动伙伴。**
 
 A small spark called Lumi lives on your phone and your watch. It learns when you usually move,<br>
 asks before it changes anything, and never punishes a missed day.
 
-![Platform](https://img.shields.io/badge/platform-Android%20%2B%20Wear%20OS-5E9A88)
-![Expo SDK](https://img.shields.io/badge/Expo%20SDK-58-29252C)
-![React Native](https://img.shields.io/badge/React%20Native-0.88-6F92AC)
-![Wear OS](https://img.shields.io/badge/Wear%20OS-Kotlin%20%2B%20Compose-563653)
-![Status](https://img.shields.io/badge/status-research%20prototype-F2C66D)
+### [🌐 Website / 官网](https://aetherspark.winterlord.uk/) &nbsp;·&nbsp; [⬇️ Download for Android / 下载安卓版](https://aetherspark.winterlord.uk/download/aetherspark-beta.apk)
 
-[Features](#features) · [Screens](#screens) · [Quick start](#quick-start) · [Architecture](#architecture) · [Privacy](#privacy) · [中文](#中文快速上手)
+![Version](https://img.shields.io/badge/version-1.0.0--beta-F2C66D)
+![Platform](https://img.shields.io/badge/platform-Android%207.0%2B%20%2B%20Wear%20OS-5E9A88)
+![Languages](https://img.shields.io/badge/language-中文%20%7C%20English-6F92AC)
+![Price](https://img.shields.io/badge/price-free-563653)
+
+[Download](#download) · [Features](#features) · [Screens](#screens) · [Privacy](#privacy) · [FAQ](#faq) · [For developers](#for-developers) · [中文](#中文说明)
 
 ![The companion page, the weekly plan, the data page, today's adventure and the island](docs/app-tour.png)
 
 </div>
+
+## Download
+
+| | File | Size | Needs |
+|---|---|---|---|
+| 📱 **Phone app** | [aetherspark-beta.apk](https://aetherspark.winterlord.uk/download/aetherspark-beta.apk) | 96 MB | Android 7.0 or newer |
+| ⌚ **Watch app** (optional) | [aetherspark-watch-beta.apk](https://aetherspark.winterlord.uk/download/aetherspark-watch-beta.apk) | small | Wear OS 3 or newer, paired with the phone |
+
+Aetherspark is a free public beta. It is not on Google Play yet, so Android installs it as a file you downloaded:
+
+1. Open the download link on your Android phone and download the APK.
+2. Tap the file. If Android asks, allow your browser to install unknown apps (Settings › Apps › Special access › Install unknown apps).
+3. Open Aetherspark and follow the short opening story. You can use it as a guest, or create an account to keep a cloud save and add friends.
+
+To check the file, its SHA-256 is `20a2d0d5bfdf6c3b74bae83be8225fb6fb793e0a3aba03e976c669d7c3c6959d` (also on the [website](https://aetherspark.winterlord.uk/#download)). Later versions are signed with the same key, so they install over this one and keep your data.
+
+> **Beta.** Aetherspark began as a university Human-Computer Interaction group project. Step counts and heart rate are still simulated, and chatting with your companion has a fair-use daily limit. When the limit is reached, the companion answers with its own written lines instead. See [Known limits](#known-limits).
 
 ## Why Aetherspark
 
@@ -29,7 +50,7 @@ Most fitness apps talk in streaks, targets and red numbers. That works for peopl
 
 Moving earns Spark, brings back lost companions and their stories, and builds a small island.
 
-> **Project status.** Aetherspark is a working research prototype built for a university Human-Computer Interaction group project. It is not published on an app store. It runs on Android and Wear OS emulators (or devices) together with a small local server. Some sensor data is simulated; see [Known limits](#known-limits).
+▶️ Watch the [one-minute demo](https://youtube.com/shorts/gt8vh5WNlYc).
 
 ## Features
 
@@ -64,7 +85,33 @@ Moving earns Spark, brings back lost companions and their stories, and builds a 
 
 ![Night mode on the companion, plan, start and reminder pages](docs/night-mode.png)
 
-## Quick start
+## Privacy
+
+- Memories, the behaviour log, nudge decisions and chat history are stored on your phone. They are not part of the cloud save.
+- With an account, only progress (companions, awakening and bond, Spark, materials, sessions, story traces) and a small public card for friends (companion, minutes today and this week, island) are saved on the server. Passwords are stored as salted scrypt hashes.
+- What you type in chat is sent through the Aetherspark server to Claude (Anthropic) to write the reply. The server does not store chat. Emergencies are answered by a fixed care line and are not sent to the model.
+- Your real location is not read. Weather uses the city you pick (Open-Meteo, city level). Routes use a campus map.
+- Me › 隐私和数据 / Privacy and data explains this in the app and lets you clear memories or session history.
+
+## FAQ
+
+**Is it free?** Yes. There are no ads and no purchases.
+
+**Why does Android warn me about the file?** Every app installed from outside Google Play gets this warning. Download only from the links on this page or the website, and compare the SHA-256 if you want to be sure.
+
+**Do I need the watch?** No. Everything works on the phone alone. The watch adds a second screen for sessions, pokes and answers.
+
+**Do I need an account?** No. A guest keeps everything on the phone. An account adds a cloud save and friends.
+
+**The companion's replies became shorter and simpler. Why?** Chat with the AI has a daily fair-use limit per person and for the whole beta. When it is reached, the companion uses its written lines until the next day.
+
+**iPhone?** Not yet. Aetherspark is Android only for now.
+
+## For developers
+
+The rest of this page is for building Aetherspark from source.
+
+### Quick start
 
 You need Android Studio (SDK, emulator, bundled JDK), Node 22.13 or newer, Git, and two emulators: a phone (Pixel, API 34 or newer) and a watch (Wear OS Large Round).
 
@@ -100,7 +147,7 @@ node server/index.mjs
 
 The server is optional for a first look. Without it the companion speaks scripted lines and the app works as a guest. See [The local server](#the-local-server) for chat, accounts and cloud save.
 
-### Windows helper
+#### Windows helper
 
 `dev.ps1` wraps the steps above. Edit the SDK and JDK paths at the top first, and name your AVDs `Aether_Phone` and `Aether_Watch` (or change the names in the script).
 
@@ -114,11 +161,11 @@ The server is optional for a first look. Without it the companion speaks scripte
 .\dev.ps1 demo     # emulators + server + Metro + open the app
 ```
 
-### Camera in the emulator
+#### Camera in the emulator
 
 The lens screens use the emulator's back camera, which is a synthetic scene by default. To see a real picture, point it at a webcam: run `emulator -webcam-list`, then set `hw.camera.back=webcam0` in the AVD's `config.ini` and cold boot the emulator. `tools/start_phone.ps1` starts the phone emulator with a named webcam. `adb screencap` shows the camera layer as black; take screenshots from the emulator window instead.
 
-## Architecture
+### Architecture
 
 ```
                  Wear OS Data Layer
@@ -126,10 +173,10 @@ The lens screens use the emulator's back camera, which is a synthetic scene by d
   │   Phone   │   ←  /lumi/cmd      │   Watch   │
   │   (Expo)  │                     │ (Compose) │
   └─────┬─────┘                     └───────────┘
-        │ HTTP, http://10.0.2.2:8787
+        │ HTTPS (released app) or local HTTP
   ┌─────┴──────────────────────────────────────┐
-  │ Local server (Node, no dependencies)       │
-  │  /v1/messages  → Claude (key stays on PC)  │
+  │ Server (Node, no dependencies)             │
+  │  /v1/messages  → Claude (key stays here)   │
   │  /api/*        → accounts, cloud save,     │
   │                  friends (SQLite)          │
   └────────────────────────────────────────────┘
@@ -145,19 +192,24 @@ Design choices worth knowing before you change things:
 
 - **The phone is the single source of truth.** It pushes one JSON state to the watch on `/lumi/state` whenever the store changes. The watch only sends commands on `/lumi/cmd` (`sync`, `poke`, `start:walk`, `pause`, `resume`, `finish`, `end`, `answer:yes|later|no`, `ar`, `sense:no`). The watch never computes progress by itself.
 - **Both apps share the application id `com.aetherspark.app` and are signed with `shared/debug.keystore`.** The Data Layer only connects apps with the same id and signature. That keystore is the public Expo debug key, not a secret.
-- **The app holds no API key.** Chat goes through the local server. If the server or the key is missing, the companion uses scripted lines, so nothing breaks.
+- **The app holds no API key.** Chat goes through the server, which also enforces the AI limits. If the server or the key is missing, the companion uses scripted lines, so nothing breaks.
 - **One palette, two modes.** `C`, `TONE` and `F` in `phone/src/theme.ts` read the current mode (day or night). Style sheets are written as `themed(() => StyleSheet.create({...}))` so every screen follows the setting. Use `C.card` for surfaces; `C.white` is the text colour on filled buttons in both modes.
 - **An app clock.** `now()` in `phone/src/store.ts` is real time plus a demo offset. Anything the companion judges by time uses it, so the demo can jump forward without changing the system clock.
 
-## The local server
+### The local server
 
-One file, `server/index.mjs`. The emulator reaches your PC at `http://10.0.2.2:8787`. For a real phone on the same Wi-Fi, change `SERVER` in `phone/src/net.ts` to your PC's LAN address.
+One file, `server/index.mjs`. By default the app talks to a server on your PC, which the emulator reaches at `http://10.0.2.2:8787`. To use another server, put `EXPO_PUBLIC_SERVER_URL=https://<your-host>` in `phone/.env` (git-ignored) and restart Metro. `deploy/` holds the Docker Compose and Caddy setup used for the public beta (see `deploy/README.md`); it reads its key and host from files on the server that are not in this repository.
 
 | Variable | Meaning | Default |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Key for companion chat. Optional. Never commit it. | none (scripted lines) |
 | `CLAUDE_MODEL` | Model used for chat and memory extraction | `claude-haiku-5-5` |
 | `PORT` | Port to listen on | `8787` |
+| `AI_REQUIRE_AUTH` | `1`: chat only for signed-in users (the public server uses this) | off |
+| `AI_USER_10MIN`, `AI_USER_DAY` | AI requests per user in 10 minutes and per day | `15`, `80` |
+| `AI_GLOBAL_DAY` | AI requests per day for everyone together | `2000` |
+| `AI_MAX_TOKENS`, `AI_MAX_BODY` | Longest reply (tokens) and request (characters) | `2000`, `60000` |
+| `REGISTER_DAY` | New accounts per day | `300` |
 
 ```powershell
 $env:ANTHROPIC_API_KEY = "<your key>"
@@ -178,7 +230,7 @@ Data is in `server/data/aetherspark.db`, which is git-ignored. Delete the file t
 
 This is a course prototype over plain HTTP. Do not use a password you use anywhere else.
 
-## Demo shortcuts
+### Demo shortcuts
 
 The prototype includes shortcuts so a full journey can be shown in a few minutes.
 
@@ -194,7 +246,7 @@ The prototype includes shortcuts so a full journey can be shown in a few minutes
 | Me → 引导与帮助 | Replay any guide | The first-run tour and each page's hints |
 | Me | 重新体验开场, then sign in | Clears the phone; signing in shows the cloud save coming back |
 
-## Project layout
+### Project layout
 
 ```
 phone/src/
@@ -227,31 +279,23 @@ dev.ps1                Windows helper
 docs/                  screenshots used in this README
 ```
 
-## Privacy
+### Known limits
 
-- Memories, the behaviour log, nudge decisions and chat history are stored on the phone. They are not part of the cloud save.
-- With an account, only progress (companions, awakening and bond, Spark, materials, sessions, story traces) and a small public card (companion, minutes today and this week, island) go to the server.
-- When a key is set, what you type in chat passes through the local server to Claude to write the reply. Emergencies are answered by a fixed care line and are not sent to the model.
-- Your real location is not read. Weather uses the city you pick (Open-Meteo, city level). Routes use a campus map.
-- Me → 隐私和数据 explains this in the app and lets you clear memories or session history.
-- The sample user in the demo tools is invented. No test participant data is in this repository.
-
-## Known limits
-
-- Android only. There is no iOS build, and the app is not on an app store.
-- Tested on emulators. The AR gyroscope was checked with the emulator's sensor only, not on a real phone.
+- Android only. There is no iOS build, and the app is not on Google Play yet.
+- Tested mostly on emulators. The AR gyroscope was checked with the emulator's sensor, not on many real phones.
 - Step counts and heart rate are simulated. Health Connect is not wired. Walking along an adventure route is simulated because no location is read.
 - Activity poses exist for one companion so far; the others use their portrait.
-- The server is for one PC and a demo: plain HTTP, no email verification, no password reset.
+- Accounts have no email verification and no password reset yet.
+- The sample user in the demo tools is invented. No test participant data is in this repository.
 
-## Roadmap
+### Roadmap
 
 - Health Connect and real step and heart-rate data
 - Real location for adventures, with the same city-level privacy defaults
 - Pose art for every companion
-- A release build and an iOS version
+- Google Play release and an iOS version
 
-## Contributing
+### Contributing
 
 - Work on a branch and open a pull request into `main`.
 - Before pushing, in `phone/`: `npx tsc --noEmit` and `npx expo lint` (0 errors).
@@ -264,7 +308,7 @@ docs/                  screenshots used in this README
 
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 - Weather from [Open-Meteo](https://open-meteo.com/).
-- Companion chat uses Claude by Anthropic through the local server.
+- Companion chat uses Claude by Anthropic through the Aetherspark server.
 - Built with [Expo](https://expo.dev/), React Native and Jetpack Compose for Wear OS.
 - Thanks to everyone who took part in the user tests that shaped the design.
 
@@ -272,9 +316,32 @@ docs/                  screenshots used in this README
 
 No open-source licence has been chosen for this repository yet. Until one is added, the code and artwork are shared for coursework review only. `phone/LICENSE` covers the Expo template files it came with.
 
-## 中文快速上手
+## 中文说明
 
-Aetherspark 是给「不喜欢健身软件的人」做的温和运动伙伴：每天十分钟就够，伙伴改变做法前会先问你，漏掉一天不会有任何惩罚。这是一个课程研究原型，没有上架应用商店。
+Aetherspark 是给「不喜欢健身软件的人」做的温和运动伙伴：每天十分钟就够，伙伴改变做法前会先问你，漏掉一天不会有任何惩罚。
+
+- **🌐 官网：** https://aetherspark.winterlord.uk/
+- **⬇️ 下载安卓版：** https://aetherspark.winterlord.uk/download/aetherspark-beta.apk （96 MB，Android 7.0 以上）
+- **⌚ 手表版（可选）：** https://aetherspark.winterlord.uk/download/aetherspark-watch-beta.apk （Wear OS 3 以上，需与手机配对）
+
+### 安装
+
+目前是免费公测版，还没有上架 Google Play，所以安卓会把它当作「下载的文件」来安装：
+
+1. 用安卓手机打开上面的下载链接，下载 APK。
+2. 点开文件。如果系统提示，允许浏览器「安装未知应用」（设置 › 应用 › 特殊应用权限 › 安装未知应用）。
+3. 打开 Aetherspark，跟着开场故事走。可以先当访客用，也可以注册账号，用云存档和加好友。
+
+以后的版本用同一把签名，直接覆盖安装，数据不会丢。
+
+### 说明
+
+- 记忆、行为记录和聊天记录只存在手机上，不会上传到云存档。注册后只同步进度和给好友看的小卡片。
+- 和伙伴聊天会经过 Aetherspark 服务器发给 Claude（Anthropic）生成回复，服务器不保存聊天内容。
+- AI 聊天有每人每天的合理使用上限，全站也有每日总额。用完后伙伴会改说自己写好的台词，第二天恢复。
+- 步数和心率目前是模拟数据，冒险路线上的行走也是模拟的，不读取真实位置。
+
+### 开发者
 
 1. 装好 Android Studio（SDK、模拟器）、Node 22.13 以上和 Git，建两个模拟器：一台手机（API 34 以上）、一台 Wear OS 圆表。
 2. 手机端：进 `phone/`，运行 `npm install --legacy-peer-deps`，再运行 `npx expo run:android`。之后只需要 `npx expo start --dev-client`。

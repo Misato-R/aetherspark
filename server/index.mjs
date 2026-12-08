@@ -1,4 +1,4 @@
-// Aetherspark local server (runs on the presenter's PC; the Android emulator reaches it at http://10.0.2.2:8787).
+﻿// Aetherspark local server (runs on the presenter's PC; the Android emulator reaches it at http://10.0.2.2:8787).
 // No dependencies: Node 22.13+ (built-in node:sqlite). Data lives in server/data/aetherspark.db (git-ignored).
 //
 //   POST /v1/messages                Claude proxy (the app never holds a key; see README)
@@ -37,6 +37,15 @@ const MODEL = process.env.CLAUDE_MODEL || readSetting('claude_model.txt') || 'cl
 //   AI_REQUIRE_AUTH=1  /v1/messages needs a signed-in user's Bearer token
 //   DATA_DIR=/data     where aetherspark.db lives (default server/data)
 const AI_REQUIRE_AUTH = process.env.AI_REQUIRE_AUTH === '1';
+// AI budget (protects the API bill when many people install the app). When a limit is hit the server answers 429
+// and the app falls back to the companion's scripted lines, so nothing breaks.
+const envNum = (k, d) => (Number(process.env[k]) > 0 ? Number(process.env[k]) : d);
+const AI_USER_10MIN = envNum('AI_USER_10MIN', 15);    // per signed-in user, rolling 10 minutes
+const AI_USER_DAY = envNum('AI_USER_DAY', 80);        // per signed-in user, per UTC day (kept in the database)
+const AI_GLOBAL_DAY = envNum('AI_GLOBAL_DAY', 2000);  // all users together, per UTC day (kept in the database)
+const AI_MAX_TOKENS = envNum('AI_MAX_TOKENS', 2000);  // cap on each reply (meal ideas ask for 2000)
+const AI_MAX_BODY = envNum('AI_MAX_BODY', 60_000);    // cap on each request (characters)
+const REGISTER_DAY = envNum('REGISTER_DAY', 300);     // new accounts per UTC day, all IPs together
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(here, 'data'));
 
 // ---- database ----
@@ -50,6 +59,7 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS state (user_id INTEGER PRIMARY KEY, progress TEXT, pub TEXT, at INTEGER);
   CREATE TABLE IF NOT EXISTS friends (a INTEGER, b INTEGER, at INTEGER, PRIMARY KEY (a, b));
   CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, to_id INTEGER, from_id INTEGER, kind TEXT, payload TEXT, at INTEGER, seen INTEGER DEFAULT 0);
+  CREATE TABLE IF NOT EXISTS ai_usage (day TEXT NOT NULL, user_id INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, user_id));
 `);
 
 const now = () => Date.now();
@@ -74,9 +84,9 @@ const isDemo = (id) => !!db.prepare('SELECT demo FROM users WHERE id=?').get(id)
 
 // ---- http ----
 const send = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); };
-async function body(req) {
+async function body(req, max = 300_000) {
   let b = '';
-  for await (const c of req) { b += c; if (b.length > 300_000) throw Object.assign(new Error('too large'), { code: 413 }); }
+  for await (const c of req) { b += c; if (b.length > max) throw Object.assign(new Error('too large'), { code: 413 }); }
   try { return b ? JSON.parse(b) : {}; } catch { throw Object.assign(new Error('bad json'), { code: 400 }); }
 }
 function auth(req) {
@@ -103,14 +113,18 @@ const friendOf = (me, id) => {
 
 async function ai(req, res) {
   if (!KEY) return send(res, 503, { error: { type: 'no_key', message: 'server has no key' } });
-  if (AI_REQUIRE_AUTH) {
-    const me = auth(req); // 401 without a valid token
-    limit(`ai10m:${me.id}`, 20, 600_000);
-    limit(`aiday:${me.id}`, 300, 86_400_000);
-  }
-  const j = await body(req);
+  const uid = AI_REQUIRE_AUTH ? auth(req).id : 0; // 401 without a valid token
+  const j = await body(req, AI_MAX_BODY);
+  if (AI_REQUIRE_AUTH) limit(`ai10m:${uid}`, AI_USER_10MIN, 600_000);
+  const day = new Date().toISOString().slice(0, 10);
+  const total = db.prepare('SELECT COALESCE(SUM(n),0) AS n FROM ai_usage WHERE day=?').get(day).n;
+  if (total >= AI_GLOBAL_DAY) return send(res, 429, { error: { type: 'daily_budget', message: 'AI is resting for today' } });
+  const mine = db.prepare('SELECT n FROM ai_usage WHERE day=? AND user_id=?').get(day, uid)?.n ?? 0;
+  if (AI_REQUIRE_AUTH && mine >= AI_USER_DAY) return send(res, 429, { error: { type: 'user_daily_limit', message: 'daily limit reached' } });
+  db.prepare('INSERT INTO ai_usage (day, user_id, n) VALUES (?,?,1) ON CONFLICT(day, user_id) DO UPDATE SET n=n+1').run(day, uid);
   j.model = MODEL;
-  j.max_tokens = Math.min(Number(j.max_tokens) || 1024, 4000);
+  j.max_tokens = Math.min(Number(j.max_tokens) || AI_MAX_TOKENS, AI_MAX_TOKENS);
+  delete j.tools; delete j.mcp_servers; delete j.stream; // plain text replies only
   const t0 = now();
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -128,6 +142,7 @@ const routes = [
   ['GET', /^\/health$/, () => ({ ok: true, ai: !!KEY, model: MODEL })],
   ['POST', /^\/api\/register$/, async (req) => {
     authLimit(req);
+    limit('register:all', REGISTER_DAY, 86_400_000);
     const { email = '', password = '', nickname = '' } = await body(req);
     const e = String(email).trim().toLowerCase(), n = String(nickname).trim().slice(0, 16);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw Object.assign(new Error('email'), { code: 400 });
