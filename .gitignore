@@ -36,3 +36,6 @@ keys/
 
 # Local server database
 server/data/
+
+# Website downloads (APKs are built locally and uploaded, not committed)
+site/download/

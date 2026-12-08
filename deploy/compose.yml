@@ -1,5 +1,5 @@
 # Aetherspark production stack: Node server (no public port) behind Caddy (HTTPS, automatic certificates).
-# Server layout (/opt/aether):  server/index.mjs  deploy/{compose.yml,Caddyfile}  .env  secrets.env  data/  backups/
+# Server layout (/opt/aether):  server/index.mjs  deploy/{compose.yml,Caddyfile}  www/site/  .env  secrets.env  data/  backups/
 # Run:  docker compose --env-file /opt/aether/.env -f /opt/aether/deploy/compose.yml up -d
 services:
   aether:
@@ -38,6 +38,7 @@ services:
       SITE_HOST: ${SITE_HOST:?set SITE_HOST in /opt/aether/.env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../www:/srv/www:ro   # parent folder, so deploy-site.ps1 can swap www/site atomically
       - caddy_data:/data
       - caddy_config:/config
     depends_on:

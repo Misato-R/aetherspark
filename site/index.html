@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aetherspark</title>
+<meta name="claude:search" content="Bilingual (Chinese and English) landing page for Aetherspark, an Android activity companion app with four illustrated companions. Visitors read what the app does, swipe through app screens, meet the companions, watch a demo and download the Android beta APK with install steps. Bright sky-blue game style with chunky 3D buttons.">
+<meta name="description" content="Aetherspark：一个会记住你节奏、不唠叨的运动伙伴 App。Android 测试版免费下载。">
+<link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, plain words; a game's title screen, not a startup pitch
+   IDEA: the app's own world map: a floating island in an aether sky where the companions live
+   PICTURE: the four companions standing on a grass island under a glowing spark, clouds drifting
+   COLOUR and TYPE: V2 sky gradient #75BFFF→#DFE7F7, ink navy #1A2440, chunky yellow/blue/green/purple buttons; Baloo 2 + system CJK
+   LAYOUT: sky hero → what it does → screens rail → companions → demo → download card → footer */
+:root{color-scheme:light dark;
+ --sky1:light-dark(#75BFFF,#1b2a55);--sky2:light-dark(#ADD9FF,#24376b);--sky3:light-dark(#DFE7F7,#2e3d6e);
+ --ink:light-dark(#1A2440,#eef3ff);--soft:light-dark(#4a5677,#b9c4e4);--card:light-dark(#ffffff,#1f2b52);--line:light-dark(#FFD24A,#e9b93a);
+ --yel:#FFD24A;--yelD:#d9a51c;--blu:#6CBDFF;--bluD:#3d8fd6;--grn:#4FE3A8;--grnD:#25b07c;--pur:#6D7AFE;--purD:#4652cf;--grass:#8fdc6a;--grassD:#5aae45;--dirt:#c98f5a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;color:var(--ink);background:var(--sky3);font:16px/1.6 "Baloo 2",system-ui,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip}
+html[lang=zh] [lang=en],html[lang=en] [lang=zh]{display:none}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0;font-weight:800}
+h2{font-size:clamp(30px,4.4vw,46px)}h3{font-size:21px}
+p{margin:.4em 0}a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto}
+.band{padding:clamp(48px,7vw,96px) max(5vw,16px)}
+.lead{font-size:18px;color:var(--soft);max-width:60ch}
+/* header */
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:color-mix(in srgb,var(--sky1) 70%,transparent)}
+.nav{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);max-width:1300px;margin:0 auto;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;text-decoration:none}
+.brand img{width:36px;height:36px;border-radius:10px}
+.links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+.links a{text-decoration:none;font-weight:600;opacity:.85}.links a:hover{opacity:1}
+/* chunky buttons */
+.btn{--f:var(--yel);--d:var(--yelD);display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 26px;border:0;border-radius:18px;background:var(--f);color:#1A2440;font:800 18px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer;box-shadow:0 6px 0 var(--d),0 10px 18px rgba(26,36,64,.18);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--d),0 4px 8px rgba(26,36,64,.18)}
+.btn:focus-visible,.lang:focus-visible,.rail-ctl:focus-visible{outline:3px solid var(--pur);outline-offset:3px}
+.btn.w{--f:#fff;--d:#c5d3ea}.btn.b{--f:var(--blu);--d:var(--bluD)}.btn.s{min-height:44px;padding:8px 16px;font-size:16px;border-radius:14px}
+.lang{min-height:44px;padding:0 14px;border-radius:14px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 15px inherit;font-family:inherit;cursor:pointer}
+/* hero */
+.hero{position:relative;background:linear-gradient(180deg,var(--sky1),var(--sky2) 55%,var(--sky3));padding:clamp(32px,5vw,72px) max(5vw,16px) 0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:center}
+.tag{display:inline-block;background:#fff;color:#1A2440;border:3px solid var(--yel);border-radius:999px;padding:2px 14px;font-weight:800;font-size:15px}
+.hero h1{font-size:clamp(40px,6vw,68px);margin:16px 0 14px}
+.hero .lead{color:var(--ink);opacity:.85}
+.cta{display:flex;gap:16px;flex-wrap:wrap;margin:26px 0 8px}
+.small{font-size:14px;color:var(--soft)}
+.scene{position:relative;aspect-ratio:1.15;max-width:640px;width:100%;justify-self:center}
+.scene svg.island{position:absolute;left:0;right:0;bottom:0;width:100%}
+.scene img{position:absolute;bottom:22%;filter:drop-shadow(0 8px 6px rgba(26,36,64,.22))}
+.c-lumi{left:41%;width:20%;bottom:58%!important;animation:bob 4s ease-in-out infinite}
+.c-kiri{left:2%;width:35%}.c-van{left:62%;width:37%}.c-dina{left:32%;width:34%;bottom:15%!important}
+.glow{position:absolute;left:36%;top:2%;width:30%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,240,170,.9),rgba(255,240,170,0) 65%);animation:pulse 4s ease-in-out infinite}
+.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.85;animation:drift 40s linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:55%;aspect-ratio:1;left:15%;bottom:35%}.cloud::after{width:40%;aspect-ratio:1;left:48%;bottom:25%}
+@keyframes bob{50%{transform:translateY(-12px)}}@keyframes pulse{50%{transform:scale(1.12);opacity:.8}}@keyframes drift{from{transform:translateX(-10vw)}to{transform:translateX(110vw)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto}}
+:root[data-theme=dark] .cloud,:root[data-theme=dark] .cloud::before,:root[data-theme=dark] .cloud::after{background:#6f7fb3}
+/* features */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:36px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 6px 0 color-mix(in srgb,var(--line) 55%,#000 0%)}
+.ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;margin-bottom:14px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.ico svg{width:30px;height:30px;fill:none;stroke:#1A2440;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.card p{color:var(--soft)}
+/* screens rail */
+.screens{background:linear-gradient(180deg,var(--sky3),var(--sky2))}
+.rail-head{display:flex;align-items:end;gap:16px;flex-wrap:wrap}
+.rail-ctl{margin-left:auto;display:flex;gap:12px}
+.rail{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:30px 4px 24px;scrollbar-width:thin}
+.shot{flex:0 0 clamp(210px,24vw,250px);scroll-snap-align:start;margin:0}
+.phone{background:#1A2440;border-radius:34px;padding:9px;box-shadow:0 14px 28px rgba(26,36,64,.25)}
+.phone img{display:block;width:100%;border-radius:26px;aspect-ratio:786/1704;object-fit:cover;background:#dfe7f7}
+.shot figcaption{margin-top:12px;font-weight:700;text-align:center}
+/* companions */
+.pals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:36px}
+.pal{background:var(--card);border-radius:26px;padding:18px 18px 22px;text-align:center;border:3px solid transparent;position:relative}
+.pal .art{height:190px;display:grid;place-items:end center;border-radius:18px;margin-bottom:16px;background:var(--bgc)}
+.pal .art img{max-height:178px;max-width:92%}
+.name{display:inline-block;background:#1A2440;color:#fff;border-radius:12px;padding:2px 14px;font-weight:800;font-size:19px;margin-bottom:8px}
+.pal p{color:var(--soft);font-size:15px;text-align:left}
+.lost{margin-top:10px;font-size:14px;font-weight:700;color:var(--ink);text-align:left}
+/* demo */
+.demo{background:linear-gradient(180deg,#24305a,#1A2440);color:#eef3ff}
+.demo .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
+.demo .lead{color:#c7d2f2}
+.video{position:relative;justify-self:center;width:min(320px,100%);aspect-ratio:9/16;border-radius:28px;overflow:hidden;background:#0f1730;border:8px solid #33427a}
+.video button{all:unset;cursor:pointer;position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#3b4d8f,#151e3d)}
+.video button img{position:absolute;width:52%;bottom:6%;left:24%;opacity:.95}
+.play{position:relative;z-index:1;margin-bottom:45%;width:84px;height:84px;border-radius:50%;background:var(--yel);display:grid;place-items:center;box-shadow:0 6px 0 var(--yelD)}
+.play svg{width:34px;margin-left:6px;fill:#1A2440}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.lore{border-left:4px solid var(--yel);padding-left:16px;margin:22px 0;color:#eef3ff;font-size:17px}
+/* download */
+.dl{background:linear-gradient(180deg,var(--sky2),var(--sky1))}
+.box{background:var(--card);border:4px solid var(--line);border-radius:32px;padding:clamp(22px,4vw,44px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}
+.meta span{background:var(--sky3);border-radius:10px;padding:2px 10px;font-weight:700;font-size:14px;white-space:nowrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:4px 0 14px 50px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:34px;height:34px;border-radius:11px;background:var(--grn);box-shadow:0 3px 0 var(--grnD);color:#1A2440;font-weight:800;display:grid;place-items:center}
+.note{margin-top:18px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--yel) 22%,var(--card));font-size:15px}
+code{background:var(--sky3);border-radius:6px;padding:1px 6px;font-size:13px;overflow-wrap:anywhere}
+footer{background:#1A2440;color:#c7d2f2;padding:36px max(5vw,16px);font-size:15px}
+footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pals{grid-template-columns:repeat(2,minmax(0,1fr))}.box,.demo .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.scene{order:-1;max-width:440px}.grid{grid-template-columns:minmax(0,1fr)}.links{display:none}.btn{width:100%}.nav .btn{width:auto}.lang{margin-left:auto}.rail-ctl{display:none}}
+@media(max-width:420px){.pals{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><nav class="nav">
+ <a class="brand" href="#top"><img src="img/icon-192.png" alt="">Aetherspark</a>
+ <div class="links">
+  <a href="#features"><span lang="zh">功能</span><span lang="en">Features</span></a>
+  <a href="#screens"><span lang="zh">界面</span><span lang="en">Screens</span></a>
+  <a href="#pals"><span lang="zh">伙伴</span><span lang="en">Companions</span></a>
+  <a href="#demo"><span lang="zh">演示</span><span lang="en">Demo</span></a>
+ </div>
+ <button class="lang" id="lang" type="button" aria-label="切换语言 / Switch language"><span lang="zh">EN</span><span lang="en">中文</span></button>
+ <a class="btn s" href="#download"><span lang="zh">下载</span><span lang="en">Download</span></a>
+</nav></header>
+
+<main id="top">
+<section class="hero">
+ <div class="cloud" style="width:150px;height:46px;top:14%;animation-delay:-8s"></div>
+ <div class="cloud" style="width:110px;height:34px;top:46%;animation-delay:-26s;animation-duration:55s"></div>
+ <div class="wrap">
+  <div>
+   <span class="tag"><span lang="zh">Android 测试版 · 免费</span><span lang="en">Android beta · free</span></span>
+   <h1><span lang="zh">一点以太火花，<br>陪你动起来</span><span lang="en">A little spark of aether that gets you moving</span></h1>
+   <p class="lead"><span lang="zh">Aetherspark 是一个会记住你节奏的运动伙伴。它不催、不唠叨，在你合适的时候陪你走一走、伸个懒腰，再一起把散落的伙伴找回来。</span><span lang="en">Aetherspark is an activity companion that learns your rhythm. No nagging and no guilt: it picks a good moment to walk or stretch with you, and together you bring lost companions home.</span></p>
+   <div class="cta">
+    <a class="btn" href="#download"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A2440" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span lang="zh">下载安卓测试版</span><span lang="en">Get the Android beta</span></a>
+    <a class="btn w" href="#demo"><span lang="zh">看演示视频</span><span lang="en">Watch the demo</span></a>
+   </div>
+   <p class="small"><span lang="zh">支持 Android 7.0 及以上，可配合 Wear OS 手表使用。</span><span lang="en">Android 7.0 or newer. Works with a Wear OS watch.</span></p>
+  </div>
+  <div class="scene" aria-hidden="true">
+   <div class="glow"></div>
+   <svg class="island" viewBox="0 0 640 260"><ellipse cx="320" cy="118" rx="300" ry="62" fill="var(--grassD)"/><path d="M40 120 Q120 250 320 258 Q520 250 600 120Z" fill="var(--dirt)"/><path d="M110 170 Q320 230 530 170" stroke="#a9733f" stroke-width="10" fill="none" stroke-linecap="round"/><ellipse cx="320" cy="108" rx="296" ry="56" fill="var(--grass)"/><ellipse cx="250" cy="92" rx="150" ry="20" fill="#b2ec8f" opacity=".7"/></svg>
+   <img class="c-kiri" src="img/kiri.webp" alt="">
+   <img class="c-van" src="img/van.webp" alt="">
+   <img class="c-dina" src="img/dina.webp" alt="">
+   <img class="c-lumi" src="img/lumi.webp" alt="">
+  </div>
+ </div>
+</section>
+
+<section class="band" id="features"><div class="wrap">
+ <h2><span lang="zh">它怎么陪你</span><span lang="en">How it keeps you company</span></h2>
+ <p class="lead"><span lang="zh">为不爱被提醒的人设计：先听你说，再慢慢改。</span><span lang="en">Made for people who hate being reminded: it listens first, then adjusts slowly.</span></p>
+ <div class="grid">
+  <article class="card"><div class="ico" style="background:var(--yel)"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div><h3><span lang="zh">会记事的伙伴</span><span lang="en">A companion that remembers</span></h3><p><span lang="zh">和伙伴聊天，它会记住你说过的喜好和身体状况；记下的事都留在你手机上，随时可以让它忘掉。</span><span lang="en">Chat with your companion and it keeps the likes and aches you mention. What it remembers stays on your phone, and you can make it forget anything.</span></p></article>
+  <article class="card"><div class="ico" style="background:var(--grn)"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></div><h3><span lang="zh">不唠叨的提醒</span><span lang="en">Reminders that back off</span></h3><p><span lang="zh">一天最多几次，夜里和忙碌时不打扰。总是推迟的时段，它会先问你要不要换，再改。</span><span lang="en">A few nudges a day at most, never at night or when you are busy. If you keep putting one off, it asks before it moves it.</span></p></article>
+  <article class="card"><div class="ico" style="background:var(--blu)"><svg viewBox="0 0 24 24"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3M12 10v2l1.5 1"/></svg></div><h3><span lang="zh">手表上也在</span><span lang="en">On your wrist too</span></h3><p><span lang="zh">Wear OS 手表和手机同步：在手表上开始、暂停运动，回应伙伴的邀请。</span><span lang="en">The Wear OS app stays in sync with your phone: start or pause a walk and answer your companion from your wrist.</span></p></article>
+  <article class="card"><div class="ico" style="background:var(--pur)"><svg viewBox="0 0 24 24"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/></svg></div><h3><span lang="zh">今日冒险</span><span lang="en">Little adventures</span></h3><p><span lang="zh">按你平时走多久，在真实地图上挑一条短路线；路上用相机找伙伴感应到的东西。</span><span lang="en">A short route on a real map, sized to how long you usually walk. On the way, use the camera to find what your companion senses.</span></p></article>
+  <article class="card"><div class="ico" style="background:var(--grass)"><svg viewBox="0 0 24 24"><path d="M3 18c3-2 6-2 9 0s6 2 9 0"/><path d="M12 15V7M12 7c-3 0-4-2-4-4 3 0 4 2 4 4zM12 9c3 0 4-2 4-4-3 0-4 2-4 4z"/></svg></div><h3><span lang="zh">家园与觉醒</span><span lang="en">An island that grows</span></h3><p><span lang="zh">每次活动都会唤醒一点 Lumi，找回伙伴丢失的东西，它们就会搬进你的小岛。</span><span lang="en">Every bit of activity wakes Lumi a little more. Find what each companion lost and they move onto your island.</span></p></article>
+  <article class="card"><div class="ico" style="background:#ff9f8a"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></div><h3><span lang="zh">计划与三餐</span><span lang="en">Plans and meals</span></h3><p><span lang="zh">看天气排一周的活动，按你的口味和忌口搭配三餐建议。</span><span lang="en">Plan the week around the weather, and get meal ideas that fit your tastes and what you avoid.</span></p></article>
+ </div>
+</div></section>
+
+<section class="band screens" id="screens"><div class="wrap">
+ <div class="rail-head">
+  <h2><span lang="zh">看看里面</span><span lang="en">Take a look inside</span></h2>
+  <div class="rail-ctl"><button class="btn w s" id="prev" type="button" aria-label="上一张 / Previous">‹</button><button class="btn w s" id="next" type="button" aria-label="下一张 / Next">›</button></div>
+ </div>
+ <div class="rail" id="rail" tabindex="0"></div>
+</div></section>
+
+<section class="band" id="pals"><div class="wrap">
+ <h2><span lang="zh">认识伙伴们</span><span lang="en">Meet the companions</span></h2>
+ <p class="lead"><span lang="zh">以太是流动在万物里的第五元素。Lumi 是它凝成的一点生命火花，其余三位守护伙伴各自丢了一样东西，等你陪它们找回来。</span><span lang="en">Aether is the fifth element flowing through everything. Lumi is a spark of life condensed from it; the three guardians each lost something and are waiting for you to help find it.</span></p>
+ <div class="pals">
+  <article class="pal"><div class="art" style="--bgc:#fff3c4"><img src="img/lumi.webp" alt="Lumi"></div><span class="name">Lumi</span><p><span lang="zh">以太凝成的一点生命火花。它在你身边醒来，记住你的节奏，也会借走散伙伴的样子陪你出门。</span><span lang="en">A life spark condensed from aether. It woke up next to you, learns your rhythm, and can borrow a lost companion's shape to walk with you.</span></p></article>
+  <article class="pal"><div class="art" style="--bgc:#ffe0dc"><img src="img/kiri.webp" alt="小雾 Kiri"></div><span class="name"><span lang="zh">小雾</span><span lang="en">Kiri</span></span><p><span lang="zh">守着狐火神社的雾之狐。追着狐火跑出了以太的边界，把苦无和回家的路一起弄丢了。</span><span lang="en">A mist fox who guarded the foxfire shrine. Chasing a foxfire past the edge of the aether, she dropped her kunai and lost the way home with it.</span></p><p class="lost"><span lang="zh">丢了：苦无</span><span lang="en">Lost: her kunai</span></p></article>
+  <article class="pal"><div class="art" style="--bgc:#dde6f5"><img src="img/van.webp" alt="老范 Van"></div><span class="name"><span lang="zh">老范</span><span lang="en">Van</span></span><p><span lang="zh">守夜塔的老守卫机器人，锈了也不肯停下巡逻。头上的光环走丢了，找回来时会变成一圈小花。</span><span lang="en">The old night-watch robot who keeps patrolling even with rust on him. His halo wandered off; when it comes back, it blooms into a ring of flowers.</span></p><p class="lost"><span lang="zh">丢了：光环</span><span lang="en">Lost: his halo</span></p></article>
+  <article class="pal"><div class="art" style="--bgc:#dcf7e9"><img src="img/dina.webp" alt="Dina"></div><span class="name">Dina</span><p><span lang="zh">总在站着打瞌睡的小恐龙。跟着你跑得越多，就长得越快。她的彩虹头巾被风吹走了。</span><span lang="en">A little dino who dozes off standing up. The more she runs with you, the faster she grows. The wind took her rainbow headband.</span></p><p class="lost"><span lang="zh">丢了：彩虹头巾</span><span lang="en">Lost: her headband</span></p></article>
+ </div>
+</div></section>
+
+<section class="band demo" id="demo"><div class="wrap">
+ <div>
+  <h2><span lang="zh">一分钟看它动起来</span><span lang="en">See it move in a minute</span></h2>
+  <p class="lead"><span lang="zh">从和 Lumi 打招呼，到手表提醒、地图冒险、找回伙伴。</span><span lang="en">From saying hi to Lumi, to a nudge on the watch, a map adventure and a companion coming home.</span></p>
+  <p class="lore"><span lang="zh">“我是 Lumi，一团安静的小月光。”</span><span lang="en">"I'm Lumi, a quiet little bit of moonlight."</span></p>
+  <a class="btn b" href="https://youtube.com/shorts/gt8vh5WNlYc" rel="noopener"><span lang="zh">在 YouTube 打开</span><span lang="en">Open on YouTube</span></a>
+ </div>
+ <div class="video" id="video"><button type="button" id="play" aria-label="播放演示视频 / Play demo video"><img src="img/lumi.webp" alt=""><span class="play"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></span></button></div>
+</div></section>
+
+<section class="band dl" id="download"><div class="wrap">
+ <div class="box">
+  <div>
+   <span class="tag"><span lang="zh">测试版</span><span lang="en">Beta</span></span>
+   <h2 style="margin-top:14px"><span lang="zh">下载 Aetherspark</span><span lang="en">Download Aetherspark</span></h2>
+   <div class="meta"><span>v1.0.0-beta</span><span>Android 7.0+</span><span id="size">APK</span><span><span lang="zh">免费</span><span lang="en">Free</span></span></div>
+   <a class="btn" id="apk" href="download/aetherspark-beta.apk"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A2440" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span lang="zh">下载手机 APK</span><span lang="en">Download phone APK</span></a>
+   <p style="margin-top:18px"><a href="download/aetherspark-watch-beta.apk"><span lang="zh">另有 Wear OS 手表版 APK</span><span lang="en">Wear OS watch APK</span></a> <span class="small"><span lang="zh">（可选，需用电脑 adb 安装）</span><span lang="en">(optional, install with adb from a computer)</span></span></p>
+   <div class="note"><span lang="zh">这是课程项目的测试版，还没有上架 Google Play。功能和数据可能会变动；注册账号后进度会同步到我们的服务器，聊天记录不会被保存。</span><span lang="en">This is a beta from a university course project and is not on Google Play yet. Features and data may change. With an account your progress syncs to our server; chat messages are not stored.</span></div>
+  </div>
+  <div>
+   <h3 style="margin-bottom:16px"><span lang="zh">怎么安装</span><span lang="en">How to install</span></h3>
+   <ol class="steps">
+    <li><span lang="zh">在安卓手机上用浏览器打开本页，点“下载手机 APK”。</span><span lang="en">Open this page on your Android phone and tap "Download phone APK".</span></li>
+    <li><span lang="zh">下载完成后打开文件。系统提示“未知来源”时，按提示允许这个浏览器安装应用。</span><span lang="en">Open the downloaded file. If Android warns about unknown sources, allow your browser to install apps.</span></li>
+    <li><span lang="zh">点“安装”。如果 Play 保护机制弹出提醒，选“仍然安装”。</span><span lang="en">Tap Install. If Play Protect shows a warning, choose "Install anyway".</span></li>
+    <li><span lang="zh">打开 Aetherspark，跟着 Lumi 走完开场，注册账号或先以游客身份试用。</span><span lang="en">Open Aetherspark, follow Lumi through the intro, then sign up or try it as a guest.</span></li>
+   </ol>
+   <p class="small"><span lang="zh">校验 SHA-256：</span><span lang="en">SHA-256:</span> <code id="sha">—</code></p>
+  </div>
+ </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <div><strong style="color:#fff">Aetherspark</strong><br><span lang="zh">布里斯托大学 HCI 课程小组项目 · 2026</span><span lang="en">A University of Bristol HCI group project · 2026</span></div>
+ <div><a href="https://github.com/Misato-R/aetherspark" rel="noopener">GitHub</a> · <a href="#download"><span lang="zh">下载</span><span lang="en">Download</span></a></div>
+</div></footer>
+
+<script>
+{
+ const shots=[['04','主页','Home'],['06','和伙伴聊天','Chat'],['09','一起运动','Moving together'],['10','看天气做计划','Plan with the weather'],['25','伙伴记得的事','What it remembers'],['15','数据','Your data'],['26','家园小岛','Home island'],['28','探索地图','Explore map']];
+ const rail=document.getElementById('rail'),root=document.documentElement;
+ const draw=()=>{const l=root.lang;rail.innerHTML=shots.map(([n,zh,en])=>`<figure class="shot"><div class="phone"><img loading="lazy" src="img/s${n}-${l}.webp" alt="${l==='zh'?zh:en}"></div><figcaption>${l==='zh'?zh:en}</figcaption></figure>`).join('')};
+ const setLang=l=>{root.lang=l;try{localStorage.setItem('as-lang',l)}catch(e){}draw()};
+ let saved=null;try{saved=localStorage.getItem('as-lang')}catch(e){}
+ setLang(saved||(/^zh/i.test(navigator.language||'')?'zh':'en'));
+ document.getElementById('lang').addEventListener('click',()=>setLang(root.lang==='zh'?'en':'zh'));
+ const step=d=>rail.scrollBy({left:d*(rail.firstElementChild?.offsetWidth+22||260),behavior:'smooth'});
+ document.getElementById('prev').addEventListener('click',()=>step(-1));
+ document.getElementById('next').addEventListener('click',()=>step(1));
+ rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){step(1);e.preventDefault()}if(e.key==='ArrowLeft'){step(-1);e.preventDefault()}});
+ document.getElementById('play').addEventListener('click',()=>{document.getElementById('video').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/gt8vh5WNlYc?autoplay=1&rel=0" title="Aetherspark demo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'});
+ fetch('download/info.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;if(j.size)document.getElementById('size').textContent=j.size;if(j.sha256)document.getElementById('sha').textContent=j.sha256}).catch(()=>{});
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,28 @@
 # SITE_HOST comes from /opt/aether/.env (a domain, or <ip-with-dashes>.sslip.io while there is no domain).
 # Caddy fetches and renews the Let's Encrypt certificate itself, and sets X-Forwarded-For to the real client IP.
+# API paths go to the Node server; everything else is the static website in /opt/aether/www/site (mounted at /srv/www/site).
 {$SITE_HOST} {
 	encode gzip
-	reverse_proxy aether:8787
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options SAMEORIGIN
+		-Server
+	}
+
+	@api path /health /api/* /v1/*
+	handle @api {
+		reverse_proxy aether:8787
+	}
+
+	handle {
+		root * /srv/www/site
+		@apk path *.apk
+		header @apk Content-Type application/vnd.android.package-archive
+		header /img/* Cache-Control "public, max-age=604800"
+		header /download/info.json Cache-Control no-cache
+		file_server
+	}
 }
