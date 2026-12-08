@@ -202,7 +202,7 @@ One file, `server/index.mjs`. By default the app talks to a server on your PC, w
 
 | Variable | Meaning | Default |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | Key for companion chat. Optional. Never commit it. | none (scripted lines) |
+| `ANTHROPIC_API_KEY` | Key for companion chat. Optional. | none (scripted lines) |
 | `CLAUDE_MODEL` | Model used for chat and memory extraction | `claude-haiku-5-5` |
 | `PORT` | Port to listen on | `8787` |
 | `AI_REQUIRE_AUTH` | `1`: chat only for signed-in users (the public server uses this) | off |
@@ -294,10 +294,6 @@ docs/                  screenshots used in this README
 - Real location for adventures, with the same city-level privacy defaults
 - Pose art for every companion
 - Google Play release and an iOS version
-
-### Contributions
-
-This repository is shared so people can read and build the code. Pull requests are not accepted.
 
 ## Acknowledgements
 
