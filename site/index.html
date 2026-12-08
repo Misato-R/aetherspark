@@ -76,7 +76,7 @@ header{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:co
 .rail{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:30px 4px 24px;scrollbar-width:thin}
 .shot{flex:0 0 clamp(210px,24vw,250px);scroll-snap-align:start;margin:0}
 .phone{background:#1A2440;border-radius:34px;padding:9px;box-shadow:0 14px 28px rgba(26,36,64,.25)}
-.phone img{display:block;width:100%;border-radius:26px;aspect-ratio:786/1704;object-fit:cover;background:#dfe7f7}
+.phone img{display:block;width:100%;border-radius:26px;aspect-ratio:9/20;object-fit:cover;background:#dfe7f7}
 .shot figcaption{margin-top:12px;font-weight:700;text-align:center}
 /* companions */
 .pals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:36px}
@@ -161,7 +161,7 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
   <article class="card"><div class="ico" style="background:var(--grn)"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></div><h3><span lang="zh">不唠叨的提醒</span><span lang="en">Reminders that back off</span></h3><p><span lang="zh">一天最多几次，夜里和忙碌时不打扰。总是推迟的时段，它会先问你要不要换，再改。</span><span lang="en">A few nudges a day at most, never at night or when you are busy. If you keep putting one off, it asks before it moves it.</span></p></article>
   <article class="card"><div class="ico" style="background:var(--blu)"><svg viewBox="0 0 24 24"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3M12 10v2l1.5 1"/></svg></div><h3><span lang="zh">手表上也在</span><span lang="en">On your wrist too</span></h3><p><span lang="zh">Wear OS 手表和手机同步：在手表上开始、暂停运动，回应伙伴的邀请。</span><span lang="en">The Wear OS app stays in sync with your phone: start or pause a walk and answer your companion from your wrist.</span></p></article>
   <article class="card"><div class="ico" style="background:var(--pur)"><svg viewBox="0 0 24 24"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/></svg></div><h3><span lang="zh">今日冒险</span><span lang="en">Little adventures</span></h3><p><span lang="zh">按你平时走多久，在真实地图上挑一条短路线；路上用相机找伙伴感应到的东西。</span><span lang="en">A short route on a real map, sized to how long you usually walk. On the way, use the camera to find what your companion senses.</span></p></article>
-  <article class="card"><div class="ico" style="background:var(--grass)"><svg viewBox="0 0 24 24"><path d="M3 18c3-2 6-2 9 0s6 2 9 0"/><path d="M12 15V7M12 7c-3 0-4-2-4-4 3 0 4 2 4 4zM12 9c3 0 4-2 4-4-3 0-4 2-4 4z"/></svg></div><h3><span lang="zh">家园与觉醒</span><span lang="en">An island that grows</span></h3><p><span lang="zh">每次活动都会唤醒一点 Lumi，找回伙伴丢失的东西，它们就会搬进你的小岛。</span><span lang="en">Every bit of activity wakes Lumi a little more. Find what each companion lost and they move onto your island.</span></p></article>
+  <article class="card"><div class="ico" style="background:var(--grass)"><svg viewBox="0 0 24 24"><path d="M3 18c3-2 6-2 9 0s6 2 9 0"/><path d="M12 15V7M12 7c-3 0-4-2-4-4 3 0 4 2 4 4zM12 9c3 0 4-2 4-4-3 0-4 2-4 4z"/></svg></div><h3><span lang="zh">觉醒与以太之岛</span><span lang="en">Awakening and your island</span></h3><p><span lang="zh">每天动一动，Lumi 就亮一格，七格亮满变成守护伙伴。路上捡到三缕踪迹，还能再找回一位伙伴，搬进你的以太之岛。</span><span lang="en">Each day you move, Lumi lights up a little; after seven it becomes a guardian. Pick up three traces on your walks to bring back another companion to your Aether Isle.</span></p></article>
   <article class="card"><div class="ico" style="background:#ff9f8a"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></div><h3><span lang="zh">计划与三餐</span><span lang="en">Plans and meals</span></h3><p><span lang="zh">看天气排一周的活动，按你的口味和忌口搭配三餐建议。</span><span lang="en">Plan the week around the weather, and get meal ideas that fit your tastes and what you avoid.</span></p></article>
  </div>
 </div></section>
@@ -187,9 +187,9 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
 
 <section class="band demo" id="demo"><div class="wrap">
  <div>
-  <h2><span lang="zh">一分钟看它动起来</span><span lang="en">See it move in a minute</span></h2>
+  <h2><span lang="zh">看它动起来</span><span lang="en">See it in action</span></h2>
   <p class="lead"><span lang="zh">从和 Lumi 打招呼，到手表提醒、地图冒险、找回伙伴。</span><span lang="en">From saying hi to Lumi, to a nudge on the watch, a map adventure and a companion coming home.</span></p>
-  <p class="lore"><span lang="zh">“我是 Lumi，一团安静的小月光。”</span><span lang="en">"I'm Lumi, a quiet little bit of moonlight."</span></p>
+  <p class="lore"><span lang="zh">“踪迹只有走路的人才捡得到。你走过的每一步，都能把它们找回来。”</span><span lang="en">"Only someone walking can pick those traces up. Every step you take can bring them back."</span></p>
   <a class="btn b" href="https://youtube.com/shorts/gt8vh5WNlYc" rel="noopener"><span lang="zh">在 YouTube 打开</span><span lang="en">Open on YouTube</span></a>
  </div>
  <div class="video" id="video"><button type="button" id="play" aria-label="播放演示视频 / Play demo video"><img src="img/lumi.webp" alt=""><span class="play"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></span></button></div>
@@ -211,7 +211,7 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
     <li><span lang="zh">在安卓手机上用浏览器打开本页，点“下载手机 APK”。</span><span lang="en">Open this page on your Android phone and tap "Download phone APK".</span></li>
     <li><span lang="zh">下载完成后打开文件。系统提示“未知来源”时，按提示允许这个浏览器安装应用。</span><span lang="en">Open the downloaded file. If Android warns about unknown sources, allow your browser to install apps.</span></li>
     <li><span lang="zh">点“安装”。如果 Play 保护机制弹出提醒，选“仍然安装”。</span><span lang="en">Tap Install. If Play Protect shows a warning, choose "Install anyway".</span></li>
-    <li><span lang="zh">打开 Aetherspark，跟着 Lumi 走完开场，注册账号或先以游客身份试用。</span><span lang="en">Open Aetherspark, follow Lumi through the intro, then sign up or try it as a guest.</span></li>
+    <li><span lang="zh">打开 Aetherspark，看完以太世界的开场，注册账号或先以游客身份试用，再唤醒你的 Lumi。</span><span lang="en">Open Aetherspark, watch the short intro to the world of aether, sign up or try it as a guest, then wake your Lumi.</span></li>
    </ol>
    <p class="small"><span lang="zh">校验 SHA-256：</span><span lang="en">SHA-256:</span> <code id="sha">—</code></p>
   </div>
@@ -226,9 +226,9 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
 
 <script>
 {
- const shots=[['04','主页','Home'],['06','和伙伴聊天','Chat'],['09','一起运动','Moving together'],['10','看天气做计划','Plan with the weather'],['25','伙伴记得的事','What it remembers'],['15','数据','Your data'],['26','家园小岛','Home island'],['28','探索地图','Explore map']];
+ const shots=[['index','伙伴主页','Your companion'],['chat','和伙伴聊天','Chat'],['session','一起运动','Moving together'],['adventure','今日冒险','Today\'s adventure'],['memory','伙伴记得的事','What it remembers'],['plan','看天气排计划','Plan with the weather'],['data','数据','Your data'],['home','以太之岛','Your island']];
  const rail=document.getElementById('rail'),root=document.documentElement;
- const draw=()=>{const l=root.lang;rail.innerHTML=shots.map(([n,zh,en])=>`<figure class="shot"><div class="phone"><img loading="lazy" src="img/s${n}-${l}.webp" alt="${l==='zh'?zh:en}"></div><figcaption>${l==='zh'?zh:en}</figcaption></figure>`).join('')};
+ const draw=()=>{const l=root.lang;rail.innerHTML=shots.map(([n,zh,en])=>`<figure class="shot"><div class="phone"><img loading="lazy" src="img/a-${n}-${l}.webp" alt="${l==='zh'?zh:en}"></div><figcaption>${l==='zh'?zh:en}</figcaption></figure>`).join('')};
  const setLang=l=>{root.lang=l;try{localStorage.setItem('as-lang',l)}catch(e){}draw()};
  let saved=null;try{saved=localStorage.getItem('as-lang')}catch(e){}
  setLang(saved||(/^zh/i.test(navigator.language||'')?'zh':'en'));
