@@ -4,6 +4,17 @@
 {$SITE_HOST} {
 	encode gzip
 
+	# Access log (JSON) in the persistent caddy_data volume. Caddy redacts Authorization and Cookie headers by default.
+	# Read it with: sudo docker exec deploy-caddy-1 cat /data/access.log
+	log {
+		output file /data/access.log {
+			roll_size 20MiB
+			roll_keep 10
+			roll_keep_for 720h
+		}
+		format json
+	}
+
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
